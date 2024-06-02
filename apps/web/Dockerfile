@@ -10,22 +10,11 @@ RUN pnpm fetch
 COPY pnpm-workspace.yaml ./
 COPY package.json ./
 
-WORKDIR /overbookd/apps/web
-COPY apps/web/ ./
+COPY apps/web /overbookd/apps/web
+COPY libraries /overbookd/libraries
+COPY domains /overbookd/domains
+COPY utils /overbookd/utils
 
-WORKDIR /overbookd/libraries
-COPY libraries/ ./
-
-WORKDIR /overbookd/domains
-COPY domains/ ./
-
-WORKDIR /overbookd/constants
-COPY constants/ ./
-
-WORKDIR /overbookd/utils
-COPY utils/ ./
-
-WORKDIR /overbookd
 RUN pnpm install --recursive --offline --filter '@overbookd/web...'
 
 FROM installer AS builder
@@ -40,7 +29,6 @@ COPY tsconfig.cross-modules-import.json ./
 COPY tsconfig.package.json ./
 COPY tsconfig.build.json ./
 COPY tsconfig.all-modules-import.json ./
-RUN pnpm --filter '@overbookd/web...' run build:ci
 
 FROM node:20.9.0-alpine
 
@@ -61,12 +49,10 @@ RUN chown -R node:node /app
 
 USER node
 
-RUN npm install serve --silent
+COPY --chown=node:node --from=builder /overbookd/apps/web/.output ./output
 
-COPY --chown=node:node --from=builder /overbookd/apps/web/dist ./dist
+EXPOSE 3000
 
-EXPOSE 1234
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 CMD [ "wget", "-q", "-O", "-", "http://localhost:3000/"]
 
-HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 CMD [ "wget", "-q", "-O", "-", "http://localhost:1234/"]
-
-CMD ["./node_modules/.bin/serve", "--single", "--listen", "1234", "dist"]
+CMD [ "node", "output/server/index.mjs" ]
