@@ -5,10 +5,14 @@
       :min="MINIMUM_CONTRIBUTION_AMOUNT_IN_CENTS"
       hide-label
       hide-details
+      dense
     />
-    <v-btn color="primary" :disabled="isAmountInvalid" @click="payContribution">
-      Valider le paiement
-    </v-btn>
+    <v-btn
+      text="Valider le paiement"
+      color="primary"
+      :disabled="isAmountInvalid"
+      @click="payContribution"
+    />
   </div>
 </template>
 
