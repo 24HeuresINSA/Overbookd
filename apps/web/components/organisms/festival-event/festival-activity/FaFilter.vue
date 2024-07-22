@@ -14,11 +14,11 @@
         <v-btn-toggle
           v-model="filters[reviewer.code]"
           color="primary"
-          class="reviewer-filter"
+          class="review-filter"
           group
           @update:model-value="updateReviewerParams(reviewer.code, $event)"
         >
-          <v-icon size="small" class="reviewer-filter__icon">
+          <v-icon size="small" class="review-filter__icon">
             {{ reviewer.icon }}
           </v-icon>
           <v-btn
@@ -26,13 +26,11 @@
             :key="status"
             :value="status"
             :text="label"
-            class="reviewer-filter__btn"
+            class="review-filter__btn"
             size="x-small"
           />
         </v-btn-toggle>
       </div>
-
-      <slot name="additional-actions" />
     </template>
   </FestivalEventFilter>
 </template>
@@ -49,7 +47,7 @@ import {
   secu,
   signa,
 } from "@overbookd/festival-event";
-import { type ActivityFilters } from "~/utils/festival-event/festival-activity/festival-activity.filter";
+import type { ActivityFilters } from "~/utils/festival-event/festival-activity/festival-activity.filter";
 import { reviewStatusLabel } from "~/utils/festival-event/festival-event.utils";
 import { updateQueryParams } from "~/utils/http/url-params.utils";
 import type { Team } from "@overbookd/team";
@@ -58,12 +56,18 @@ const teamStore = useTeamStore();
 
 const filters = defineModel<ActivityFilters>({ required: true });
 
-const reviewers = computed<Reviewer<"FA">[]>(() => {
-  return [humain, matos, secu, barrieres, signa, elec, communication];
-});
+const reviewers: Reviewer<"FA">[] = [
+  humain,
+  matos,
+  secu,
+  barrieres,
+  signa,
+  elec,
+  communication,
+];
 type ReviewerTeam = Team & { code: Reviewer<"FA"> };
 const reviewerTeams = computed<ReviewerTeam[]>(() => {
-  return reviewers.value
+  return reviewers
     .map((reviewer) => teamStore.getTeamByCode(reviewer))
     .filter((team): team is ReviewerTeam => team !== undefined);
 });
@@ -84,7 +88,7 @@ const updateReviewerParams = (
   }
 }
 
-.reviewer-filter {
+.review-filter {
   align-items: center;
   gap: 5px;
   height: fit-content;
