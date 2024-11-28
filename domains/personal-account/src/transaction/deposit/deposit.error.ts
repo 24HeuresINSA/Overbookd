@@ -1,11 +1,10 @@
-import { TransactionError } from "../transaction.error";
+import {
+  AT_LEAST_ONE_INSUFFICIENT_AMOUNT_ERROR_MESSAGE,
+  INSUFFICIENT_AMOUNT_ERROR_MESSAGE,
+  TransactionError,
+} from "../transaction.error";
 
 class DepositError extends TransactionError {}
-
-const INSUFFICIENT_AMOUNT_ERROR_MESSAGE = "Le montant doit être supérieur à 0";
-
-const AT_LEAST_ONE_INSUFFICIENT_AMOUNT_ERROR_MESSAGE =
-  "Au moins un montant n'est pas supérieur à 0";
 
 export class InsufficientAmount extends DepositError {
   constructor() {
