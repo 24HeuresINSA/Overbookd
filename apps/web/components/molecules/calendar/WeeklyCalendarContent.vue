@@ -1,22 +1,22 @@
 <template>
   <div class="weekly-content">
     <div
-      v-for="day in getWeekDays(displayedDay)"
-      :key="day.date.toISOString()"
+      v-for="weekDay in day.weekDays"
+      :key="weekDay.date.toString()"
       class="weekly-content__day"
     >
       <DailyCalendarContent
         :events="events"
-        :displayed-day="day.date"
+        :day="weekDay"
         :clickable-events="clickableEvents"
-        @event-click="propagateEventClick"
+        @click:event="propagateEventClick"
       />
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { getWeekDays } from "~/utils/calendar/calendar.utils";
+import { DayPresenter } from "~/utils/calendar/day.presenter";
 import type { CalendarEvent } from "~/utils/calendar/event";
 
 defineProps({
@@ -24,8 +24,8 @@ defineProps({
     type: Array as PropType<CalendarEvent[]>,
     required: true,
   },
-  displayedDay: {
-    type: Date,
+  day: {
+    type: Object as PropType<DayPresenter>,
     required: true,
   },
   clickableEvents: {
@@ -34,9 +34,9 @@ defineProps({
   },
 });
 
-const emit = defineEmits(["event-click"]);
+const emit = defineEmits(["click:event"]);
 const propagateEventClick = (event: CalendarEvent) => {
-  emit("event-click", event);
+  emit("click:event", event);
 };
 </script>
 
