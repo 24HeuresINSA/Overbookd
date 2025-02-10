@@ -12,7 +12,7 @@
           :key="item.id"
           :to="`${FA_URL}/${item.id}`"
         >
-          <v-list-item-title class="activity-title">
+          <v-list-item-title class="content-title fa">
             <strong> N° {{ item.id }} - {{ item.name }} </strong>
             <v-icon class="status-dot" :class="item.status.toLowerCase()">
               mdi-circle
@@ -57,7 +57,7 @@ const currentAdherent = computed<User | undefined>(() => userStore.loggedUser);
 
 faStore.fetchMyActivities();
 
-const MAX_ACTIVITIES = 6;
+const MAX_ACTIVITIES = 5;
 
 const myActivities = computed<PreviewFestivalActivity[]>(() => {
   return faStore.activities.mine.filter(
@@ -77,10 +77,4 @@ const myDisplayedActivities = computed<PreviewFestivalActivity[]>(() => {
 
 <style lang="scss" scoped>
 @use "./home-dashboard.scss" as *;
-
-.activity-title {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
 </style>
