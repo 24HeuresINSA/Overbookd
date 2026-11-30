@@ -1,3 +1,13 @@
+## [4.9.0](https://gitlab.com/24-heures-insa/overbookd-mono/compare/v4.8.1...v4.9.0) (2026-11-30)
+
+### Features
+
+* **shared-meal:** add shared meal menu edition [#2846](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2846) ([e554097](https://gitlab.com/24-heures-insa/overbookd-mono/commit/e55409772c33c98b26ff7e6b19a73332a9bc1c40))
+
+### Bug Fixes
+
+* **ci:** fix deploy timing issue and fail on error [#2850](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2850) ([a5f72a6](https://gitlab.com/24-heures-insa/overbookd-mono/commit/a5f72a6de78bfa8248aaebdfbfecf682bcf82152))
+
 ## [4.8.1](https://gitlab.com/24-heures-insa/overbookd-mono/compare/v4.8.0...v4.8.1) (2026-11-28)
 
 ### Bug Fixes
