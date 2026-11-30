@@ -137,7 +137,11 @@ export class PrismaMeals implements SharedMeals {
   async close(meal: PastSharedMealBuilder): Promise<PastSharedMeal> {
     await this.prisma.sharedMeal.update({
       where: { id: meal.id },
-      data: { amount: meal.expense.amount, closedAt: meal.closedAt },
+      data: {
+        amount: meal.expense.amount,
+        closedAt: meal.closedAt,
+        menu: meal.meal.menu,
+      },
       select: { id: true },
     });
     return meal;
