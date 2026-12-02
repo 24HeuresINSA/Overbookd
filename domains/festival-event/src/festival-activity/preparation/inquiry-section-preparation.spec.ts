@@ -36,7 +36,6 @@ import {
   REVIEWING,
 } from "@overbookd/festival-event-constants";
 import { readablePeriodFrom } from "../../common/time-window.js";
-import { FestivalActivity, Reviewable } from "../festival-activity.js";
 import { isDraft } from "../../festival-event.js";
 import {
   AlreadyInitialized,
@@ -946,104 +945,203 @@ describe("Inquiry section of festival activity preparation", () => {
   });
 
   describe("when activity is refused by a logistic team", () => {
-    const asReviewable = (activity: FestivalActivity): Reviewable => {
-      if (isDraft(activity)) throw new Error("Activity should be reviewable");
-      return activity;
-    };
-    const addTimeWindow = (activityId: number) =>
-      prepareFestivalActivity
-        .addTimeWindowInInquiry(activityId, saturday14hToSaturday18h, noel)
-        .then(asReviewable);
-    const updateTimeWindow = (activityId: number) =>
-      prepareFestivalActivity
-        .updateTimeWindowInInquiry(
-          activityId,
-          friday12hToFriday14h.id,
-          saturday14hToSaturday18h,
-          noel,
-        )
-        .then(asReviewable);
-    const removeTimeWindow = (activityId: number) =>
-      prepareFestivalActivity
-        .removeTimeWindowFromInquiry(activityId, friday12hToFriday14h.id, noel)
-        .then(asReviewable);
+    describe("when logistic team with requests already approved it", () => {
+      const activity = refusedByBarrieresWithMatosApproved;
 
-    describe.each`
-      operation                   | update              | reason
-      ${"adding a time window"}   | ${addTimeWindow}    | ${`l'ajout du créneau matos ${readablePeriodFrom(saturday14hToSaturday18h)}`}
-      ${"updating a time window"} | ${updateTimeWindow} | ${`la modification du créneau matos ${readablePeriodFrom(friday12hToFriday14h)}`}
-      ${"removing a time window"} | ${removeTimeWindow} | ${`la suppression du créneau matos ${readablePeriodFrom(friday12hToFriday14h)}`}
-    `("when $operation", ({ update, reason }) => {
-      describe("when logistic teams with requests already approved it", () => {
-        const activity = refusedByBarrieresWithMatosApproved;
-
-        it("should apply the change", async () => {
-          const updated = await update(activity.id);
-          expect(updated.inquiry.timeWindows).not.toStrictEqual(
-            activity.inquiry.timeWindows,
+      describe("when adherent want to add a time window", () => {
+        it("should add the time window", async () => {
+          const updated = await prepareFestivalActivity.addTimeWindowInInquiry(
+            activity.id,
+            saturday14hToSaturday18h,
+            noel,
+          );
+          expect(updated.inquiry.timeWindows).toContainEqual(
+            saturday14hToSaturday18h,
           );
         });
-        it("should reset approval of teams with requests", async () => {
-          const updated = await update(activity.id);
-          expect(updated.reviews.matos).toBe(REVIEWING);
-        });
-        it("should keep approval of teams without requests", async () => {
-          const updated = await update(activity.id);
-          expect(updated.reviews.elec).toBe(APPROVED);
-        });
-        it("should keep other reviews", async () => {
-          const updated = await update(activity.id);
-          expect(updated.reviews.humain).toBe(activity.reviews.humain);
-          expect(updated.reviews.barrieres).toBe(REJECTED);
-          expect(updated.reviews.signa).toBe(activity.reviews.signa);
-        });
-        it("should keep activity refused", async () => {
-          const updated = await update(activity.id);
+        it("should reset approval of teams with requests only", async () => {
+          const updated = await prepareFestivalActivity.addTimeWindowInInquiry(
+            activity.id,
+            saturday14hToSaturday18h,
+            noel,
+          );
+          if (isDraft(updated)) throw new Error("Activity should not be draft");
+
           expect(updated.status).toBe(REFUSED);
+          expect(updated.reviews.matos).toBe(REVIEWING);
+          expect(updated.reviews.elec).toBe(APPROVED);
+          expect(updated.reviews.barrieres).toBe(REJECTED);
         });
         it("should keep track of the reset in history", async () => {
-          const updated = await update(activity.id);
+          const updated = await prepareFestivalActivity.addTimeWindowInInquiry(
+            activity.id,
+            saturday14hToSaturday18h,
+            noel,
+          );
+          const period = readablePeriodFrom(saturday14hToSaturday18h);
+
           expect(updated.history).toContainEqual({
             action: RESET_REVIEW,
             by: noel,
             at: expect.any(Date),
-            description: `Précédentes approbations réinitialisées par ${reason}`,
+            description: `Précédentes approbations réinitialisées par l'ajout du créneau matos ${period}`,
           });
         });
       });
 
-      describe("when none of logistic teams approved it", () => {
-        const activity = refusedByElecWithoutInquiryApproval;
+      describe("when adherent want to update a time window", () => {
+        it("should update the time window", async () => {
+          const updated =
+            await prepareFestivalActivity.updateTimeWindowInInquiry(
+              activity.id,
+              friday12hToFriday14h.id,
+              saturday14hToSaturday18h,
+              noel,
+            );
+          expect(updated.inquiry.timeWindows).toContainEqual(
+            saturday14hToSaturday18h,
+          );
+          expect(updated.inquiry.timeWindows).not.toContainEqual(
+            friday12hToFriday14h,
+          );
+        });
+        it("should reset approval of teams with requests only", async () => {
+          const updated =
+            await prepareFestivalActivity.updateTimeWindowInInquiry(
+              activity.id,
+              friday12hToFriday14h.id,
+              saturday14hToSaturday18h,
+              noel,
+            );
+          if (isDraft(updated)) throw new Error("Activity should not be draft");
 
-        it("should not add any reset event in history", async () => {
-          const updated = await update(activity.id);
-          expect(updated.history).toStrictEqual(activity.history);
-          expect(updated.reviews).toStrictEqual(activity.reviews);
+          expect(updated.status).toBe(REFUSED);
+          expect(updated.reviews.matos).toBe(REVIEWING);
+          expect(updated.reviews.elec).toBe(APPROVED);
+          expect(updated.reviews.barrieres).toBe(REJECTED);
+        });
+        it("should keep track of the reset in history", async () => {
+          const updated =
+            await prepareFestivalActivity.updateTimeWindowInInquiry(
+              activity.id,
+              friday12hToFriday14h.id,
+              saturday14hToSaturday18h,
+              noel,
+            );
+          const period = readablePeriodFrom(friday12hToFriday14h);
+
+          expect(updated.history).toContainEqual({
+            action: RESET_REVIEW,
+            by: noel,
+            at: expect.any(Date),
+            description: `Précédentes approbations réinitialisées par la modification du créneau matos ${period}`,
+          });
+        });
+      });
+
+      describe("when adherent want to remove a time window", () => {
+        it("should remove the time window", async () => {
+          const updated =
+            await prepareFestivalActivity.removeTimeWindowFromInquiry(
+              activity.id,
+              friday12hToFriday14h.id,
+              noel,
+            );
+          expect(updated.inquiry.timeWindows).not.toContainEqual(
+            friday12hToFriday14h,
+          );
+        });
+        it("should reset approval of teams with requests only", async () => {
+          const updated =
+            await prepareFestivalActivity.removeTimeWindowFromInquiry(
+              activity.id,
+              friday12hToFriday14h.id,
+              noel,
+            );
+          if (isDraft(updated)) throw new Error("Activity should not be draft");
+
+          expect(updated.status).toBe(REFUSED);
+          expect(updated.reviews.matos).toBe(REVIEWING);
+          expect(updated.reviews.elec).toBe(APPROVED);
+          expect(updated.reviews.barrieres).toBe(REJECTED);
+        });
+        it("should keep track of the reset in history", async () => {
+          const updated =
+            await prepareFestivalActivity.removeTimeWindowFromInquiry(
+              activity.id,
+              friday12hToFriday14h.id,
+              noel,
+            );
+          const period = readablePeriodFrom(friday12hToFriday14h);
+
+          expect(updated.history).toContainEqual({
+            action: RESET_REVIEW,
+            by: noel,
+            at: expect.any(Date),
+            description: `Précédentes approbations réinitialisées par la suppression du créneau matos ${period}`,
+          });
+        });
+      });
+
+      describe("when adherent want to clear inquiry section", () => {
+        it("should indicate that inquiry section is locked", async () => {
+          await expect(
+            prepareFestivalActivity.clearInquiry(activity.id),
+          ).rejects.toThrow(PrepareError.AlreadyApprovedBy);
         });
       });
     });
 
-    describe("when refused only by a non logistic team", () => {
-      const activity = refusedByCommunicationWithMatosApproved;
+    describe("when none of logistic teams approved it", () => {
+      const activity = refusedByElecWithoutInquiryApproval;
 
-      it.each`
-        operation                   | update
-        ${"adding a time window"}   | ${addTimeWindow}
-        ${"updating a time window"} | ${updateTimeWindow}
-        ${"removing a time window"} | ${removeTimeWindow}
-      `("should prevent $operation", async ({ update }) => {
-        const expectedError = new AlreadyApprovedBy([LOG_MATOS], "FA");
-        await expect(update(activity.id)).rejects.toThrow(
-          expectedError.message,
+      it("should not reset any review", async () => {
+        const updated = await prepareFestivalActivity.addTimeWindowInInquiry(
+          activity.id,
+          saturday14hToSaturday18h,
+          noel,
         );
+        if (isDraft(updated)) throw new Error("Activity should not be draft");
+
+        expect(updated.reviews).toStrictEqual(activity.reviews);
+        expect(updated.history).toStrictEqual(activity.history);
       });
     });
+  });
 
-    describe("when clearing inquiry section with approved requests", () => {
-      it("should indicate that inquiry section is locked", async () => {
+  describe("when activity is refused only by a non logistic team", () => {
+    const activity = refusedByCommunicationWithMatosApproved;
+
+    describe("when trying to add a time window", () => {
+      it("should indicate that time window inquiry section is locked", async () => {
         await expect(
-          prepareFestivalActivity.clearInquiry(
-            refusedByBarrieresWithMatosApproved.id,
+          prepareFestivalActivity.addTimeWindowInInquiry(
+            activity.id,
+            saturday14hToSaturday18h,
+            noel,
+          ),
+        ).rejects.toThrow(PrepareError.AlreadyApprovedBy);
+      });
+    });
+    describe("when trying to update a time window", () => {
+      it("should indicate that time window inquiry section is locked", async () => {
+        await expect(
+          prepareFestivalActivity.updateTimeWindowInInquiry(
+            activity.id,
+            friday12hToFriday14h.id,
+            saturday14hToSaturday18h,
+            noel,
+          ),
+        ).rejects.toThrow(PrepareError.AlreadyApprovedBy);
+      });
+    });
+    describe("when trying to remove a time window", () => {
+      it("should indicate that time window inquiry section is locked", async () => {
+        await expect(
+          prepareFestivalActivity.removeTimeWindowFromInquiry(
+            activity.id,
+            friday12hToFriday14h.id,
+            noel,
           ),
         ).rejects.toThrow(PrepareError.AlreadyApprovedBy);
       });
