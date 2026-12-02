@@ -6,6 +6,7 @@ import {
   CREATED,
   READY_TO_REVIEW,
   REJECTED,
+  RESET_REVIEW,
 } from "@overbookd/festival-event-constants";
 
 export class FestivalActivityKeyEvents {
@@ -37,6 +38,13 @@ export class FestivalActivityKeyEvents {
     const description = `FA rejetée par l'équipe ${getNameFromReviewer(team)} pour la raison suivante: ${reason}`;
 
     return { action: REJECTED, by, at, description };
+  }
+
+  static resetReview(by: Adherent, reason: string): KeyEvent {
+    const at = this.computeAt();
+    const description = `Précédentes approbations réinitialisées par ${reason}`;
+
+    return { action: RESET_REVIEW, by, at, description };
   }
 
   private static computeAt() {

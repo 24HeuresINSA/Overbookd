@@ -36,6 +36,11 @@ export class TimeWindows<T extends TimeWindow[]> {
 
     const { id, start, end } = Period.init(period);
     const timeWindow = { id, start, end };
+    const alreadyExists = this.timeWindows.some(
+      (tw) => tw.id === id && tw.id !== currentId,
+    );
+    if (alreadyExists) throw new TimeWindowAlreadyExists();
+
     const timeWindows = this.timeWindows.map((tw) =>
       tw.id === currentId ? timeWindow : tw,
     ) as WithAtLeastOneItem<TimeWindow>;

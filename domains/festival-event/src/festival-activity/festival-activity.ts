@@ -9,6 +9,7 @@ import {
   READY_TO_REVIEW,
   APPROVED,
   REJECTED,
+  RESET_REVIEW,
 } from "@overbookd/festival-event-constants";
 import { DraftInCharge, InCharge } from "./sections/in-charge.js";
 import { DraftGeneral, General } from "./sections/general.js";
@@ -32,7 +33,8 @@ type Action =
   | typeof COMMENTED
   | typeof READY_TO_REVIEW
   | typeof APPROVED
-  | typeof REJECTED;
+  | typeof REJECTED
+  | typeof RESET_REVIEW;
 
 export type KeyEvent = {
   action: Action;
