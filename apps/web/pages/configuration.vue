@@ -120,7 +120,7 @@
 
     <v-expansion-panel class="collapse">
       <v-expansion-panel-title>
-        <h2>Utilisateurs</h2>
+        <h2>Utilisateur·ices</h2>
       </v-expansion-panel-title>
       <v-expansion-panel-text>
         <AllUserList />

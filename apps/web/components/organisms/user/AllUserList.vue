@@ -4,7 +4,7 @@
     :items="filteredUsers"
     :items-per-page="20"
     density="comfortable"
-    no-data-text="Aucun utilisateur trouvé"
+    no-data-text="Aucun·e utilisateur·ice trouvé·e"
     :mobile="isMobile"
     :class="{ unclickable: !canViewUserDetails }"
     hover
@@ -13,7 +13,7 @@
     <template #top>
       <v-text-field
         v-model="search"
-        label="Rechercher un utilisateur"
+        label="Rechercher un·e utilisateur·ice"
         prepend-inner-icon="mdi-magnify"
         clearable
         hide-details
