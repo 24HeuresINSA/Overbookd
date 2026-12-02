@@ -180,8 +180,10 @@ const moveToNextWeekOrDay = () => {
 };
 
 const canSwipe = ref<boolean>(false);
+const isPageZoomed = () => (window.visualViewport?.scale ?? 1) > 1;
 const startSwipe = ({ originalEvent }: { originalEvent: TouchEvent }) => {
-  canSwipe.value = originalEvent.touches.length === 1;
+  // A one-finger move on a zoomed page does not trigger a day change.
+  canSwipe.value = originalEvent.touches.length === 1 && !isPageZoomed();
 };
 const trackSwipe = ({ originalEvent }: { originalEvent: TouchEvent }) => {
   if (originalEvent.touches.length > 1) canSwipe.value = false;
