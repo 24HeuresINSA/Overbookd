@@ -5,6 +5,8 @@ export type Expense = {
   amount: number;
 };
 
+export type RecordExpense = Expense & { menu?: string };
+
 export type AboutMeal = { menu: string; date: string };
 
 export type OnGoingSharedMeal = {

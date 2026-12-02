@@ -2,7 +2,7 @@ import type { HttpStringified, OfferMeal } from "@overbookd/http";
 import { updateItemToList } from "@overbookd/list";
 import {
   type Adherent,
-  type Expense,
+  type RecordExpense,
   type OnGoingSharedMeal,
   type PastSharedMeal,
   type SharedMeal,
@@ -75,7 +75,7 @@ export const useMealSharingStore = defineStore("meal-sharing", {
       this._updateMealInsideOnGoingMeals(sharedMeal);
     },
 
-    async recordExpense(mealId: SharedMeal["id"], expense: Expense) {
+    async recordExpense(mealId: SharedMeal["id"], expense: RecordExpense) {
       const res = await MealSharingRepository.recordExpense(mealId, expense);
       if (isHttpError(res)) return;
       const sharedMeal = castPastSharedMealWithDate(res);
@@ -113,6 +113,7 @@ export const useMealSharingStore = defineStore("meal-sharing", {
       if (isHttpError(res)) return;
       const sharedMeal = castSharedMealWithDate(res);
       this._updateMealInsideOnGoingMeals(sharedMeal);
+      sendSuccessNotification("Le menu a été mis à jour");
     },
 
     async allowMultipleShotguns(mealId: SharedMeal["id"]) {

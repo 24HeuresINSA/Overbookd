@@ -434,6 +434,39 @@ describe("Meal Sharing", () => {
         it("should count how many portions were done", () => {
           expect(pastSharedMeal.portionCount).toBe(3);
         });
+        it("should keep the menu", () => {
+          expect(pastSharedMeal.meal.menu).toBe(rizCantonnais.meal.menu);
+        });
+      });
+      describe("with an updated menu", () => {
+        beforeEach(async () => {
+          pastSharedMeal = await mealSharing.recordExpense(
+            rizCantonnais.id,
+            julie.id,
+            { ...expense, menu: "Paella" },
+          );
+        });
+        it("should update the menu", () => {
+          expect(pastSharedMeal.meal.menu).toBe("Paella");
+        });
+        it("should only record the amount as expense", () => {
+          expect(pastSharedMeal.expense).toStrictEqual(expense);
+        });
+        it("should save the updated menu", async () => {
+          const saved = await mealSharing.findById(rizCantonnais.id);
+          expect(saved.meal.menu).toBe("Paella");
+        });
+      });
+      describe("with an empty menu", () => {
+        it("should indicate that menu cannot be empty", async () => {
+          await expect(
+            async () =>
+              await mealSharing.recordExpense(rizCantonnais.id, julie.id, {
+                ...expense,
+                menu: "   ",
+              }),
+          ).rejects.toThrow(EmptyMenu);
+        });
       });
       describe("when the amount is too low", () => {
         it("should indicate we cannot record expense", async () => {

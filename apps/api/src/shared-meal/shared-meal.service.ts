@@ -1,10 +1,10 @@
 import { OfferMeal, UpdateMealMenu } from "@overbookd/http";
 import {
   Adherent,
-  Expense,
   MealSharing,
   OnGoingSharedMeal,
   PastSharedMeal,
+  RecordExpense,
   SharedMeal,
   isPastMeal,
 } from "@overbookd/personal-account";
@@ -87,7 +87,7 @@ export class SharedMealService {
   async recordExpense(
     mealId: SharedMeal["id"],
     instigatorId: Adherent["id"],
-    expense: Expense,
+    expense: RecordExpense,
   ): Promise<PastSharedMeal> {
     const pastMeal = await this.mealSharing.recordExpense(
       mealId,

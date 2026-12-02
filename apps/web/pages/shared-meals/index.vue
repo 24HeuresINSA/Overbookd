@@ -6,11 +6,11 @@
       <OfferSharedMealFormCard />
       <v-btn
         text="Historique des repas"
+        class="mx-4"
         prepend-icon="mdi-history"
         color="secondary"
         variant="flat"
         size="large"
-        block
         :to="SHARED_MEALS_HISTORY_URL"
       />
     </aside>
@@ -73,14 +73,16 @@ mealSharingStore.fetchOnGoing();
 </script>
 
 <style lang="scss" scoped>
+$vertical-layout-max-width: 1000px;
+
 .shared-meals-page {
   display: grid;
-  grid-template-columns: minmax(300px, 380px) 1fr;
+  grid-template-columns: 425px 1fr;
   align-items: start;
   gap: $card-gap;
   padding: $card-margin;
 
-  @media screen and (max-width: $mobile-max-width) {
+  @media screen and (max-width: $vertical-layout-max-width) {
     grid-template-columns: 1fr;
   }
 }
@@ -91,11 +93,15 @@ mealSharingStore.fetchOnGoing();
   display: flex;
   flex-direction: column;
   gap: $card-gap;
+
+  @media screen and (max-width: $vertical-layout-max-width) {
+    position: static;
+  }
 }
 
 .meals {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
   align-items: start;
   gap: $card-gap;
 

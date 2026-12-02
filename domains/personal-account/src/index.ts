@@ -110,6 +110,7 @@ export type {
   PastSharedMeal,
   AboutMeal,
   Expense,
+  RecordExpense,
 } from "./meal-sharing/meals.model.js";
 export { isOnGoingMeal, isPastMeal } from "./meal-sharing/meals.model.js";
 export {

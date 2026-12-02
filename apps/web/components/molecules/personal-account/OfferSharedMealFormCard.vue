@@ -47,6 +47,7 @@
         label="Autoriser les shotguns multiples"
         color="primary"
         density="compact"
+        class="ml-3"
         hide-details
       />
 

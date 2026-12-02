@@ -1,7 +1,7 @@
 import type { OfferMeal, UpdateMealMenu } from "@overbookd/http";
 import type {
   Adherent,
-  Expense,
+  RecordExpense,
   OnGoingSharedMeal,
   PastSharedMeal,
   SharedMeal,
@@ -47,7 +47,7 @@ export class MealSharingRepository {
     );
   }
 
-  static recordExpense(mealId: SharedMeal["id"], expense: Expense) {
+  static recordExpense(mealId: SharedMeal["id"], expense: RecordExpense) {
     return HttpClient.post<PastSharedMeal>(
       `${this.basePath}/${mealId}/expense`,
       expense,
