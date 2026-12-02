@@ -119,7 +119,6 @@ const membershipTeamNames = computed<string>(() => {
 const getTeamsInconsistency = (
   user: UserWithAccountStatus,
 ): string | undefined => {
-  if (user.isDeleted) return undefined;
   const isPersonne = user.teams.includes(PERSONNE);
   const isMember = user.teams.some((team) => MEMBERSHIP_TEAMS.includes(team));
   if (isPersonne && !isMember) {

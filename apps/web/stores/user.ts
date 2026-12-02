@@ -214,6 +214,11 @@ export const useUserStore = defineStore("user", {
       this.volunteers = this.volunteers.map((v) =>
         v.id === volunteer.id ? reactive(volunteer) : v,
       );
+      this.allUsers = this.allUsers.map((user) => {
+        if (user.id !== volunteer.id) return user;
+        const { firstName, lastName, nickname, email, teams } = volunteer;
+        return { ...user, firstName, lastName, nickname, email, teams };
+      });
     },
   },
 });
