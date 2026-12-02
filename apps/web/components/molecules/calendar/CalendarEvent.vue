@@ -4,6 +4,7 @@
     :class="{ unclickable: !clickable, 'event-selected': event.selected }"
     :color="event.color || 'primary'"
     :style="presenter.css"
+    :data-event-id="event.id"
     :href="clickable ? event.link : undefined"
     :ripple="clickable"
     @click="propagateClick"
@@ -55,6 +56,8 @@ const presenter = computed<CalendarEventPresenter>(() => {
   margin: 0 !important;
   border-radius: 6px !important;
   opacity: 0.8;
+  scroll-margin-top: 90px;
+  scroll-margin-bottom: 10px;
 
   &:hover {
     opacity: 1;
