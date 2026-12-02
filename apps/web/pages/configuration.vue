@@ -120,6 +120,15 @@
 
     <v-expansion-panel class="collapse">
       <v-expansion-panel-title>
+        <h2>Utilisateurs</h2>
+      </v-expansion-panel-title>
+      <v-expansion-panel-text>
+        <AllUserList />
+      </v-expansion-panel-text>
+    </v-expansion-panel>
+
+    <v-expansion-panel class="collapse">
+      <v-expansion-panel-title>
         <h2>Liens utiles</h2>
       </v-expansion-panel-title>
       <v-expansion-panel-text>

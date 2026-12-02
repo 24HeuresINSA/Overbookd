@@ -12,6 +12,12 @@ export type User = UserName & {
   id: number;
 };
 
+export type UserWithAccountStatus = UserWithTeams & {
+  email: string;
+  zitadelId: string | null;
+  isDeleted: boolean;
+};
+
 export type UserWithTeams = User & {
   teams: string[];
 };

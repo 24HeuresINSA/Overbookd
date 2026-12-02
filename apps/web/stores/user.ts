@@ -8,6 +8,7 @@ import type {
   User,
   UserPersonalData,
   UserUpdateForm,
+  UserWithAccountStatus,
   UserWithTeams,
 } from "@overbookd/user";
 import type { Consumer, VolunteerWithAssignmentStats } from "@overbookd/http";
@@ -21,6 +22,7 @@ type State = {
   volunteers: UserPersonalData[];
   volunteersWithAssignmentStats: VolunteerWithAssignmentStats[];
   adherents: User[];
+  allUsers: UserWithAccountStatus[];
   potentialFriends: User[];
   myFriends: Friend[];
 };
@@ -33,6 +35,7 @@ export const useUserStore = defineStore("user", {
     volunteers: [],
     volunteersWithAssignmentStats: [],
     adherents: [],
+    allUsers: [],
     potentialFriends: [],
     myFriends: [],
   }),
@@ -52,6 +55,12 @@ export const useUserStore = defineStore("user", {
       const res = await UserRepository.getVolunteers();
       if (isHttpError(res)) return;
       this.volunteers = res.map(castUserPersonalDataWithDate);
+    },
+
+    async fetchAllUsers() {
+      const res = await UserRepository.getAllUsers();
+      if (isHttpError(res)) return;
+      this.allUsers = res;
     },
 
     async fetchAdherents() {
