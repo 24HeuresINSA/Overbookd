@@ -89,7 +89,7 @@ const headers: TableHeaders = [
   { title: "Email", key: "email", sortable: true },
   { title: "Équipes", key: "teams", sortable: false },
   { title: "Statut", key: "isDeleted", sortable: true },
-  { title: "ID Zitadel", key: "zitadelId", sortable: false },
+  { title: "ID Zitadel", key: "zitadelId", sortable: true },
 ];
 const isMobile = computed<boolean>(() => layoutStore.isMobile);
 
