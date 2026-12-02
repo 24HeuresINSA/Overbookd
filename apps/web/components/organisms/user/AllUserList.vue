@@ -87,7 +87,12 @@ const headers: TableHeaders = [
     sortable: true,
   },
   { title: "Email", key: "email", sortable: true },
-  { title: "Équipes", key: "teams", sortable: false },
+  {
+    title: "Équipes",
+    key: "teams",
+    sortable: true,
+    sort: (a: string[], b: string[]) => a.length - b.length,
+  },
   { title: "Statut", key: "isDeleted", sortable: true },
   { title: "ID Zitadel", key: "zitadelId", sortable: true },
 ];
