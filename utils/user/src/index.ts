@@ -5,6 +5,7 @@ export type {
   User,
   UserName,
   UserPersonalData,
+  UserWithAccountStatus,
   UserWithTeams,
 } from "./user.js";
 export type { UserUpdateForm } from "./user-form.js";
