@@ -1,3 +1,10 @@
+## [4.9.1](https://gitlab.com/24-heures-insa/overbookd-mono/compare/v4.9.0...v4.9.1) (2026-12-02)
+
+### Bug Fixes
+
+* **calendar:** prevent pinch zoom from changing the day [#2554](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2554) ([e15f909](https://gitlab.com/24-heures-insa/overbookd-mono/commit/e15f9097a063185b61cc9eee52fab79873f81702))
+* **shared-meal:** add menu update when closing shared meal and improve UI [#2854](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2854) ([9cd885a](https://gitlab.com/24-heures-insa/overbookd-mono/commit/9cd885a6039d4af154473767ef5466defe1d9749))
+
 ## [4.9.0](https://gitlab.com/24-heures-insa/overbookd-mono/compare/v4.8.1...v4.9.0) (2026-11-30)
 
 ### Features
