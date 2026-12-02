@@ -15,7 +15,7 @@ import {
   AmountTooLow,
   AmountTooHigh,
 } from "./meal-sharing.error.js";
-import { Expense } from "./meals.model.js";
+import { Expense, RecordExpense } from "./meals.model.js";
 import { DateString } from "@overbookd/time";
 
 export const SOIR = "SOIR";
@@ -49,7 +49,7 @@ export abstract class SharedMealBuilder {
 
   abstract cancelShotgunFor(guest: Adherent["id"]): SharedMealBuilder;
 
-  abstract close(expense: Expense): PastSharedMeal;
+  abstract close(expense: Expense, menu?: string): PastSharedMeal;
 
   abstract cancelMeal(): void;
 
@@ -199,7 +199,7 @@ export class MealSharing {
   async recordExpense(
     mealId: SharedMeal["id"],
     recorder: Adherent["id"],
-    expense: Expense,
+    { menu, ...expense }: RecordExpense,
   ): Promise<PastSharedMeal> {
     const meal = await this.sharedMeals.find(mealId);
 
@@ -210,7 +210,7 @@ export class MealSharing {
     if (expense.amount > MAX_SHARED_MEAL_EXPENSE_AMOUNT)
       throw new AmountTooHigh();
 
-    const pastSharedMeal = meal.close(expense);
+    const pastSharedMeal = meal.close(expense, menu);
     return this.sharedMeals.close(pastSharedMeal);
   }
 

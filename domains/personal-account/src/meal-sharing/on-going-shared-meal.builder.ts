@@ -118,12 +118,14 @@ export class OnGoingSharedMealBuilder
     );
   }
 
-  close(expense: Expense): PastSharedMealBuilder {
+  close(expense: Expense, menu?: string): PastSharedMealBuilder {
     const closedAt = new Date();
+    const meal =
+      menu === undefined ? this.meal : Meal.updateMenu(this.meal, menu);
     return PastSharedMealBuilder.build({
       id: this.id,
       createdAt: this.createdAt,
-      meal: this.meal,
+      meal,
       chef: this.chef,
       areShotgunsOpen: false,
       areMultipleShotgunsAllowed: this.areMultipleShotgunsAllowed,
