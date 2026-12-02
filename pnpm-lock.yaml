@@ -182,7 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@types/pdfmake': 0.3.3
+  '@types/pdfmake': 0.3.5
 
 importers:
 
@@ -445,8 +445,8 @@ importers:
         specifier: 26.6.6
         version: 26.6.6
       '@types/pdfmake':
-        specifier: 0.3.3
-        version: 0.3.3
+        specifier: 0.3.5
+        version: 0.3.5
       '@types/sanitize-html':
         specifier: 2.16.2
         version: 2.16.2
@@ -2952,8 +2952,8 @@ packages:
   '@types/pdfkit@0.17.7':
     resolution: {integrity: sha512-VMOZDWw7HtNtLbjIuHIhVArm9PlV0gxpz32jAl1IuXWlIgbr1lKFoTsrtvEzY8a9BIpQJEE5DwNPKD50otTs6g==}
 
-  '@types/pdfmake@0.3.3':
-    resolution: {integrity: sha512-ufbceB4Q3dKpmFUMKEbZvJcfLi8+C5b1+rTFVG6urtkS3FHwaTQH6NCh/iEEDINlApCxH/W3/rsq99pP5E9/JA==}
+  '@types/pdfmake@0.3.5':
+    resolution: {integrity: sha512-AQI4ISWzt7qmnKaipkikibz9x2XIvU/1zqfEHwKhBU7vP6oIhlGoLB9KsSIAryH7f9uuJebXScldb6F4ebwFxg==}
 
   '@types/pg@8.23.1':
     resolution: {integrity: sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==}
@@ -10109,7 +10109,7 @@ snapshots:
   '@types/html-to-pdfmake@2.4.5':
     dependencies:
       '@types/jsdom': 30.0.0
-      '@types/pdfmake': 0.3.3
+      '@types/pdfmake': 0.3.5
 
   '@types/http-cache-semantics@4.2.0': {}
 
@@ -10153,7 +10153,7 @@ snapshots:
     dependencies:
       '@types/node': 26.6.6
 
-  '@types/pdfmake@0.3.3':
+  '@types/pdfmake@0.3.5':
     dependencies:
       '@types/node': 26.6.6
       '@types/pdfkit': 0.17.7
