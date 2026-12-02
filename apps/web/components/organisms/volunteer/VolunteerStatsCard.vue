@@ -26,11 +26,12 @@
       </template>
 
       <template #item.total="{ item }">
-        {{ retrieveTotalDuration(item.stats) }}
+        {{ retrieveTotalDuration(item.stats).toString() }}
       </template>
 
       <template #item.withFriends="{ item }">
         {{ Duration.ms(item.withFriendsAssignmentDuration) }}
+        ({{ computeWithFriendsPercentage(item) }}%)
       </template>
 
       <template
@@ -216,7 +217,16 @@ const retrieveStat = (
 };
 
 const retrieveTotalDuration = (stats: AssignmentStat[]) =>
-  sumAssignmentDuration(stats).toString();
+  sumAssignmentDuration(stats);
+
+const computeWithFriendsPercentage = ({
+  stats,
+  withFriendsAssignmentDuration,
+}: VolunteerWithAssignmentStats): number => {
+  const total = sumAssignmentDuration(stats).inMilliseconds;
+  if (total === 0) return 0;
+  return Math.round((withFriendsAssignmentDuration / total) * 100);
+};
 
 const openAssignmentPageInNewTab = (id: number) => {
   window.open(`${ASSIGNMENT_ORGA_TASK_URL}?volunteer=${id}`);
