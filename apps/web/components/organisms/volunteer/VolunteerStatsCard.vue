@@ -26,7 +26,7 @@
       </template>
 
       <template #item.total="{ item }">
-        {{ retrieveTotalDuration(item.stats).toString() }}
+        {{ sumAssignmentDuration(item.stats).toString() }}
       </template>
 
       <template #item.withFriends="{ item }">
@@ -215,9 +215,6 @@ const retrieveStat = (
   );
   return Duration.ms(categoryStat?.duration ?? 0).toString();
 };
-
-const retrieveTotalDuration = (stats: AssignmentStat[]) =>
-  sumAssignmentDuration(stats);
 
 const computeWithFriendsPercentage = ({
   stats,
