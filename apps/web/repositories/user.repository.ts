@@ -7,6 +7,7 @@ import type {
   User,
   UserPersonalData,
   UserUpdateForm,
+  UserWithAccountStatus,
   UserWithTeams,
 } from "@overbookd/user";
 import { HttpClient } from "~/utils/http/http-client";
@@ -40,6 +41,10 @@ export class UserRepository {
 
   static getVolunteers() {
     return HttpClient.get<UserPersonalData[]>(`${this.basePath}/volunteers`);
+  }
+
+  static getAllUsers() {
+    return HttpClient.get<UserWithAccountStatus[]>(`${this.basePath}/all`);
   }
 
   static getAdherents() {

@@ -14,13 +14,19 @@ import {
 import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
 import { UpdateUserRequestDto } from "./dto/update-user.request.dto";
-import { MyUserInformation, User, UserPersonalData } from "@overbookd/user";
+import {
+  MyUserInformation,
+  User,
+  UserPersonalData,
+  UserWithAccountStatus,
+} from "@overbookd/user";
 import { UserService } from "./user.service";
 import { UserPersonalDataResponseDto } from "./dto/user-personal-data.response.dto";
 import { MyUserInformationResponseDto } from "./dto/my-user-information.response.dto";
 import {
   AFFECT_TEAM,
   HAVE_PERSONAL_ACCOUNT,
+  MANAGE_CONFIG,
   MANAGE_USERS,
   VIEW_PLANNING,
   VIEW_VOLUNTEER,
@@ -31,6 +37,7 @@ import { Consumer } from "./user.model";
 import { ConsumerResponseDto } from "./dto/consumer.response.dto";
 import { ForgetMemberErrorFilter } from "../registration/index/registration-error.filter";
 import { UserIdentifierResponseDto } from "../common/dto/user-identifier.response.dto";
+import { UserWithAccountStatusResponseDto } from "./dto/user-with-account-status.response.dto";
 import { PlanningTaskResponseDto } from "./planning/dto/planning-task.response.dto";
 import { PlanningService } from "./planning/planning.service";
 import { AssignmentEventResponseDto } from "../assignment/common/dto/assignment-event.response.dto";
@@ -95,6 +102,18 @@ export class UserController {
   })
   getAdherents(): Promise<User[]> {
     return this.userService.getAdherents();
+  }
+
+  @Get("all")
+  @Permissions(MANAGE_CONFIG)
+  @ApiResponse({
+    status: 200,
+    description: "Get all users, including deleted ones",
+    type: UserWithAccountStatusResponseDto,
+    isArray: true,
+  })
+  getAllUsers(): Promise<UserWithAccountStatus[]> {
+    return this.userService.getAllUsers();
   }
 
   @Patch("me")

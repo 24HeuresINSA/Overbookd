@@ -10,6 +10,7 @@ import {
   Profile,
   User,
   UserPersonalData,
+  UserWithAccountStatus,
   UserUpdateForm,
 } from "@overbookd/user";
 import {
@@ -36,7 +37,10 @@ import { selectPlanningEventFor } from "../assignment/common/repository/planning
 import { toPlanningEventFromAssignment } from "../assignment/common/repository/planning.prisma";
 import { SELECT_TRANSACTIONS_FOR_BALANCE } from "../common/query/transaction.query";
 import { Balance } from "@overbookd/personal-account";
-import { SELECT_USER_IDENTIFIER } from "../common/query/user.query";
+import {
+  SELECT_TEAM_CODES,
+  SELECT_USER_IDENTIFIER,
+} from "../common/query/user.query";
 import { IS_NOT_DELETED } from "../common/query/not-deleted.query";
 import {
   MinimalCharismaPeriod,
@@ -236,6 +240,23 @@ export class UserService {
     return volunteers.map((volunteer) =>
       UserService.formatToPersonalData(volunteer, charismaPeriods),
     );
+  }
+
+  async getAllUsers(): Promise<UserWithAccountStatus[]> {
+    const users = await this.prisma.user.findMany({
+      orderBy: { id: "asc" },
+      select: {
+        ...SELECT_USER_IDENTIFIER,
+        ...SELECT_TEAM_CODES,
+        email: true,
+        zitadelId: true,
+        isDeleted: true,
+      },
+    });
+    return users.map(({ teams, ...user }) => ({
+      ...user,
+      teams: teams.map(({ teamCode }) => teamCode),
+    }));
   }
 
   getAdherents(): Promise<User[]> {
