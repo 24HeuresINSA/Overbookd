@@ -122,6 +122,23 @@
     <v-dialog v-model="isInitInquiryDialogOpen" max-width="600">
       <InitFaInquiryDialogCard @close="closeInitInquiryDialog" />
     </v-dialog>
+
+    <v-dialog v-model="isResetApprovalsDialogOpen" max-width="600px">
+      <ConfirmationDialogCard
+        @close="declineResetApprovals"
+        @confirm="confirmResetApprovals"
+      >
+        <template #title>Réinitialisation des validations</template>
+        <template #content>
+          Attention ! Modifier les créneaux matos
+          <strong>réinitialisera les validations déjà effectuées</strong> par
+          {{ approversToResetLabel }}. Es-tu sûr de vouloir continuer ?
+        </template>
+        <template #confirm-btn-content>
+          <v-icon icon="mdi-plus-circle-outline" left />Continuer
+        </template>
+      </ConfirmationDialogCard>
+    </v-dialog>
   </div>
 </template>
 
@@ -131,7 +148,10 @@ import {
   type InquiryRequest,
   type TimeWindow,
   type AssignDrive,
+  type InquiryOwner,
   isDraft,
+  findInquiryApproversToResetOnTimeWindowsUpdate,
+  getNameFromReviewer,
 } from "@overbookd/festival-event";
 import type { CatalogGear } from "@overbookd/logistic";
 import { BARRIERES, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
@@ -198,14 +218,48 @@ const linkDrive = (link: AssignDrive) => {
   faStore.linkDrive(link);
 };
 
+const approversToReset = computed<InquiryOwner[]>(() =>
+  findInquiryApproversToResetOnTimeWindowsUpdate(selectedActivity.value),
+);
+const approversToResetLabel = computed<string>(() => {
+  const names = approversToReset.value.map((team) =>
+    getNameFromReviewer<"FA">(team),
+  );
+  const teams = names.join(", ");
+  return names.length > 1 ? `les équipes ${teams}` : `l'équipe ${teams}`;
+});
+
+const isResetApprovalsDialogOpen = ref<boolean>(false);
+const pendingTimeWindowAction = ref<(() => Promise<void>) | undefined>();
+
+const withResetApprovalsConfirmation = (action: () => Promise<void>) => {
+  if (approversToReset.value.length === 0) return action();
+  pendingTimeWindowAction.value = action;
+  isResetApprovalsDialogOpen.value = true;
+};
+const declineResetApprovals = () => {
+  isResetApprovalsDialogOpen.value = false;
+  pendingTimeWindowAction.value = undefined;
+};
+const confirmResetApprovals = async () => {
+  const action = pendingTimeWindowAction.value;
+  isResetApprovalsDialogOpen.value = false;
+  pendingTimeWindowAction.value = undefined;
+  if (action) await action();
+};
+
 const addTimeWindow = (period: IProvidePeriod) => {
-  faStore.addInquiryTimeWindow(period);
+  withResetApprovalsConfirmation(() => faStore.addInquiryTimeWindow(period));
 };
 const updateTimeWindow = (timeWindow: TimeWindow) => {
-  faStore.updateInquiryTimeWindow(timeWindow);
+  withResetApprovalsConfirmation(() =>
+    faStore.updateInquiryTimeWindow(timeWindow),
+  );
 };
 const removeTimeWindow = (timeWindow: TimeWindow) => {
-  faStore.removeInquiryTimeWindow(timeWindow.id);
+  withResetApprovalsConfirmation(() =>
+    faStore.removeInquiryTimeWindow(timeWindow.id),
+  );
 };
 </script>
 

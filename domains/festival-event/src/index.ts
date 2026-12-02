@@ -87,6 +87,7 @@ export { defaultDraft } from "./festival-activity/festival-activity.factory.js";
 
 // PREPARATION
 export { PrepareFestivalActivity } from "./festival-activity/preparation/prepare-festival-activity.js";
+export { findInquiryApproversToResetOnTimeWindowsUpdate } from "./festival-activity/preparation/prepare-in-review-festival-activity.js";
 export type {
   PrepareFestivalActivityRepository,
   InitInquiry,

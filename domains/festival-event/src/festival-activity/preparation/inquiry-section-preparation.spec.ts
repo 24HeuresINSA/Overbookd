@@ -19,13 +19,25 @@ import {
   approvedByMatosAndBarrieresWithoutRequest,
   approvedByMatosWithoutRequests,
   approvedByElecWithNoRequestAtAll,
+  approvedByMatosAndElecWithoutElecRequest,
+  refusedByBarrieresWithMatosApproved,
+  refusedByCommunicationWithMatosApproved,
+  refusedByElecWithoutInquiryApproval,
 } from "./preparation.test-utils.js";
 import { PrepareFestivalActivity } from "./prepare-festival-activity.js";
 import {
   MAGASIN,
   LOCAL_24H,
   PARKING_EIFFEL,
+  APPROVED,
+  REFUSED,
+  REJECTED,
+  RESET_REVIEW,
+  REVIEWING,
 } from "@overbookd/festival-event-constants";
+import { readablePeriodFrom } from "../../common/time-window.js";
+import { FestivalActivity, Reviewable } from "../festival-activity.js";
+import { isDraft } from "../../festival-event.js";
 import {
   AlreadyInitialized,
   CantRemoveLastRequest,
@@ -42,6 +54,7 @@ import {
   cinqGuirlandeLED,
   deuxMarteaux,
   friday11hToFriday15h,
+  noel,
   friday12hToFriday14h,
   quatreHeras,
   quinzeVaubans,
@@ -50,8 +63,12 @@ import {
   troisTables,
   uneMultiprise3Prises,
 } from "../festival-activity.fake.js";
-import { PrepareError } from "./prepare-in-review-festival-activity.js";
+import {
+  PrepareError,
+  findInquiryApproversToResetOnTimeWindowsUpdate,
+} from "./prepare-in-review-festival-activity.js";
 import { BARRIERES, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
+import { AlreadyApprovedBy } from "../../common/review.error.js";
 
 const branleCanisse = {
   slug: "branle-canisse",
@@ -93,6 +110,10 @@ describe("Inquiry section of festival activity preparation", () => {
       approvedByMatosAndBarrieresWithoutRequest,
       approvedByAllInquiryOwners,
       approvedByAllInquiryOwnersWithoutRequest,
+      approvedByMatosAndElecWithoutElecRequest,
+      refusedByBarrieresWithMatosApproved,
+      refusedByCommunicationWithMatosApproved,
+      refusedByElecWithoutInquiryApproval,
     ]);
     prepareFestivalActivity = new PrepareFestivalActivity(
       prepareFestivalActivities,
@@ -181,6 +202,7 @@ describe("Inquiry section of festival activity preparation", () => {
             await prepareFestivalActivity.addTimeWindowInInquiry(
               activityId,
               timeWindowToAdd,
+              noel,
             );
 
           const expectedTimeWindow = { ...timeWindowToAdd, id: expectedId };
@@ -201,6 +223,7 @@ describe("Inquiry section of festival activity preparation", () => {
             prepareFestivalActivity.addTimeWindowInInquiry(
               activityId,
               existingTimeWindow,
+              noel,
             ),
           ).rejects.toThrow(TimeWindowAlreadyExists);
         });
@@ -224,6 +247,7 @@ describe("Inquiry section of festival activity preparation", () => {
             prepareFestivalActivity.addTimeWindowInInquiry(
               activityId,
               invalidTimeWindow,
+              noel,
             ),
           ).rejects.toThrow(EndBeforeStart);
         });
@@ -247,6 +271,7 @@ describe("Inquiry section of festival activity preparation", () => {
               await prepareFestivalActivity.addTimeWindowInInquiry(
                 activityId,
                 timeWindow,
+                noel,
               ),
           ).rejects.toThrow(NotYetInitialized);
         });
@@ -268,10 +293,22 @@ describe("Inquiry section of festival activity preparation", () => {
             activity.id,
             toUpdate.id,
             update,
+            noel,
           );
 
         const expectedTimeWindow = { ...update, id: expectedId };
         expect(inquiry.timeWindows).toContainEqual(expectedTimeWindow);
+      });
+      it("should keep the time window when updating it with the same period", async () => {
+        const { inquiry } =
+          await prepareFestivalActivity.updateTimeWindowInInquiry(
+            activity.id,
+            toUpdate.id,
+            toUpdate,
+            noel,
+          );
+
+        expect(inquiry.timeWindows).toStrictEqual(activity.inquiry.timeWindows);
       });
       describe("when adherent want to update a time window that doesn't exist", () => {
         it("should indicate that the time window doesn't exist", async () => {
@@ -280,6 +317,7 @@ describe("Inquiry section of festival activity preparation", () => {
               activity.id,
               "132-456",
               friday11hToFriday15h,
+              noel,
             ),
           ).rejects.toThrow(PrepareError.TimeWindowNotFound);
         });
@@ -296,12 +334,28 @@ describe("Inquiry section of festival activity preparation", () => {
               activity.id,
               toUpdate.id,
               invalidTimeWindow,
+              noel,
             ),
           ).rejects.toThrow(EndBeforeStart);
         });
       });
     },
   );
+
+  describe("when adherent want to update a time window to an already existing one", () => {
+    it("should indicate that the time window already exists", async () => {
+      const [toUpdate, alreadyExisting] = justDance.inquiry.timeWindows;
+
+      await expect(
+        prepareFestivalActivity.updateTimeWindowInInquiry(
+          justDance.id,
+          toUpdate.id,
+          alreadyExisting,
+          noel,
+        ),
+      ).rejects.toThrow(TimeWindowAlreadyExists);
+    });
+  });
 
   describe("when adherent want to remove a time window", () => {
     it.each`
@@ -315,6 +369,7 @@ describe("Inquiry section of festival activity preparation", () => {
           await prepareFestivalActivity.removeTimeWindowFromInquiry(
             activityId,
             timeWindowIdToRemove,
+            noel,
           );
 
         const timeWindow = inquiry.timeWindows.find(
@@ -332,6 +387,7 @@ describe("Inquiry section of festival activity preparation", () => {
             await prepareFestivalActivity.removeTimeWindowFromInquiry(
               baladeEnPoney.id,
               timeWindowIdToRemove,
+              noel,
             ),
         ).rejects.toThrow(CantRemoveLastTimeWindow);
       });
@@ -550,6 +606,7 @@ describe("Inquiry section of festival activity preparation", () => {
               await prepareFestivalActivity.addTimeWindowInInquiry(
                 activity.id,
                 saturday14hToSaturday18h,
+                noel,
               ),
           ).rejects.toThrow(PrepareError.AlreadyApprovedBy);
         });
@@ -562,6 +619,7 @@ describe("Inquiry section of festival activity preparation", () => {
                 activity.id,
                 saturday14hToSaturday18h.id,
                 friday12hToFriday14h,
+                noel,
               ),
           ).rejects.toThrow(PrepareError.AlreadyApprovedBy);
         });
@@ -573,6 +631,7 @@ describe("Inquiry section of festival activity preparation", () => {
               await prepareFestivalActivity.removeTimeWindowFromInquiry(
                 activity.id,
                 sunday14hToSunday18h.id,
+                noel,
               ),
           ).rejects.toThrow(PrepareError.AlreadyApprovedBy);
         });
@@ -832,11 +891,12 @@ describe("Inquiry section of festival activity preparation", () => {
   );
 
   describe.each`
-    activityName                                              | activityId                                      | approvedBy                | timeWindow
-    ${approvedByElecWithoutRequests.general.name}             | ${approvedByElecWithoutRequests.id}             | ${[LOG_ELEC]}             | ${saturday14hToSaturday18h}
-    ${approvedByBarrieresWithoutRequests.general.name}        | ${approvedByBarrieresWithoutRequests.id}        | ${[BARRIERES]}            | ${saturday14hToSaturday18h}
-    ${approvedByMatosWithoutRequests.general.name}            | ${approvedByMatosWithoutRequests.id}            | ${[LOG_MATOS]}            | ${saturday14hToSaturday18h}
-    ${approvedByMatosAndBarrieresWithoutRequest.general.name} | ${approvedByMatosAndBarrieresWithoutRequest.id} | ${[BARRIERES, LOG_MATOS]} | ${saturday14hToSaturday18h}
+    activityName                                              | activityId                                      | approvedBy                          | timeWindow
+    ${approvedByElecWithoutRequests.general.name}             | ${approvedByElecWithoutRequests.id}             | ${[LOG_ELEC]}                       | ${saturday14hToSaturday18h}
+    ${approvedByBarrieresWithoutRequests.general.name}        | ${approvedByBarrieresWithoutRequests.id}        | ${[BARRIERES]}                      | ${saturday14hToSaturday18h}
+    ${approvedByMatosWithoutRequests.general.name}            | ${approvedByMatosWithoutRequests.id}            | ${[LOG_MATOS]}                      | ${saturday14hToSaturday18h}
+    ${approvedByMatosAndBarrieresWithoutRequest.general.name} | ${approvedByMatosAndBarrieresWithoutRequest.id} | ${[BARRIERES, LOG_MATOS]}           | ${saturday14hToSaturday18h}
+    ${approvedByAllInquiryOwnersWithoutRequest.general.name}  | ${approvedByAllInquiryOwnersWithoutRequest.id}  | ${[BARRIERES, LOG_MATOS, LOG_ELEC]} | ${saturday14hToSaturday18h}
   `(
     "when $activityName is already approved by $approvedBy",
     ({ activityId, timeWindow }) => {
@@ -844,6 +904,7 @@ describe("Inquiry section of festival activity preparation", () => {
         const activity = await prepareFestivalActivity.addTimeWindowInInquiry(
           activityId,
           timeWindow,
+          noel,
         );
         expect(activity.inquiry.timeWindows).toContainEqual(timeWindow);
       });
@@ -853,6 +914,7 @@ describe("Inquiry section of festival activity preparation", () => {
             activityId,
             friday12hToFriday14h.id,
             timeWindow,
+            noel,
           );
         expect(activity.inquiry.timeWindows).toContainEqual(timeWindow);
       });
@@ -861,6 +923,7 @@ describe("Inquiry section of festival activity preparation", () => {
           await prepareFestivalActivity.removeTimeWindowFromInquiry(
             activityId,
             friday12hToFriday14h.id,
+            noel,
           );
         expect(activity.inquiry.timeWindows).not.toContainEqual(
           friday12hToFriday14h,
@@ -869,38 +932,119 @@ describe("Inquiry section of festival activity preparation", () => {
     },
   );
 
-  describe("when all reviewers approved inquiry that doesn't have any request", () => {
-    describe("when trying to add time window", () => {
-      it("should indicate that inquiry section is locked", async () => {
-        await expect(
-          async () =>
-            await prepareFestivalActivity.addTimeWindowInInquiry(
-              approvedByAllInquiryOwnersWithoutRequest.id,
-              saturday14hToSaturday18h,
-            ),
-        ).rejects.toThrow(PrepareError.AlreadyApprovedBy);
+  describe("when some approving teams have requests and others don't", () => {
+    it("should only mention teams with requests as locking time windows", async () => {
+      const expectedError = new AlreadyApprovedBy([LOG_MATOS], "FA");
+      await expect(
+        prepareFestivalActivity.addTimeWindowInInquiry(
+          approvedByMatosAndElecWithoutElecRequest.id,
+          saturday14hToSaturday18h,
+          noel,
+        ),
+      ).rejects.toThrow(expectedError.message);
+    });
+  });
+
+  describe("when activity is refused by a logistic team", () => {
+    const asReviewable = (activity: FestivalActivity): Reviewable => {
+      if (isDraft(activity)) throw new Error("Activity should be reviewable");
+      return activity;
+    };
+    const addTimeWindow = (activityId: number) =>
+      prepareFestivalActivity
+        .addTimeWindowInInquiry(activityId, saturday14hToSaturday18h, noel)
+        .then(asReviewable);
+    const updateTimeWindow = (activityId: number) =>
+      prepareFestivalActivity
+        .updateTimeWindowInInquiry(
+          activityId,
+          friday12hToFriday14h.id,
+          saturday14hToSaturday18h,
+          noel,
+        )
+        .then(asReviewable);
+    const removeTimeWindow = (activityId: number) =>
+      prepareFestivalActivity
+        .removeTimeWindowFromInquiry(activityId, friday12hToFriday14h.id, noel)
+        .then(asReviewable);
+
+    describe.each`
+      operation                   | update              | reason
+      ${"adding a time window"}   | ${addTimeWindow}    | ${`l'ajout du créneau matos ${readablePeriodFrom(saturday14hToSaturday18h)}`}
+      ${"updating a time window"} | ${updateTimeWindow} | ${`la modification du créneau matos ${readablePeriodFrom(friday12hToFriday14h)}`}
+      ${"removing a time window"} | ${removeTimeWindow} | ${`la suppression du créneau matos ${readablePeriodFrom(friday12hToFriday14h)}`}
+    `("when $operation", ({ update, reason }) => {
+      describe("when logistic teams with requests already approved it", () => {
+        const activity = refusedByBarrieresWithMatosApproved;
+
+        it("should apply the change", async () => {
+          const updated = await update(activity.id);
+          expect(updated.inquiry.timeWindows).not.toStrictEqual(
+            activity.inquiry.timeWindows,
+          );
+        });
+        it("should reset approval of teams with requests", async () => {
+          const updated = await update(activity.id);
+          expect(updated.reviews.matos).toBe(REVIEWING);
+        });
+        it("should keep approval of teams without requests", async () => {
+          const updated = await update(activity.id);
+          expect(updated.reviews.elec).toBe(APPROVED);
+        });
+        it("should keep other reviews", async () => {
+          const updated = await update(activity.id);
+          expect(updated.reviews.humain).toBe(activity.reviews.humain);
+          expect(updated.reviews.barrieres).toBe(REJECTED);
+          expect(updated.reviews.signa).toBe(activity.reviews.signa);
+        });
+        it("should keep activity refused", async () => {
+          const updated = await update(activity.id);
+          expect(updated.status).toBe(REFUSED);
+        });
+        it("should keep track of the reset in history", async () => {
+          const updated = await update(activity.id);
+          expect(updated.history).toContainEqual({
+            action: RESET_REVIEW,
+            by: noel,
+            at: expect.any(Date),
+            description: `Précédentes approbations réinitialisées par ${reason}`,
+          });
+        });
+      });
+
+      describe("when none of logistic teams approved it", () => {
+        const activity = refusedByElecWithoutInquiryApproval;
+
+        it("should not add any reset event in history", async () => {
+          const updated = await update(activity.id);
+          expect(updated.history).toStrictEqual(activity.history);
+          expect(updated.reviews).toStrictEqual(activity.reviews);
+        });
       });
     });
-    describe("when trying to update a time window", () => {
-      it("should indicate that inquiry section is locked", async () => {
-        await expect(
-          async () =>
-            await prepareFestivalActivity.updateTimeWindowInInquiry(
-              approvedByAllInquiryOwnersWithoutRequest.id,
-              saturday14hToSaturday18h.id,
-              friday12hToFriday14h,
-            ),
-        ).rejects.toThrow(PrepareError.AlreadyApprovedBy);
+
+    describe("when refused only by a non logistic team", () => {
+      const activity = refusedByCommunicationWithMatosApproved;
+
+      it.each`
+        operation                   | update
+        ${"adding a time window"}   | ${addTimeWindow}
+        ${"updating a time window"} | ${updateTimeWindow}
+        ${"removing a time window"} | ${removeTimeWindow}
+      `("should prevent $operation", async ({ update }) => {
+        const expectedError = new AlreadyApprovedBy([LOG_MATOS], "FA");
+        await expect(update(activity.id)).rejects.toThrow(
+          expectedError.message,
+        );
       });
     });
-    describe("when trying to remove a time window", () => {
+
+    describe("when clearing inquiry section with approved requests", () => {
       it("should indicate that inquiry section is locked", async () => {
         await expect(
-          async () =>
-            await prepareFestivalActivity.removeTimeWindowFromInquiry(
-              approvedByAllInquiryOwnersWithoutRequest.id,
-              saturday14hToSaturday18h.id,
-            ),
+          prepareFestivalActivity.clearInquiry(
+            refusedByBarrieresWithMatosApproved.id,
+          ),
         ).rejects.toThrow(PrepareError.AlreadyApprovedBy);
       });
     });
@@ -980,5 +1124,20 @@ describe("Inquiry section of festival activity preparation", () => {
         );
       });
     });
+  });
+});
+
+describe("Find inquiry approvers to reset on time windows update", () => {
+  it.each`
+    activityName                                            | activity                                   | expected
+    ${escapeGame.general.name}                              | ${escapeGame}                              | ${[]}
+    ${approvedByMatos.general.name}                         | ${approvedByMatos}                         | ${[]}
+    ${refusedByCommunicationWithMatosApproved.general.name} | ${refusedByCommunicationWithMatosApproved} | ${[]}
+    ${refusedByElecWithoutInquiryApproval.general.name}     | ${refusedByElecWithoutInquiryApproval}     | ${[]}
+    ${refusedByBarrieresWithMatosApproved.general.name}     | ${refusedByBarrieresWithMatosApproved}     | ${[LOG_MATOS]}
+  `("should list $expected for $activityName", ({ activity, expected }) => {
+    expect(findInquiryApproversToResetOnTimeWindowsUpdate(activity)).toEqual(
+      expected,
+    );
   });
 });
