@@ -1,13 +1,13 @@
 type Edition = {
   title: string;
-  developers: string[];
+  veterans: string[];
   newcomers: string[];
 };
 
 export const EDITIONS: Edition[] = [
   {
     title: "Édition 46bis",
-    developers: [
+    veterans: [
       "Thibaut - Bigou",
       "Tom - Nimbus",
       "Hamza - Cookie",
@@ -19,7 +19,7 @@ export const EDITIONS: Edition[] = [
   },
   {
     title: "47ème édition",
-    developers: [
+    veterans: [
       "Tit - Goelise",
       "Tom - Nimbus",
       "Hamza - Cookie",
@@ -40,7 +40,7 @@ export const EDITIONS: Edition[] = [
   },
   {
     title: "48ème édition",
-    developers: [
+    veterans: [
       "Antoine - Piron Dragon",
       "Tit - Goelise",
       "Damien - Hublot",
@@ -60,7 +60,7 @@ export const EDITIONS: Edition[] = [
   },
   {
     title: "49ème édition",
-    developers: [
+    veterans: [
       "Léon - Tartibon",
       "Léo - Shagasse",
       "Tit - Goelise",
@@ -73,7 +73,7 @@ export const EDITIONS: Edition[] = [
   },
   {
     title: "50ème édition",
-    developers: [
+    veterans: [
       "Léon - Tartibon",
       "Léo - Shagasse",
       "Polo",
@@ -96,7 +96,7 @@ export const EDITIONS: Edition[] = [
   },
   {
     title: "51ème édition",
-    developers: [
+    veterans: [
       "Polo",
       "Léon - Tartibon",
       "Tit - Goelise",
@@ -110,7 +110,7 @@ export const EDITIONS: Edition[] = [
   },
   {
     title: "52ème édition",
-    developers: [
+    veterans: [
       "Armand",
       "Polo",
       "Léon - Tartibon",
@@ -139,9 +139,6 @@ export const EDITIONS: Edition[] = [
 
 export const DEVELOPERS: string[] = [
   ...new Set(
-    EDITIONS.flatMap(({ developers, newcomers }) => [
-      ...developers,
-      ...newcomers,
-    ]),
+    EDITIONS.flatMap(({ veterans, newcomers }) => [...veterans, ...newcomers]),
   ),
 ];
