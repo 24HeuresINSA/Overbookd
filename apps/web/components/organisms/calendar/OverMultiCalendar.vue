@@ -63,7 +63,7 @@
     <template #content>
       <div
         ref="contentScrollRef"
-        class="multi-calendar__scroll"
+        class="multi-calendar__scroll multi-calendar__scroll--hidden-bar"
         @scroll="syncScroll(CONTENT)"
       >
         <div class="multi-calendar__volunteers">
@@ -250,6 +250,13 @@ const propagatePeriodClick = (period: Period, volunteerId: number) => {
   display: flex;
   justify-content: center;
   overflow-x: auto;
+
+  &--hidden-bar {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 }
 
 .multi-calendar__volunteers {
