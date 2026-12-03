@@ -113,6 +113,20 @@ const hoverAssignmentsEvents = computed<CalendarEvent[]>(() => {
   const selected = shouldBeHighlighted(selectedCategory.value, assignment.task);
   return [{ ...event, selected }];
 });
+const scrollToEvent = (eventId: string) => {
+  const eventElement = document.querySelector<HTMLElement>(
+    `[data-event-id="${eventId}"]`,
+  );
+  eventElement?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+};
+watch(
+  hoverAssignmentsEvents,
+  ([hoverEvent]) => {
+    if (hoverEvent) scrollToEvent(hoverEvent.id);
+  },
+  { flush: "post" },
+);
+
 const taskEvents = computed<CalendarEvent[]>(() =>
   planningStore.selectedVolunteer.tasks.map(formatTaskForCalendar),
 );
