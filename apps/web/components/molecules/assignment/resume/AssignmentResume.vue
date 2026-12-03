@@ -10,6 +10,15 @@
     >
       <div class="assignment-details">
         <div class="assignment-name">
+          <v-icon
+            v-if="assignment.task.hasFriendsAssigned"
+            v-tooltip:top="'Ami·e·s déjà assigné·e·s sur le créneau'"
+            icon="mdi-account-check"
+            aria-label="Ami·e·s déjà assigné·e·s sur le créneau"
+            size="small"
+            color="green"
+            class="has-friends-assigned"
+          />
           <span>{{ assignment.taskId }} - {{ assignment.task.name }}</span>
         </div>
         <div class="assignment-remaining-team-requests">
@@ -35,16 +44,6 @@
           />
         </span>
       </div>
-    </div>
-    <div class="has-friends-assigned">
-      <v-icon
-        v-if="assignment.task.hasFriendsAssigned"
-        v-tooltip:top="'Ami·e·s déjà assigné·e·s sur le créneau'"
-        icon="mdi-account-check"
-        aria-label="Ami·e·s déjà assigné·e·s sur le créneau"
-        size="small"
-        color="green"
-      />
     </div>
     <v-divider />
   </div>
@@ -167,8 +166,7 @@ const findTeamName = (code: string): string => {
 }
 
 .has-friends-assigned {
-  position: absolute;
-  top: 5px;
-  left: 0px;
+  margin-right: 4px;
+  vertical-align: text-bottom;
 }
 </style>
