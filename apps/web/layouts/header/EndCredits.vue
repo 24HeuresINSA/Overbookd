@@ -31,7 +31,9 @@
           <span class="end-credits__new-badge">New</span>
         </p>
       </section>
-      <p class="end-credits__forgotten">Et celles et ceux qui ont été oublié·e·s...</p>
+      <p class="end-credits__forgotten">
+        Et celles et ceux qui ont été oublié·e·s...
+      </p>
     </div>
   </div>
 </template>
