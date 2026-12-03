@@ -16,7 +16,7 @@
       >
         <h3 class="end-credits__edition-title">{{ edition.title }}</h3>
         <p
-          v-for="name in edition.developers"
+          v-for="name in edition.veterans"
           :key="name"
           class="end-credits__name"
         >
