@@ -138,7 +138,7 @@ Avec Docker, laisser ces paramètres non définis pour conserver le comportement
 
 ### Autoriser les ports 80 et 443 avec Podman rootless
 
-Traefik publie les ports 80 et 443 pour conserver éviter de devoir préciser les ports de dev dans les URL. Toutefois, Linux réserve ces ports aux processus privilégiés par défaut, ce qui entre en conflit avec la nature rootless de Podman. 
+Traefik publie les ports 80 et 443 pour conserver éviter de devoir préciser les ports de dev dans les URL. Toutefois, Linux réserve ces ports aux processus privilégiés par défaut, ce qui entre en conflit avec la nature rootless de Podman.
 
 Pour changer le réglage ponctuellement :
 
@@ -166,6 +166,6 @@ La configuration actuelle des conteneurs respecte les principes de fonctionnemen
 ### Avec le domaine 24h.localhost
 
 - Le front : <https://overbookd.24h.localhost>
-- Le back : <https://overbookd.24h.localhost/api>
-- Swagger : <https://overbookd.24h.localhost/api/swagger>
+- Le back : <https://overbookd.24h.localhost/ob-api>
+- Swagger : <https://overbookd.24h.localhost/ob-api/swagger>
 - Adminer : <https://overbookd.24h.localhost/adminer/>, petit lien magique pour autofill <https://overbookd.24h.localhost/adminer/?pgsql=overbookd-postgresql&username=overbookd&db=overbookd-local&ns=public>
