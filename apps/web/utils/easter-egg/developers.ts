@@ -92,6 +92,7 @@ export const EDITIONS: Edition[] = [
       "Marius - Capitarius",
       "Gaspard - Proxy",
       "Elsa",
+      "Paul Roche",
     ],
   },
   {
