@@ -27,10 +27,8 @@ ENV ZITADEL_BASE_URL=$ZITADEL_BASE_URL
 ENV OIDC_CLIENT_ID=$OIDC_CLIENT_ID
 ENV OVERBOOKD_VERSION=${OVERBOOKD_VERSION}
 
-COPY tsconfig.cross-modules-import.json ./
 COPY tsconfig.package.json ./
 COPY tsconfig.build.json ./
-COPY tsconfig.all-modules-import.json ./
 RUN pnpm --filter '@overbookd/web...' run build:ci
 
 FROM node:26.13.0-alpine
