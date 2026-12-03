@@ -39,9 +39,12 @@
 </template>
 
 <script lang="ts" setup>
-import { CREDITS_SPEED_PX_PER_S } from "~/utils/easter-egg/logo-blackout";
-import { EDITIONS } from "~/utils/easter-egg/developers";
-import { type Fireworks, startFireworks } from "~/utils/easter-egg/fireworks";
+import { CREDITS_SPEED_PX_PER_S } from "~/utils/easter-egg/developers/logo-blackout";
+import { EDITIONS } from "~/utils/easter-egg/developers/developer-list";
+import {
+  type Fireworks,
+  startFireworks,
+} from "~/utils/easter-egg/developers/fireworks";
 
 const emit = defineEmits<{ finished: [] }>();
 

@@ -7,7 +7,8 @@ type Edition = {
 export const EDITIONS: Edition[] = [
   {
     title: "Édition 46bis",
-    veterans: [
+    veterans: [],
+    newcomers: [
       "Thibaut - Bigou",
       "Tom - Nimbus",
       "Hamza - Cookie",
@@ -15,7 +16,6 @@ export const EDITIONS: Edition[] = [
       "François Rault",
       "Antoine - Pelican",
     ],
-    newcomers: [],
   },
   {
     title: "47ème édition",
@@ -53,7 +53,7 @@ export const EDITIONS: Edition[] = [
       "Adèle - Franck",
       "Léon - Tartibon",
       "Mathieu - Mussex",
-      "Tristan - GPS",
+      "Tristan - XL",
       "Louis Charnay",
       "Maxime Brossard",
     ],
@@ -66,7 +66,7 @@ export const EDITIONS: Edition[] = [
       "Tit - Goelise",
       "Phanie - Qraby",
       "Antoine - Piron Dragon",
-      "Tristan - GPS",
+      "Tristan - XL",
       "Louis Charnay",
     ],
     newcomers: ["Luc - Hluc", "Polo", "Armand - GPS", "Cédric", "Dorian Gorse"],
