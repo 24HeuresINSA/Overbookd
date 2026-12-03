@@ -65,8 +65,9 @@ Always patch, even for a `feat`: the release picks the root minor or major from 
 
 ### Merge request
 
-- Target `main`, with `.gitlab/merge_request_templates/auto-asign.md` as the description and its `Closes #<issue>` filled in.
-- The MR title becomes the squash commit on `main`: write it as a full conventional commit, `type(scope): summary #<issue>`.
+- Target `main`. The MR title becomes the squash commit on `main`: write it as a full conventional commit, `type(scope): summary #<issue>`.
+- Write a short description in French of what the MR changes, then `Closes #<issue>` and `/assign me`.
+- Leave reviewers unassigned.
 - CI formats and lints the branch and may push a `style: ✍ run format and lint on all modules` commit: pull before pushing again.
 
 ## Code conventions
