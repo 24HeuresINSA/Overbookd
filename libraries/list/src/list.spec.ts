@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { moveAtFirstIndex, removeItemAtIndex, updateItemToList } from "./list";
+import {
+  moveAtFirstIndex,
+  removeItemAtIndex,
+  shuffle,
+  updateItemToList,
+} from "./list";
 
 describe("list operations", () => {
   it("should replace an item at a positive index", () => {
@@ -42,5 +47,29 @@ describe("list operations", () => {
     expect(removeItemAtIndex([], -1)).toEqual([]);
     expect(updateItemToList([1, 2], -3, 3)).toEqual([1, 2]);
     expect(removeItemAtIndex([1, 2], -3)).toEqual([1, 2]);
+  });
+});
+
+describe("shuffle", () => {
+  it("should keep every item exactly once", () => {
+    const list = [1, 2, 3, 4, 5, 6, 7, 8];
+    const shuffled = shuffle(list);
+    expect(shuffled).toHaveLength(list.length);
+    expect(shuffled).toEqual(expect.arrayContaining(list));
+  });
+
+  it("should not mutate the original list", () => {
+    const list = [1, 2, 3];
+    shuffle(list);
+    expect(list).toEqual([1, 2, 3]);
+  });
+
+  it("should return a new list", () => {
+    const list = [1, 2, 3];
+    expect(shuffle(list)).not.toBe(list);
+  });
+
+  it("should return an empty list when shuffling an empty list", () => {
+    expect(shuffle([])).toEqual([]);
   });
 });
