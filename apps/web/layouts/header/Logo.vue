@@ -43,8 +43,8 @@ import {
   CRT_OFF_DURATION_MS,
   type BlackoutState,
   createStillnessTimer,
-} from "~/utils/easter-egg/logo-blackout";
-import { TICKER_APPEAR_DELAY_MS } from "~/utils/easter-egg/developers-ticker";
+} from "~/utils/easter-egg/developers/logo-blackout";
+import { TICKER_APPEAR_DELAY_MS } from "~/utils/easter-egg/developers/developers-ticker";
 import DevelopersTicker from "./DevelopersTicker.vue";
 import EndCredits from "./EndCredits.vue";
 

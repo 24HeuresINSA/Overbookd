@@ -2,7 +2,7 @@ export const BLACKOUT_START_DELAY_MS = 30000;
 export const BLACKOUT_DURATION_MS = 15000;
 export const CREDITS_START_DELAY_MS =
   BLACKOUT_START_DELAY_MS + BLACKOUT_DURATION_MS;
-export const CREDITS_SPEED_PX_PER_S = 80;
+export const CREDITS_SPEED_PX_PER_S = 100;
 export const CRT_OFF_DURATION_MS = 600;
 
 export type BlackoutState = "idle" | "darkening" | "switching-off";

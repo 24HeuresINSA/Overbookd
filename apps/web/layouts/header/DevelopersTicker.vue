@@ -16,12 +16,12 @@
 
 <script lang="ts" setup>
 import { shuffle } from "@overbookd/list";
-import { DEVELOPERS } from "~/utils/easter-egg/developers";
+import { DEVELOPERS } from "~/utils/easter-egg/developers/developer-list";
 import {
   TICKER_NAME_DURATION_MS,
   type TickerAnimation,
   pickTickerAnimation,
-} from "~/utils/easter-egg/developers-ticker";
+} from "~/utils/easter-egg/developers/developers-ticker";
 
 const developers = shuffle(DEVELOPERS);
 const developerIndex = ref<number>(0);
