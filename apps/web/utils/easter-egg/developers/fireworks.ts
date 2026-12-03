@@ -6,12 +6,16 @@ const FADE_STEP = 0.01;
 const PARTICLE_COUNT = 400;
 const PARTICLE_RADIUS = 2;
 const EXPLOSION_SPEED = 12;
-const EXPLOSION_INTERVAL_MS = 700;
+const EXPLOSION_MIN_DELAY_MS = 500;
+const EXPLOSION_MAX_DELAY_MS = 2500;
+const EXPLOSION_VOLUME = 0.25;
 const TRAIL_COLOR = "rgba(0, 0, 0, 0.09)";
 const EMPTY_SKY_FADE_COLOR = "rgba(0, 0, 0, 0.18)";
 
 const FINALE_PARTICLE_COUNT = 250;
-const FINALE_EXPLOSION_INTERVAL_MS = 120;
+const FINALE_EXPLOSION_MIN_DELAY_MS = 60;
+const FINALE_EXPLOSION_MAX_DELAY_MS = 440;
+const FINALE_EXPLOSION_VOLUME = 0.2;
 const FINALE_DURATION_MS = 5000;
 const FINALE_ZONE_START = 0.05;
 const FINALE_ZONE_END = 0.95;
@@ -20,6 +24,8 @@ const SIDE_ZONE_START = 0.05;
 const SIDE_ZONE_END = 0.3;
 const VERTICAL_ZONE_START = 0.1;
 const VERTICAL_ZONE_END = 0.9;
+
+const FIREWORK_AUDIO = "/audio/firework.m4a";
 
 type Particle = {
   x: number;
@@ -89,10 +95,12 @@ export type Fireworks = {
 class CanvasFireworks implements Fireworks {
   private particles: Particle[] = [];
   private animationFrame?: number;
-  private explosionInterval?: Timer;
-  private finaleInterval?: Timer;
+  private explosionTimeout?: Timer;
+  private finaleExplosionTimeout?: Timer;
   private finaleTimeout?: Timer;
   private isFinaleOver = false;
+  private readonly audio = new AudioContext();
+  private sound?: AudioBuffer;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -101,18 +109,16 @@ class CanvasFireworks implements Fireworks {
   ) {
     this.resize();
     window.addEventListener("resize", this.resize);
-    this.explode();
     this.animate();
-    this.explosionInterval = setInterval(this.explode, EXPLOSION_INTERVAL_MS);
+    this.loadSound().finally(() => {
+      if (this.audio.state !== "closed") this.explode();
+    });
   }
 
   launchFinale = () => {
-    clearInterval(this.explosionInterval);
+    clearTimeout(this.explosionTimeout);
     this.stopFinale();
-    this.finaleInterval = setInterval(
-      this.explodeAnywhere,
-      FINALE_EXPLOSION_INTERVAL_MS,
-    );
+    this.explodeAnywhere();
     this.finaleTimeout = setTimeout(() => {
       this.stopFinale();
       this.isFinaleOver = true;
@@ -120,13 +126,14 @@ class CanvasFireworks implements Fireworks {
   };
 
   stop = () => {
-    clearInterval(this.explosionInterval);
+    clearTimeout(this.explosionTimeout);
     this.stopFinale();
     if (this.animationFrame !== undefined) {
       cancelAnimationFrame(this.animationFrame);
     }
     window.removeEventListener("resize", this.resize);
     this.particles = [];
+    this.audio.close();
   };
 
   private resize = () => {
@@ -134,19 +141,54 @@ class CanvasFireworks implements Fireworks {
     this.canvas.height = window.innerHeight;
   };
 
+  private async loadSound() {
+    try {
+      const response = await fetch(FIREWORK_AUDIO);
+      const data = await response.arrayBuffer();
+      this.sound = await this.audio.decodeAudioData(data);
+    } catch {
+      this.sound = undefined;
+    }
+  }
+
   private explode = () => {
     const { x, y } = pickSidePosition(this.canvas.width, this.canvas.height);
     this.particles.push(...createExplosion(x, y, PARTICLE_COUNT));
+    this.playSound(EXPLOSION_VOLUME);
+    this.explosionTimeout = setTimeout(
+      this.explode,
+      randomBetween(EXPLOSION_MIN_DELAY_MS, EXPLOSION_MAX_DELAY_MS),
+    );
   };
 
   private explodeAnywhere = () => {
     const { width, height } = this.canvas;
     const { x, y } = pickAnywherePosition(width, height);
     this.particles.push(...createExplosion(x, y, FINALE_PARTICLE_COUNT));
+    this.playSound(FINALE_EXPLOSION_VOLUME);
+    this.finaleExplosionTimeout = setTimeout(
+      this.explodeAnywhere,
+      randomBetween(
+        FINALE_EXPLOSION_MIN_DELAY_MS,
+        FINALE_EXPLOSION_MAX_DELAY_MS,
+      ),
+    );
   };
 
+  private playSound(volume: number) {
+    if (!this.sound) return;
+    if (this.audio.state === "suspended") this.audio.resume();
+
+    const source = this.audio.createBufferSource();
+    source.buffer = this.sound;
+    const gain = this.audio.createGain();
+    gain.gain.value = volume;
+    source.connect(gain).connect(this.audio.destination);
+    source.start();
+  }
+
   private stopFinale() {
-    clearInterval(this.finaleInterval);
+    clearTimeout(this.finaleExplosionTimeout);
     clearTimeout(this.finaleTimeout);
   }
 

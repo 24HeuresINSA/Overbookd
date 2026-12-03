@@ -39,7 +39,10 @@
 </template>
 
 <script lang="ts" setup>
-import { CREDITS_SPEED_PX_PER_S } from "~/utils/easter-egg/developers/logo-blackout";
+import {
+  CREDITS_SPEED_PX_PER_S,
+  playCreditsMusic,
+} from "~/utils/easter-egg/developers/screen-blackout";
 import { EDITIONS } from "~/utils/easter-egg/developers/developer-list";
 import {
   type Fireworks,
@@ -55,6 +58,13 @@ const credits = useTemplateRef<HTMLDivElement>("credits");
 const content = useTemplateRef<HTMLDivElement>("content");
 const rollDuration = ref<number>();
 
+const creditsMusic = playCreditsMusic();
+
+const finish = () => {
+  creditsMusic.fadeOut();
+  emit("finished");
+};
+
 onMounted(() => {
   if (credits.value && content.value) {
     const rollDistance =
@@ -62,10 +72,13 @@ onMounted(() => {
     rollDuration.value = rollDistance / CREDITS_SPEED_PX_PER_S;
   }
   if (!fireworks.value) return;
-  fireworksShow.value = startFireworks(fireworks.value, () => emit("finished"));
+  fireworksShow.value = startFireworks(fireworks.value, finish);
 });
 
-onBeforeUnmount(() => fireworksShow.value?.stop());
+onBeforeUnmount(() => {
+  fireworksShow.value?.stop();
+  creditsMusic.stop();
+});
 </script>
 
 <style lang="scss" scoped>
