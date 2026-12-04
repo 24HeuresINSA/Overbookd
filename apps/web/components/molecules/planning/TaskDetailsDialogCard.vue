@@ -184,14 +184,12 @@ if (locationStore.all.length === 0) locationStore.fetchAllLocations();
   }
 }
 @media screen and (max-width: $mobile-max-width) {
-  //UX : 1 ligne/date pour les creneaux d'event sur mobile
   .assignment-time {
     display: inline-flex;
     flex-direction: column;
     gap: 0;
     line-height: 1.1;
     &__separator {
-      //pas de "-"
       display: none;
     }
   }
