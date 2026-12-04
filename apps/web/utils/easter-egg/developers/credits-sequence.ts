@@ -1,4 +1,4 @@
-const STILLNESS_DELAY_MS = 3000;
+const STILLNESS_DELAY_MS = 30000;
 
 export const TERMINAL_COMMAND = "run comsa";
 export const TERMINAL_RESPONSE = "Accès autorisé";
