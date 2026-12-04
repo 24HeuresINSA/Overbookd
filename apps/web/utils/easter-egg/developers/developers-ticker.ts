@@ -1,3 +1,5 @@
+import { randomItem } from "@overbookd/list";
+
 export const TICKER_APPEAR_DELAY_MS = 2500;
 export const TICKER_NAME_DURATION_MS = 2000;
 
@@ -16,8 +18,7 @@ export type TickerAnimation = (typeof TICKER_ANIMATIONS)[number];
 export function pickTickerAnimation(
   previous?: TickerAnimation,
 ): TickerAnimation {
-  const candidates = TICKER_ANIMATIONS.filter(
-    (animation) => animation !== previous,
+  return randomItem(
+    TICKER_ANIMATIONS.filter((animation) => animation !== previous),
   );
-  return candidates[Math.floor(Math.random() * candidates.length)];
 }

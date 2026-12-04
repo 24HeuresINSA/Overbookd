@@ -47,6 +47,10 @@ export function shuffle<T>(items: readonly T[]): T[] {
   return shuffled;
 }
 
+export function randomItem<T>(items: readonly T[]): T {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
 export type WithAtLeastOneItem<T> = [T, ...T[]];
 
 export type Item<T extends Array<unknown>> = T[number];

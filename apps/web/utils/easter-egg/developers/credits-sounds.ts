@@ -1,53 +1,46 @@
-export const BLACKOUT_START_DELAY_MS = 30000;
-export const BLACKOUT_DURATION_MS = 15000;
-export const CREDITS_START_DELAY_MS =
-  BLACKOUT_START_DELAY_MS + BLACKOUT_DURATION_MS;
-export const CREDITS_SPEED_PX_PER_S = 100;
-export const CRT_OFF_DURATION_MS = 600;
+import {
+  TERMINAL_TYPING_DELAY_MS,
+  TERMINAL_TYPING_DURATION_MS,
+} from "./credits-sequence";
 
-export type BlackoutState = "idle" | "darkening" | "switching-off";
-
-type StillnessCallbacks = {
-  onBlackoutStart: () => void;
-  onCreditsStart: () => void;
-};
-
-export function createStillnessTimer({
-  onBlackoutStart,
-  onCreditsStart,
-}: StillnessCallbacks) {
-  let timeouts: ReturnType<typeof setTimeout>[] = [];
-
-  const stop = () => {
-    timeouts.forEach(clearTimeout);
-    timeouts = [];
-  };
-
-  const restart = () => {
-    stop();
-    timeouts = [
-      setTimeout(onBlackoutStart, BLACKOUT_START_DELAY_MS),
-      setTimeout(onCreditsStart, CREDITS_START_DELAY_MS),
-    ];
-  };
-
-  return { restart, stop };
-}
+const KEYBOARD_TYPING_AUDIO = "/audio/keyboard-typing.m4a";
+const KEYBOARD_TYPING_VOLUME = 0.5;
 
 const TV_TURN_OFF_AUDIO = "/audio/tv-turn-off.m4a";
 const TV_TURN_OFF_VOLUME = 0.3;
 
-export function playTvTurnOffAudio() {
-  const audio = new Audio(TV_TURN_OFF_AUDIO);
-  audio.volume = TV_TURN_OFF_VOLUME;
-  audio.play().catch(() => {});
-}
-
-const CREDITS_MUSIC_AUDIO = "/audio/credits-music.m4a";
+const CREDITS_MUSIC_AUDIO = "/audio/matrix-end-credits.m4a";
 const CREDITS_MUSIC_VOLUME = 0.4;
 const CREDITS_MUSIC_FADE_IN_MS = 4000;
 const CREDITS_MUSIC_FADE_OUT_MS = 500;
 const CREDITS_MUSIC_FADE_STEP_MS = 50;
+
+function createAudio(source: string, volume: number): HTMLAudioElement {
+  const audio = new Audio(source);
+  audio.volume = volume;
+  return audio;
+}
+
+function play(audio: HTMLAudioElement) {
+  audio.play().catch(() => {});
+}
+
+export function scheduleKeyboardTyping(): () => void {
+  const audio = createAudio(KEYBOARD_TYPING_AUDIO, KEYBOARD_TYPING_VOLUME);
+  const typingEndMs = TERMINAL_TYPING_DELAY_MS + TERMINAL_TYPING_DURATION_MS;
+  const start = setTimeout(() => play(audio), TERMINAL_TYPING_DELAY_MS);
+  const end = setTimeout(() => audio.pause(), typingEndMs);
+
+  return () => {
+    clearTimeout(start);
+    clearTimeout(end);
+    audio.pause();
+  };
+}
+
+export function playTvTurnOff() {
+  play(createAudio(TV_TURN_OFF_AUDIO, TV_TURN_OFF_VOLUME));
+}
 
 export type CreditsMusic = {
   fadeOut: () => void;
@@ -55,12 +48,11 @@ export type CreditsMusic = {
 };
 
 class FadingMusic implements CreditsMusic {
-  private readonly music = new Audio(CREDITS_MUSIC_AUDIO);
+  private readonly music = createAudio(CREDITS_MUSIC_AUDIO, 0);
   private fadeInterval?: ReturnType<typeof setInterval>;
 
   constructor() {
-    this.music.volume = 0;
-    this.music.play().catch(() => {});
+    play(this.music);
     this.fadeTo(CREDITS_MUSIC_VOLUME, CREDITS_MUSIC_FADE_IN_MS);
   }
 

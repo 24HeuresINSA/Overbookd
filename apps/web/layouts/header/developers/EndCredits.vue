@@ -39,10 +39,8 @@
 </template>
 
 <script lang="ts" setup>
-import {
-  CREDITS_SPEED_PX_PER_S,
-  playCreditsMusic,
-} from "~/utils/easter-egg/developers/screen-blackout";
+import { CREDITS_SPEED_PX_PER_S } from "~/utils/easter-egg/developers/credits-sequence";
+import { playCreditsMusic } from "~/utils/easter-egg/developers/credits-sounds";
 import { EDITIONS } from "~/utils/easter-egg/developers/developer-list";
 import {
   type Fireworks,
