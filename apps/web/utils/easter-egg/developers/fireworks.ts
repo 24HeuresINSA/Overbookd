@@ -1,5 +1,7 @@
 // Adapted from a fireworks snippet by Alfa (https://codepen.io/alfa_soul/pen/ZEVzPap)
 
+import { randomBetween } from "~/utils/number.utils";
+
 const GRAVITY = 0.05;
 const FRICTION = 0.99;
 const FADE_STEP = 0.01;
@@ -37,10 +39,6 @@ type Particle = {
 };
 
 type Timer = ReturnType<typeof setTimeout>;
-
-function randomBetween(min: number, max: number): number {
-  return min + Math.random() * (max - min);
-}
 
 function createExplosion(x: number, y: number, count: number): Particle[] {
   const angleIncrement = (Math.PI * 2) / count;

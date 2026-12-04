@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   moveAtFirstIndex,
+  randomItem,
   removeItemAtIndex,
   shuffle,
   updateItemToList,
@@ -71,5 +72,20 @@ describe("shuffle", () => {
 
   it("should return an empty list when shuffling an empty list", () => {
     expect(shuffle([])).toEqual([]);
+  });
+});
+
+describe("randomItem", () => {
+  it("should return an item of the list", () => {
+    const list = ["a", "b", "c"];
+    expect(list).toContain(randomItem(list));
+  });
+
+  it("should return the only item of a single item list", () => {
+    expect(randomItem([42])).toBe(42);
+  });
+
+  it("should return undefined when picking from an empty list", () => {
+    expect(randomItem([])).toBeUndefined();
   });
 });
