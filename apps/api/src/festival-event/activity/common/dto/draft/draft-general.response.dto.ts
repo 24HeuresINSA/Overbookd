@@ -23,7 +23,7 @@ export class GeneralDto implements General {
 
   @ApiProperty({
     description:
-      "Do we whant to publish this festival activity to our web site",
+      "Do we want to publish this festival activity to our web site",
   })
   toPublish: boolean;
 
