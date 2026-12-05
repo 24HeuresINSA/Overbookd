@@ -3,10 +3,10 @@ import { FestivalEvent } from "@overbookd/festival-event";
 import { Statistics } from "@overbookd/http";
 
 class StatusResponseDto implements Record<FestivalEvent["status"], number> {
-  @ApiProperty({ description: "envents in draft counter" })
+  @ApiProperty({ description: "events in draft counter" })
   DRAFT: number;
 
-  @ApiProperty({ description: "envents in review counter" })
+  @ApiProperty({ description: "events in review counter" })
   IN_REVIEW: number;
 
   @ApiProperty({ description: "validated events counter" })

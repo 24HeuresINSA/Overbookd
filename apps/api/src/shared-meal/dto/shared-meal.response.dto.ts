@@ -28,7 +28,7 @@ class AdherentResponseDto implements Adherent {
 }
 
 class ShotgunResponseDto extends AdherentResponseDto implements Shotgun {
-  @ApiProperty({ type: Date, description: "when shotgun occured" })
+  @ApiProperty({ type: Date, description: "when shotgun occurred" })
   date: Date;
 
   @ApiProperty({ description: "number of portions requested" })
