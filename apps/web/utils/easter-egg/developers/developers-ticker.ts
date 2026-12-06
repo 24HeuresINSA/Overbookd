@@ -18,6 +18,8 @@ export type TickerAnimation = (typeof TICKER_ANIMATIONS)[number];
 export function pickTickerAnimation(
   previous?: TickerAnimation,
 ): TickerAnimation {
-  const others = TICKER_ANIMATIONS.filter((animation) => animation !== previous);
+  const others = TICKER_ANIMATIONS.filter(
+    (animation) => animation !== previous,
+  );
   return randomItem(others) ?? TICKER_ANIMATIONS[0];
 }

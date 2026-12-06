@@ -64,7 +64,11 @@ class SynthesizedMatrixRain {
 
   private startHiss() {
     const { sampleRate } = this.ctx;
-    const buffer = this.ctx.createBuffer(1, sampleRate * HISS_BUFFER_S, sampleRate);
+    const buffer = this.ctx.createBuffer(
+      1,
+      sampleRate * HISS_BUFFER_S,
+      sampleRate,
+    );
     const samples = Float32Array.from({ length: buffer.length }, () =>
       randomBetween(-1, 1),
     );
