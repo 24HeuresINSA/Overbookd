@@ -23,6 +23,7 @@
 
 <script lang="ts" setup>
 import { useTheme } from "vuetify";
+import { useTimeoutFn } from "@vueuse/core";
 import { HOME_URL } from "@overbookd/web-page";
 import { pickRandomTheme } from "~/utils/vuetify/theme/theme.utils";
 import { playJauneAudio } from "~/utils/easter-egg/jaune-audio";
@@ -67,28 +68,21 @@ const onClick = () => {
 const creditsSequence = useTemplateRef("creditsSequence");
 
 const isTickerVisible = ref<boolean>(false);
-let tickerAppearTimeout: ReturnType<typeof setTimeout> | undefined;
-
-const hideTicker = () => {
-  clearTimeout(tickerAppearTimeout);
-  isTickerVisible.value = false;
-};
+const tickerAppearTimeout = useTimeoutFn(
+  () => (isTickerVisible.value = true),
+  TICKER_APPEAR_DELAY_MS,
+  { immediate: false },
+);
 
 const onLogoEnter = () => {
-  if (layoutStore.isDesktop) {
-    tickerAppearTimeout = setTimeout(
-      () => (isTickerVisible.value = true),
-      TICKER_APPEAR_DELAY_MS,
-    );
-  }
+  if (layoutStore.isDesktop) tickerAppearTimeout.start();
 };
 
 const onLogoLeave = () => {
-  hideTicker();
+  tickerAppearTimeout.stop();
+  isTickerVisible.value = false;
   creditsSequence.value?.cancel();
 };
-
-onBeforeUnmount(hideTicker);
 </script>
 
 <style lang="scss" scoped>

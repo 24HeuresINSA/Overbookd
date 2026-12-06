@@ -86,15 +86,13 @@ class SynthesizedMatrixRain {
     noise.start();
   }
 
-  private scheduleBlips(now: number) {
-    let elapsedS = 0;
-    while (elapsedS < this.durationS) {
-      this.playBlip(now + elapsedS);
-      const progress = elapsedS / this.durationS;
-      const blipsPerS =
-        BLIPS_PER_S_START + (BLIPS_PER_S_END - BLIPS_PER_S_START) * progress;
-      elapsedS += randomBetween(0.5, 1.5) / blipsPerS;
-    }
+  private scheduleBlips(now: number, elapsedS = 0) {
+    if (elapsedS >= this.durationS) return;
+    this.playBlip(now + elapsedS);
+    const progress = elapsedS / this.durationS;
+    const blipsPerS =
+      BLIPS_PER_S_START + (BLIPS_PER_S_END - BLIPS_PER_S_START) * progress;
+    this.scheduleBlips(now, elapsedS + randomBetween(0.5, 1.5) / blipsPerS);
   }
 
   private playBlip(at: number) {

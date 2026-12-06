@@ -10,7 +10,7 @@
       @animationend.self="endSwitchOff"
     >
       <EndCredits v-if="areCreditsRolling" @finished="cancel" />
-      <template v-else-if="state !== 'idle'">
+      <template v-else-if="state !== IDLE">
         <HackingTerminal />
         <MatrixRain v-if="isMatrixRaining" />
       </template>
@@ -28,29 +28,33 @@ import EndCredits from "./EndCredits.vue";
 import HackingTerminal from "./HackingTerminal.vue";
 import MatrixRain from "./MatrixRain.vue";
 
-type SequenceState = "idle" | "running" | "switching-off";
+const IDLE = "idle";
+const RUNNING = "running";
+const SWITCHING_OFF = "switching-off";
+
+type SequenceState = typeof IDLE | typeof RUNNING | typeof SWITCHING_OFF;
 
 const layoutStore = useLayoutStore();
 
-const state = ref<SequenceState>("idle");
+const state = ref<SequenceState>(IDLE);
 const isMatrixRaining = ref<boolean>(false);
 const areCreditsRolling = ref<boolean>(false);
 
 const stillnessTimer = createStillnessTimer({
-  onTerminalStart: () => (state.value = "running"),
+  onTerminalStart: () => (state.value = RUNNING),
   onMatrixStart: () => (isMatrixRaining.value = true),
   onCreditsStart: () => (areCreditsRolling.value = true),
 });
 
 const switchOff = () => {
-  if (state.value !== "running") return;
-  state.value = "switching-off";
+  if (state.value !== RUNNING) return;
+  state.value = SWITCHING_OFF;
   playTvTurnOff();
 };
 
 const endSwitchOff = () => {
-  if (state.value !== "switching-off") return;
-  state.value = "idle";
+  if (state.value !== SWITCHING_OFF) return;
+  state.value = IDLE;
   isMatrixRaining.value = false;
   areCreditsRolling.value = false;
 };

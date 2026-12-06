@@ -34,20 +34,19 @@ export function createStillnessTimer({
   onMatrixStart,
   onCreditsStart,
 }: SequenceSteps) {
-  let timeouts: ReturnType<typeof setTimeout>[] = [];
+  const timeouts: ReturnType<typeof setTimeout>[] = [];
 
   const stop = () => {
-    timeouts.forEach(clearTimeout);
-    timeouts = [];
+    timeouts.splice(0).forEach(clearTimeout);
   };
 
   const restart = () => {
     stop();
-    timeouts = [
+    timeouts.push(
       setTimeout(onTerminalStart, STILLNESS_DELAY_MS),
       setTimeout(onMatrixStart, MATRIX_START_DELAY_MS),
       setTimeout(onCreditsStart, CREDITS_START_DELAY_MS),
-    ];
+    );
   };
 
   return { restart, stop };

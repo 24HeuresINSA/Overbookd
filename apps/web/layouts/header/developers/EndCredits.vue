@@ -8,7 +8,7 @@
       :style="{ '--credits-duration': `${rollDuration}s` }"
       @animationend.self="fireworksShow?.launchFinale()"
     >
-      <h2 class="end-credits__title">Membres de la Comsa</h2>
+      <h2 class="end-credits__title">Membres de la ComSa</h2>
       <section
         v-for="edition in EDITIONS"
         :key="edition.title"
