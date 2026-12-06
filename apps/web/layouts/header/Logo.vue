@@ -81,7 +81,6 @@ const onLogoEnter = () => {
       TICKER_APPEAR_DELAY_MS,
     );
   }
-  creditsSequence.value?.restart();
 };
 
 const onLogoLeave = () => {

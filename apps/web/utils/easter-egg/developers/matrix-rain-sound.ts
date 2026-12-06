@@ -94,9 +94,12 @@ class SynthesizedMatrixRain {
   }
 
   private playBlip(at: number) {
+    const note = randomItem(BLIP_NOTES_HZ);
+    if (note === undefined) return;
+
     const oscillator = this.ctx.createOscillator();
     oscillator.type = "square";
-    oscillator.frequency.value = randomItem(BLIP_NOTES_HZ);
+    oscillator.frequency.value = note;
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0, at);
     gain.gain.linearRampToValueAtTime(BLIP_VOLUME, at + BLIP_ATTACK_S);

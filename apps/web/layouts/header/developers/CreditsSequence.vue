@@ -45,7 +45,7 @@ const stillnessTimer = createStillnessTimer({
 const switchOff = () => {
   if (state.value !== "running") return;
   state.value = "switching-off";
-  if (areCreditsRolling.value) playTvTurnOff();
+  playTvTurnOff();
 };
 
 const endSwitchOff = () => {

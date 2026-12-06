@@ -125,8 +125,10 @@ class CanvasMatrixRain implements MatrixRain {
   }
 
   private drawCharacter(x: number, y: number, color: string) {
+    const character = randomItem(CHARACTERS);
+    if (!character) return;
     this.ctx.fillStyle = color;
-    this.ctx.fillText(randomItem(CHARACTERS), x, y);
+    this.ctx.fillText(character, x, y);
   }
 }
 
