@@ -1,8 +1,8 @@
 const STILLNESS_DELAY_MS = 30000;
 
-export const TERMINAL_COMMAND = "run comsa";
+export const TERMINAL_COMMAND = "./comsa";
 export const TERMINAL_RESPONSE = "Accès autorisé";
-export const TERMINAL_TYPING_DELAY_MS = 2200;
+export const TERMINAL_TYPING_DELAY_MS = 1200;
 const TERMINAL_KEY_INTERVAL_MS = 200;
 export const TERMINAL_TYPING_DURATION_MS =
   TERMINAL_COMMAND.length * TERMINAL_KEY_INTERVAL_MS;

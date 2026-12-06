@@ -7,10 +7,10 @@ const KEYBOARD_TYPING_AUDIO = "/audio/keyboard-typing.m4a";
 const KEYBOARD_TYPING_VOLUME = 0.5;
 
 const TV_TURN_OFF_AUDIO = "/audio/tv-turn-off.m4a";
-const TV_TURN_OFF_VOLUME = 0.3;
+const TV_TURN_OFF_VOLUME = 0.4;
 
-const CREDITS_MUSIC_AUDIO = "/audio/matrix-end-credits.m4a";
-const CREDITS_MUSIC_VOLUME = 0.4;
+const CREDITS_MUSIC_AUDIO = "/audio/end-credits.m4a";
+const CREDITS_MUSIC_VOLUME = 0.2;
 const CREDITS_MUSIC_FADE_IN_MS = 4000;
 const CREDITS_MUSIC_FADE_OUT_MS = 500;
 const CREDITS_MUSIC_FADE_STEP_MS = 50;
