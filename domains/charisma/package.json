@@ -50,7 +50,7 @@
   ],
   "engines": {
     "node": "26.13.0",
-    "pnpm": "12.23.0"
+    "pnpm": "12.26.0"
   },
   "dependencies": {
     "@overbookd/slugify": "workspace:*",
