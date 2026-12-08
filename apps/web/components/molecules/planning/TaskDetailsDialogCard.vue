@@ -40,11 +40,17 @@
           <v-chip
             color="primary"
             variant="elevated"
-            class="assignment-metadata__chip"
+            class="assignment-metadata__chip time-ship"
           >
             <v-icon icon="mdi-clock" />
-            <span>
-              {{ formatTimeWindowForCalendar(selectedTask.timeWindow) }}
+            <span class="assignment-time">
+              <span>
+                {{ formatDateToHumanReadable(selectedTask.timeWindow.start) }}
+                <span class="assignment-time__separator">- </span>
+              </span>
+              <span>
+                {{ formatDateToHumanReadable(selectedTask.timeWindow.end) }}
+              </span>
             </span>
           </v-chip>
         </div>
@@ -94,7 +100,6 @@
 </template>
 
 <script lang="ts" setup>
-import type { TimeWindow } from "@overbookd/festival-event";
 import {
   LocationFactory,
   type Coordinate,
@@ -127,9 +132,6 @@ const canReadFT = computed<boolean>(() => myStore.can(READ_FT));
 const openAssignmentInNewTab = () => {
   openPageWithIdInNewTab(FT_URL, props.selectedTask.id);
 };
-
-const formatTimeWindowForCalendar = ({ start, end }: TimeWindow) =>
-  `${formatDateToHumanReadable(start)} - ${formatDateToHumanReadable(end)}`;
 
 const formatPeriodHours = ({ start, end }: IProvidePeriod) =>
   `${formatDateWithHoursAndMinutesOnly(start)} - ${formatDateWithHoursAndMinutesOnly(end)}`;
@@ -181,7 +183,24 @@ if (locationStore.all.length === 0) locationStore.fetchAllLocations();
     }
   }
 }
+@media screen and (max-width: $mobile-max-width) {
+  .assignment-time {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.1;
+    &__separator {
+      display: none;
+    }
+  }
 
+  .assignment-time > span {
+    white-space: nowrap;
+  }
+  .time-ship {
+    padding-block: 18px;
+  }
+}
 .instructions {
   display: flex;
   flex-direction: column;
