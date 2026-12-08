@@ -53,18 +53,19 @@ A change is done when:
 
 ### Version commit
 
-Every MR carries exactly one version commit, made last:
+Every MR carries exactly one version commit, made once the package changes are done:
 
 1. Rebase the finished branch on `main`.
 2. Run `pnpm version:patch:no-sync`. It patches the packages changed since `origin/main` and their dependents, and moves the root `package.json` to the next release candidate (`x.y.z-rc.N`). The `:no-sync` variant leaves the shared dev containers running.
 3. Commit only its changes as `chore: update versions #<issue>`.
 
-Always patch, even for a `feat`: the release picks the root minor or major from the commit types. When a rebase conflicts on version lines, drop the version commit and run the script again.
+Always patch, even for a `feat`: the release picks the root minor or major from the commit types. When a rebase conflicts on version lines, or a later commit changes a package the version commit did not patch, drop the version commit and run the script again.
 
 ### Merge request
 
 - Target `main`. The MR title becomes the squash commit on `main`: write it as a full conventional commit, `type(scope): summary #<issue>`.
 - Write a short description in French of what the MR changes, then `Closes #<issue>` and `/assign me`.
+- Copy the issue's labels onto the MR.
 - Leave reviewers unassigned.
 - CI formats and lints the branch and may push a `style: ✍ run format and lint on all modules` commit: pull before pushing again.
 
