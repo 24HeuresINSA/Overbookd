@@ -15,6 +15,7 @@ overbookd/api_build:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - apps/api/**/*
+        - utils/**/*
         - pnpm-lock.yaml
     - when: never
   variables:
@@ -27,6 +28,7 @@ overbookd/web_build:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - apps/web/**/*
+        - utils/**/*
         - pnpm-lock.yaml
     - when: never
   variables:
