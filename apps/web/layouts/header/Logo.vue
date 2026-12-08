@@ -6,17 +6,30 @@
         :src="`/img/logo/${logo}`"
         alt="Logo OverBookd"
         @click="onClick"
+        @mouseenter="onLogoEnter"
+        @mousemove="creditsSequence?.restart()"
+        @mouseleave="onLogoLeave"
       />
       <span class="version">{{ versionString }}</span>
+      <Transition name="fade">
+        <DevelopersTicker
+          v-if="isTickerVisible && !creditsSequence?.areCreditsRolling"
+        />
+      </Transition>
     </NuxtLink>
+    <CreditsSequence ref="creditsSequence" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { useTheme } from "vuetify";
+import { useTimeoutFn } from "@vueuse/core";
 import { HOME_URL } from "@overbookd/web-page";
 import { pickRandomTheme } from "~/utils/vuetify/theme/theme.utils";
 import { playJauneAudio } from "~/utils/easter-egg/jaune-audio";
+import { TICKER_APPEAR_DELAY_MS } from "~/utils/easter-egg/developers/developers-ticker";
+import CreditsSequence from "./developers/CreditsSequence.vue";
+import DevelopersTicker from "./developers/DevelopersTicker.vue";
 
 const TWENTY_FOUR = 24;
 const FIFTY_ONE = 51;
@@ -51,11 +64,31 @@ const onClick = () => {
   const currentTheme = theme.global.name.value;
   theme.change(pickRandomTheme(currentTheme));
 };
+
+const creditsSequence = useTemplateRef("creditsSequence");
+
+const isTickerVisible = ref<boolean>(false);
+const tickerAppearTimeout = useTimeoutFn(
+  () => (isTickerVisible.value = true),
+  TICKER_APPEAR_DELAY_MS,
+  { immediate: false },
+);
+
+const onLogoEnter = () => {
+  if (layoutStore.isDesktop) tickerAppearTimeout.start();
+};
+
+const onLogoLeave = () => {
+  tickerAppearTimeout.stop();
+  isTickerVisible.value = false;
+  creditsSequence.value?.cancel();
+};
 </script>
 
 <style lang="scss" scoped>
 .application {
   &__link {
+    position: relative;
     display: flex;
     gap: 6px;
     align-items: center;
@@ -80,5 +113,15 @@ const onClick = () => {
       }
     }
   }
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.4s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>

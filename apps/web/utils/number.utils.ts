@@ -14,3 +14,7 @@ export function percentBetween(
   const bounded = boundValue(value, min, max);
   return ((bounded - min) / (max - min)) * 100;
 }
+
+export function randomBetween(min: number, max: number): number {
+  return min + Math.random() * (max - min);
+}
