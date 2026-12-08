@@ -19,7 +19,7 @@ RUN pnpm install --recursive --offline --filter '@overbookd/api...'
 
 FROM installer AS builder
 
-COPY tsconfig.cross-modules-import.json tsconfig.build.json tsconfig.package.json tsconfig.all-modules-import.json tsconfig.json ./
+COPY tsconfig.build.json tsconfig.package.json tsconfig.json ./
 RUN pnpm --recursive --filter '@overbookd/api...' run build:ci
 
 FROM node:26.13.0-alpine

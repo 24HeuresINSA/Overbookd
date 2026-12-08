@@ -1,5 +1,4 @@
 {
-  "extends": "../../tsconfig.all-modules-import.json",
   "compilerOptions": {
     "module": "CommonJS",
     "declaration": false,

@@ -1,8 +1,5 @@
 {
-  "extends": [
-    "../../tsconfig.all-modules-import.json",
-    "../../tsconfig.package.json"
-  ],
+  "extends": "../../tsconfig.package.json",
   "include": ["src"],
   "compilerOptions": {
     "outDir": "./dist"
