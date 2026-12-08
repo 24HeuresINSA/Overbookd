@@ -8,6 +8,7 @@ install:
         - libraries/**/*
         - domains/**/*
         - constants/**/*
+        - utils/**/*
         - pnpm-lock.yaml
     - when: never
   script:

@@ -53,6 +53,7 @@ overbookd/format:
         - libraries/**/*
         - domains/**/*
         - constants/**/*
+        - utils/**/*
     - when: never
   script:
     - pnpm run format
@@ -71,6 +72,7 @@ overbookd/prune:
         - libraries/**/*
         - domains/**/*
         - constants/**/*
+        - utils/**/*
     - when: never
   before_script:
     - npm install -g pnpm@12.26.0

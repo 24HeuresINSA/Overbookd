@@ -38,8 +38,6 @@ A change is done when:
 - The unit tests of every changed package pass.
 - Every changed package and its dependents build: `pnpm --filter "...@overbookd/<name>" run build`. This also type-checks the apps.
 
-CI only checks changes under `apps/`, `libraries/`, `domains/` and `constants/`: a change in `utils/` relies on these local checks.
-
 ## Workflow
 
 ### Issue and branch
