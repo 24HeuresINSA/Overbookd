@@ -37,6 +37,20 @@ export function moveAtFirstIndex<T>(list: T[], index: number): T[] {
   ];
 }
 
+export function shuffle<T>(items: readonly T[]): T[] {
+  const remaining = [...items];
+  const shuffled: T[] = [];
+  while (remaining.length > 0) {
+    const randomIndex = Math.floor(Math.random() * remaining.length);
+    shuffled.push(...remaining.splice(randomIndex, 1));
+  }
+  return shuffled;
+}
+
+export function randomItem<T>(items: readonly T[]): T | undefined {
+  return items.at(Math.floor(Math.random() * items.length));
+}
+
 export type WithAtLeastOneItem<T> = [T, ...T[]];
 
 export type Item<T extends Array<unknown>> = T[number];
