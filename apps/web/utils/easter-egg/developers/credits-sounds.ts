@@ -12,7 +12,6 @@ const TV_TURN_OFF_VOLUME = 0.4;
 const CREDITS_MUSIC_AUDIO = "/audio/end-credits.m4a";
 const CREDITS_MUSIC_VOLUME = 0.2;
 const CREDITS_MUSIC_FADE_IN_MS = 4000;
-const CREDITS_MUSIC_FADE_OUT_MS = 500;
 const CREDITS_MUSIC_FADE_STEP_MS = 50;
 
 function createAudio(source: string, volume: number): HTMLAudioElement {
@@ -43,7 +42,6 @@ export function playTvTurnOff() {
 }
 
 export type CreditsMusic = {
-  fadeOut: () => void;
   stop: () => void;
 };
 
@@ -55,10 +53,6 @@ class FadingMusic implements CreditsMusic {
     play(this.music);
     this.fadeTo(CREDITS_MUSIC_VOLUME, CREDITS_MUSIC_FADE_IN_MS);
   }
-
-  fadeOut = () => {
-    this.fadeTo(0, CREDITS_MUSIC_FADE_OUT_MS);
-  };
 
   stop = () => {
     clearInterval(this.fadeInterval);

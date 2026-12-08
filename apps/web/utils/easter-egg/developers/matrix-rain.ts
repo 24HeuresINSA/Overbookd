@@ -37,6 +37,10 @@ function createColumn(invasionDurationMs: number): Column {
   return { invasionStartMs, invasionEndMs, dropY: 0 };
 }
 
+export function rainDrainStartMs(durationMs: number): number {
+  return Math.max(durationMs - RAIN_DRAIN_MS, durationMs / 2);
+}
+
 class CanvasMatrixRain implements MatrixRain {
   private columns: Column[] = [];
   private animationFrame?: number;
@@ -49,7 +53,7 @@ class CanvasMatrixRain implements MatrixRain {
     private readonly ctx: CanvasRenderingContext2D,
     durationMs: number,
   ) {
-    this.drainStartMs = Math.max(durationMs - RAIN_DRAIN_MS, durationMs / 2);
+    this.drainStartMs = rainDrainStartMs(durationMs);
     this.resize();
     window.addEventListener("resize", this.resize);
     this.animate();

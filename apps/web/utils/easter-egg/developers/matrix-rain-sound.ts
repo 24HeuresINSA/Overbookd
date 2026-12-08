@@ -1,6 +1,7 @@
 import { randomItem } from "@overbookd/list";
 import { randomBetween } from "~/utils/number.utils";
 import { MATRIX_DURATION_MS } from "./credits-sequence";
+import { rainDrainStartMs } from "./matrix-rain";
 
 const MASTER_VOLUME = 0.3;
 const FADE_IN_S = 1;
@@ -25,11 +26,17 @@ class SynthesizedMatrixRain {
   private readonly ctx = new AudioContext();
   private readonly master = this.ctx.createGain();
   private readonly durationS = MATRIX_DURATION_MS / 1000;
+  private readonly fadeOutStartS = rainDrainStartMs(MATRIX_DURATION_MS) / 1000;
 
   constructor() {
     const now = this.ctx.currentTime;
     this.master.gain.setValueAtTime(0, now);
     this.master.gain.linearRampToValueAtTime(MASTER_VOLUME, now + FADE_IN_S);
+    this.master.gain.linearRampToValueAtTime(
+      MASTER_VOLUME,
+      now + this.fadeOutStartS,
+    );
+    this.master.gain.linearRampToValueAtTime(0, now + this.durationS);
     this.master.connect(this.ctx.destination);
 
     this.startDrone(now);

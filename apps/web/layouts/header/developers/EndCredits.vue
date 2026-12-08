@@ -40,7 +40,6 @@
 
 <script lang="ts" setup>
 import { CREDITS_SPEED_PX_PER_S } from "~/utils/easter-egg/developers/credits-sequence";
-import { playCreditsMusic } from "~/utils/easter-egg/developers/credits-sounds";
 import { EDITIONS } from "~/utils/easter-egg/developers/developer-list";
 import {
   type Fireworks,
@@ -56,12 +55,7 @@ const credits = useTemplateRef<HTMLDivElement>("credits");
 const content = useTemplateRef<HTMLDivElement>("content");
 const rollDuration = ref<number>();
 
-const creditsMusic = playCreditsMusic();
-
-const finish = () => {
-  creditsMusic.fadeOut();
-  emit("finished");
-};
+const finish = () => emit("finished");
 
 onMounted(() => {
   if (credits.value && content.value) {
@@ -73,10 +67,7 @@ onMounted(() => {
   fireworksShow.value = startFireworks(fireworks.value, finish);
 });
 
-onBeforeUnmount(() => {
-  fireworksShow.value?.stop();
-  creditsMusic.stop();
-});
+onBeforeUnmount(() => fireworksShow.value?.stop());
 </script>
 
 <style lang="scss" scoped>

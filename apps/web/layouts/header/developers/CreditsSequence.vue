@@ -23,7 +23,11 @@ import {
   CRT_OFF_DURATION_MS,
   createStillnessTimer,
 } from "~/utils/easter-egg/developers/credits-sequence";
-import { playTvTurnOff } from "~/utils/easter-egg/developers/credits-sounds";
+import {
+  type CreditsMusic,
+  playCreditsMusic,
+  playTvTurnOff,
+} from "~/utils/easter-egg/developers/credits-sounds";
 import EndCredits from "./EndCredits.vue";
 import HackingTerminal from "./HackingTerminal.vue";
 import MatrixRain from "./MatrixRain.vue";
@@ -39,16 +43,21 @@ const layoutStore = useLayoutStore();
 const state = ref<SequenceState>(IDLE);
 const isMatrixRaining = ref<boolean>(false);
 const areCreditsRolling = ref<boolean>(false);
+const creditsMusic = shallowRef<CreditsMusic>();
 
 const stillnessTimer = createStillnessTimer({
   onTerminalStart: () => (state.value = RUNNING),
   onMatrixStart: () => (isMatrixRaining.value = true),
-  onCreditsStart: () => (areCreditsRolling.value = true),
+  onCreditsStart: () => {
+    areCreditsRolling.value = true;
+    creditsMusic.value = playCreditsMusic();
+  },
 });
 
 const switchOff = () => {
   if (state.value !== RUNNING) return;
   state.value = SWITCHING_OFF;
+  creditsMusic.value?.stop();
   playTvTurnOff();
 };
 
@@ -70,7 +79,10 @@ const cancel = () => {
   stillnessTimer.stop();
 };
 
-onBeforeUnmount(() => stillnessTimer.stop());
+onBeforeUnmount(() => {
+  stillnessTimer.stop();
+  creditsMusic.value?.stop();
+});
 
 defineExpose({ restart, cancel, areCreditsRolling });
 </script>
