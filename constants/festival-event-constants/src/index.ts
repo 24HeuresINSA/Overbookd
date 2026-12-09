@@ -17,7 +17,10 @@ export {
   RESET_REVIEW,
   ASSIGNMENT_STARTED,
   FORCED_UPDATE,
+  festivalActivityActions,
+  festivalTaskActions,
 } from "./action";
+export type { FestivalActivityAction, FestivalTaskAction } from "./action";
 export {
   REVIEWING,
   NOT_ASKING_TO_REVIEW,

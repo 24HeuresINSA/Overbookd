@@ -27,6 +27,7 @@ import {
   APPROVED,
   REJECTED,
   COMMENTED,
+  RESET_REVIEW,
   REVIEWING,
 } from "@overbookd/festival-event-constants";
 import {
@@ -351,5 +352,7 @@ function getDefaultContext(action: KeyEvent["action"]): string {
       return "FA rejetée";
     case COMMENTED:
       return "FA commentée";
+    case RESET_REVIEW:
+      return "Précédentes approbations réinitialisées";
   }
 }

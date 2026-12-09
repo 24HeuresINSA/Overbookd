@@ -4,12 +4,8 @@ import {
   VALIDATED,
   REFUSED,
   READY_TO_ASSIGN,
-  CREATED,
-  COMMENTED,
-  READY_TO_REVIEW,
-  APPROVED,
-  REJECTED,
 } from "@overbookd/festival-event-constants";
+import type { FestivalActivityAction } from "@overbookd/festival-event-constants";
 import { DraftInCharge, InCharge } from "./sections/in-charge.js";
 import { DraftGeneral, General } from "./sections/general.js";
 import { DraftSigna, Signa } from "./sections/signa.js";
@@ -27,15 +23,8 @@ type Security = {
   freePass: number;
 };
 
-type Action =
-  | typeof CREATED
-  | typeof COMMENTED
-  | typeof READY_TO_REVIEW
-  | typeof APPROVED
-  | typeof REJECTED;
-
 export type KeyEvent = {
-  action: Action;
+  action: FestivalActivityAction;
   by: Preview["adherent"];
   at: Date;
   description: string;

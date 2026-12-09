@@ -11,7 +11,10 @@ import {
   AddInquiryRequestForm,
   UpdateInquiryRequestForm,
 } from "@overbookd/http";
-import { Inquiries } from "../../common/festival-activity-common.model";
+import {
+  Adherents,
+  Inquiries,
+} from "../../common/festival-activity-common.model";
 import { checkMembership } from "../../../../team/team.utils";
 import { IProvidePeriod } from "@overbookd/time";
 import { RequestHydratedUser } from "../../../../authentication-zitadel/request-hydrated-user";
@@ -27,6 +30,7 @@ export class InquirySectionService {
   constructor(
     private readonly inquiries: Inquiries,
     private readonly prepare: PrepareFestivalActivity,
+    private readonly adherents: Adherents,
   ) {}
 
   async initInquiry(
@@ -47,26 +51,41 @@ export class InquirySectionService {
     return this.prepare.clearInquiry(faId);
   }
 
-  addInquiryTimeWindow(
+  async addInquiryTimeWindow(
     faId: FestivalActivity["id"],
     timeWindow: IProvidePeriod,
+    user: RequestHydratedUser,
   ) {
-    return this.prepare.addTimeWindowInInquiry(faId, timeWindow);
+    const instigator = await this.adherents.find(user.id);
+    return this.prepare.addTimeWindowInInquiry(faId, timeWindow, instigator);
   }
 
-  updateInquiryTimeWindow(
+  async updateInquiryTimeWindow(
     faId: FestivalActivity["id"],
     timeWindowId: TimeWindow["id"],
     period: IProvidePeriod,
+    user: RequestHydratedUser,
   ) {
-    return this.prepare.updateTimeWindowInInquiry(faId, timeWindowId, period);
+    const instigator = await this.adherents.find(user.id);
+    return this.prepare.updateTimeWindowInInquiry(
+      faId,
+      timeWindowId,
+      period,
+      instigator,
+    );
   }
 
-  removeInquiryTimeWindow(
+  async removeInquiryTimeWindow(
     faId: FestivalActivity["id"],
     timeWindowId: TimeWindow["id"],
+    user: RequestHydratedUser,
   ) {
-    return this.prepare.removeTimeWindowFromInquiry(faId, timeWindowId);
+    const instigator = await this.adherents.find(user.id);
+    return this.prepare.removeTimeWindowFromInquiry(
+      faId,
+      timeWindowId,
+      instigator,
+    );
   }
 
   async addInquiryRequest(

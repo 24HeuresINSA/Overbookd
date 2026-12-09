@@ -1,4 +1,8 @@
-import { APPROVED } from "@overbookd/festival-event-constants";
+import {
+  APPROVED,
+  REJECTED,
+  REVIEWING,
+} from "@overbookd/festival-event-constants";
 import { InitInquiry, Prepare } from "./prepare-festival-activity.js";
 import { ElectricitySupplies } from "./section-aggregates/electricity-supplies.js";
 import { Contractors } from "./section-aggregates/contractors.js";
@@ -11,7 +15,14 @@ import { InquiryRequest } from "../../common/inquiry-request.js";
 import { ElectricitySupply } from "../sections/supply.js";
 import { Signage } from "../sections/signa.js";
 import { Contractor } from "../sections/in-charge.js";
-import { TimeWindow } from "../../common/time-window.js";
+import {
+  TimeWindow,
+  readablePeriodFrom,
+  readablePeriodFromId,
+} from "../../common/time-window.js";
+import { Adherent } from "../../common/adherent.js";
+import { isDraft, isRefused } from "../../festival-event.js";
+import { FestivalActivityKeyEvents } from "../festival-activity.event.js";
 import {
   PrepareGeneralUpdate,
   PrepareInChargeUpdate,
@@ -163,11 +174,6 @@ class General {
     return photoLink !== null;
   }
 }
-
-type ApproveReducer = {
-  approved: boolean;
-  teams: InquiryOwner[];
-};
 
 export class PrepareInReviewFestivalActivity implements Prepare<Reviewable> {
   private constructor(private readonly activity: Reviewable) {}
@@ -422,22 +428,30 @@ export class PrepareInReviewFestivalActivity implements Prepare<Reviewable> {
     return { ...this.activity, inquiry };
   }
 
-  addInquiryTimeWindow(period: IProvidePeriod): Reviewable {
-    this.checkIfHasImpactOnApprovedRequests();
+  addInquiryTimeWindow(
+    period: IProvidePeriod,
+    instigator: Adherent,
+  ): Reviewable {
+    this.checkIfInquiryTimeWindowsAreUpdatable();
     this.checkIfAlreadyInitialized();
 
     const inquiry = Inquiries.build(this.activity.inquiry).addTimeWindow(
       period,
     ).inquiry;
 
-    return { ...this.activity, inquiry };
+    return this.resetApprovalsImpactedByTimeWindowsOnLogisticRejection(
+      { ...this.activity, inquiry },
+      instigator,
+      `l'ajout du créneau matos ${readablePeriodFrom(period)}`,
+    );
   }
 
   updateInquiryTimeWindow(
     id: TimeWindow["id"],
     period: IProvidePeriod,
+    instigator: Adherent,
   ): Reviewable {
-    this.checkIfHasImpactOnApprovedRequests();
+    this.checkIfInquiryTimeWindowsAreUpdatable();
     this.checkIfAlreadyInitialized();
 
     const inquiry = Inquiries.build(this.activity.inquiry).updateTimeWindow(
@@ -445,77 +459,30 @@ export class PrepareInReviewFestivalActivity implements Prepare<Reviewable> {
       period,
     ).inquiry;
 
-    return { ...this.activity, inquiry };
+    return this.resetApprovalsImpactedByTimeWindowsOnLogisticRejection(
+      { ...this.activity, inquiry },
+      instigator,
+      `la modification du créneau matos ${readablePeriodFromId(id)}`,
+    );
   }
 
   private checkIfHasImpactOnApprovedRequests() {
-    type ListAndOwner = [InquiryRequest[], InquiryOwner];
-
-    const elec: ListAndOwner = [this.activity.inquiry.electricity, LOG_ELEC];
-    const gear: ListAndOwner = [this.activity.inquiry.gears, LOG_MATOS];
-    const barrier: ListAndOwner = [this.activity.inquiry.barriers, BARRIERES];
-
-    const hasImpact = [elec, gear, barrier].some(([request, owner]) => {
-      const hasRequest = request.length > 0;
-      const { approved } = this.isInquiryApprovedBy(owner);
-      return hasRequest && approved;
-    });
-
-    const allApproved =
-      this.activity.reviews.barrieres === APPROVED &&
-      this.activity.reviews.elec === APPROVED &&
-      this.activity.reviews.matos === APPROVED;
-
-    if (hasImpact || allApproved) {
-      return this.checkIfInquiryAlreadyApprovedBy();
+    const impactedTeams = listInquiryApproversWithRequests(this.activity);
+    if (impactedTeams.length > 0) {
+      throw new AlreadyApprovedBy(impactedTeams, "FA");
     }
   }
 
-  private checkIfInquiryAlreadyApprovedBy(owner?: InquiryOwner) {
-    const { approved, teams } = this.isInquiryApprovedBy(owner);
-    if (approved) {
-      throw new AlreadyApprovedBy(teams, "FA");
-    }
-  }
-
-  private isInquiryApprovedBy(owner: InquiryOwner | undefined): ApproveReducer {
-    const hasElecApproved: ApproveReducer = {
-      approved: this.activity.reviews.elec === APPROVED,
-      teams: [LOG_ELEC],
-    };
-    const hasMatosApproved: ApproveReducer = {
-      approved: this.activity.reviews.matos === APPROVED,
-      teams: [LOG_MATOS],
-    };
-    const hasBarrierersApproved: ApproveReducer = {
-      approved: this.activity.reviews.barrieres === APPROVED,
-      teams: [BARRIERES],
-    };
-    const reviews = [hasBarrierersApproved, hasElecApproved, hasMatosApproved];
-    switch (owner) {
-      case undefined:
-        return reviews.reduce(
-          (acc, approval) => {
-            return {
-              approved: acc.approved || approval.approved,
-              teams: approval.approved
-                ? [...acc.teams, ...approval.teams]
-                : acc.teams,
-            };
-          },
-          { approved: false, teams: [] },
-        );
-      case LOG_MATOS:
-        return hasMatosApproved;
-      case LOG_ELEC:
-        return hasElecApproved;
-      case BARRIERES:
-        return hasBarrierersApproved;
-    }
-  }
-
-  removeInquiryTimeWindow(id: string): Reviewable {
+  private checkIfInquiryTimeWindowsAreUpdatable() {
+    if (isRejectedByLogistic(this.activity)) return;
     this.checkIfHasImpactOnApprovedRequests();
+  }
+
+  removeInquiryTimeWindow(
+    id: TimeWindow["id"],
+    instigator: Adherent,
+  ): Reviewable {
+    this.checkIfInquiryTimeWindowsAreUpdatable();
     const inquiry = Inquiries.build(this.activity.inquiry).removeTimeWindow(
       id,
     ).inquiry;
@@ -524,7 +491,43 @@ export class PrepareInReviewFestivalActivity implements Prepare<Reviewable> {
       throw new CantRemoveLastTimeWindow();
     }
 
-    return { ...this.activity, inquiry };
+    return this.resetApprovalsImpactedByTimeWindowsOnLogisticRejection(
+      { ...this.activity, inquiry },
+      instigator,
+      `la suppression du créneau matos ${readablePeriodFromId(id)}`,
+    );
+  }
+
+  private resetApprovalsImpactedByTimeWindowsOnLogisticRejection(
+    updated: Reviewable,
+    instigator: Adherent,
+    reason: string,
+  ): Reviewable {
+    if (!isRefused(updated)) return updated;
+
+    const impactedTeams = listInquiryApproversWithRequests(this.activity);
+    if (impactedTeams.length === 0) return updated;
+
+    const resetIfImpacted = <T>(team: InquiryOwner, review: T) =>
+      impactedTeams.includes(team) ? REVIEWING : review;
+    const reviews = {
+      ...updated.reviews,
+      matos: resetIfImpacted(LOG_MATOS, updated.reviews.matos),
+      elec: resetIfImpacted(LOG_ELEC, updated.reviews.elec),
+      barrieres: resetIfImpacted(BARRIERES, updated.reviews.barrieres),
+    };
+    const history = [
+      ...updated.history,
+      FestivalActivityKeyEvents.resetReview(instigator, reason),
+    ];
+
+    return { ...updated, reviews, history };
+  }
+
+  private checkIfInquiryAlreadyApprovedBy(owner: InquiryOwner) {
+    if (isInquiryApprovedBy(this.activity, owner)) {
+      throw new AlreadyApprovedBy([owner], "FA");
+    }
   }
 
   private hasNoTimeWindowRemaining(inquiry: FestivalActivity["inquiry"]) {
@@ -585,4 +588,52 @@ export class PrepareInReviewFestivalActivity implements Prepare<Reviewable> {
 
     return { ...this.activity, inquiry };
   }
+}
+
+function isInquiryApprovedBy(
+  activity: Reviewable,
+  owner: InquiryOwner,
+): boolean {
+  const { reviews } = activity;
+  switch (owner) {
+    case LOG_MATOS:
+      return reviews.matos === APPROVED;
+    case LOG_ELEC:
+      return reviews.elec === APPROVED;
+    case BARRIERES:
+      return reviews.barrieres === APPROVED;
+  }
+}
+
+function isRejectedByLogistic({ reviews }: Reviewable): boolean {
+  return (
+    reviews.matos === REJECTED ||
+    reviews.elec === REJECTED ||
+    reviews.barrieres === REJECTED
+  );
+}
+
+function listInquiryApproversWithRequests(
+  activity: Reviewable,
+): InquiryOwner[] {
+  type ListAndOwner = [InquiryRequest[], InquiryOwner];
+
+  const elec: ListAndOwner = [activity.inquiry.electricity, LOG_ELEC];
+  const gear: ListAndOwner = [activity.inquiry.gears, LOG_MATOS];
+  const barrier: ListAndOwner = [activity.inquiry.barriers, BARRIERES];
+
+  return [elec, gear, barrier]
+    .filter(([requests, owner]) => {
+      const hasRequest = requests.length > 0;
+      return hasRequest && isInquiryApprovedBy(activity, owner);
+    })
+    .map(([, owner]) => owner);
+}
+
+export function findInquiryApproversToResetOnTimeWindowsUpdate(
+  activity: FestivalActivity,
+): InquiryOwner[] {
+  if (isDraft(activity)) return [];
+  if (!isRejectedByLogistic(activity)) return [];
+  return listInquiryApproversWithRequests(activity);
 }

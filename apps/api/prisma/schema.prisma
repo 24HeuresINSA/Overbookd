@@ -538,6 +538,7 @@ enum FestivalActivityEvent {
   APPROVED
   REJECTED
   COMMENTED
+  RESET_REVIEW
 
   @@map("festival_activity_event")
 }
