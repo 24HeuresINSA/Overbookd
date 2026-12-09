@@ -28,8 +28,7 @@ export class GeneralActivityRequestDto implements PrepareGeneralUpdate {
   categories?: string[];
 
   @ApiProperty({
-    description:
-      "Do we whant to publish this festival activity to our web site",
+    description: "Do we want to publish this festival activity to our web site",
     required: false,
   })
   @IsOptional()
