@@ -4,15 +4,10 @@ import {
 } from "@overbookd/festival-event";
 import { ApiProperty } from "@nestjs/swagger";
 import { AdherentResponseDto } from "../../../common/dto/adherent.response.dto";
-import {
-  APPROVED,
-  CREATED,
-  READY_TO_REVIEW,
-  REJECTED,
-} from "@overbookd/festival-event-constants";
+import { festivalActivityActions } from "@overbookd/festival-event-constants";
 
 export class KeyEventResponseDto implements KeyEvent {
-  @ApiProperty({ enum: [CREATED, READY_TO_REVIEW, APPROVED, REJECTED] })
+  @ApiProperty({ enum: festivalActivityActions })
   action: KeyEvent["action"];
 
   @ApiProperty({ type: AdherentResponseDto })

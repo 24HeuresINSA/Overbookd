@@ -123,7 +123,7 @@
       <InitFaInquiryDialogCard @close="closeInitInquiryDialog" />
     </v-dialog>
 
-    <v-dialog v-model="isResetApprovalsDialogOpen" max-width="600px">
+    <v-dialog v-model="isResetApprovalsDialogOpen" max-width="600">
       <ConfirmationDialogCard
         @close="declineResetApprovals"
         @confirm="confirmResetApprovals"

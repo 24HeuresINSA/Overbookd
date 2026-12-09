@@ -478,6 +478,26 @@ export class PrepareInReviewFestivalActivity implements Prepare<Reviewable> {
     this.checkIfHasImpactOnApprovedRequests();
   }
 
+  removeInquiryTimeWindow(
+    id: TimeWindow["id"],
+    instigator: Adherent,
+  ): Reviewable {
+    this.checkIfInquiryTimeWindowsAreUpdatable();
+    const inquiry = Inquiries.build(this.activity.inquiry).removeTimeWindow(
+      id,
+    ).inquiry;
+
+    if (this.hasNoTimeWindowRemaining(inquiry)) {
+      throw new CantRemoveLastTimeWindow();
+    }
+
+    return this.resetApprovalsImpactedByTimeWindowsOnLogisticRejection(
+      { ...this.activity, inquiry },
+      instigator,
+      `la suppression du créneau matos ${readablePeriodFromId(id)}`,
+    );
+  }
+
   private resetApprovalsImpactedByTimeWindowsOnLogisticRejection(
     updated: Reviewable,
     instigator: Adherent,
@@ -485,9 +505,7 @@ export class PrepareInReviewFestivalActivity implements Prepare<Reviewable> {
   ): Reviewable {
     if (!isRefused(updated)) return updated;
 
-    const impactedTeams = findInquiryApproversToResetOnTimeWindowsUpdate(
-      this.activity,
-    );
+    const impactedTeams = listInquiryApproversWithRequests(this.activity);
     if (impactedTeams.length === 0) return updated;
 
     const resetIfImpacted = <T>(team: InquiryOwner, review: T) =>
@@ -510,26 +528,6 @@ export class PrepareInReviewFestivalActivity implements Prepare<Reviewable> {
     if (isInquiryApprovedBy(this.activity, owner)) {
       throw new AlreadyApprovedBy([owner], "FA");
     }
-  }
-
-  removeInquiryTimeWindow(
-    id: TimeWindow["id"],
-    instigator: Adherent,
-  ): Reviewable {
-    this.checkIfInquiryTimeWindowsAreUpdatable();
-    const inquiry = Inquiries.build(this.activity.inquiry).removeTimeWindow(
-      id,
-    ).inquiry;
-
-    if (this.hasNoTimeWindowRemaining(inquiry)) {
-      throw new CantRemoveLastTimeWindow();
-    }
-
-    return this.resetApprovalsImpactedByTimeWindowsOnLogisticRejection(
-      { ...this.activity, inquiry },
-      instigator,
-      `la suppression du créneau matos ${readablePeriodFromId(id)}`,
-    );
   }
 
   private hasNoTimeWindowRemaining(inquiry: FestivalActivity["inquiry"]) {
@@ -592,7 +590,10 @@ export class PrepareInReviewFestivalActivity implements Prepare<Reviewable> {
   }
 }
 
-function isInquiryApprovedBy(activity: Reviewable, owner: InquiryOwner) {
+function isInquiryApprovedBy(
+  activity: Reviewable,
+  owner: InquiryOwner,
+): boolean {
   const { reviews } = activity;
   switch (owner) {
     case LOG_MATOS:
