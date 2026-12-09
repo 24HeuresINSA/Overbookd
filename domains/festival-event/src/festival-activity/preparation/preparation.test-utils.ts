@@ -33,7 +33,11 @@ import {
   friday12hToMonday00h,
   george,
 } from "../festival-activity.fake.js";
-import { APPROVED } from "@overbookd/festival-event-constants";
+import {
+  APPROVED,
+  REJECTED,
+  REVIEWING,
+} from "@overbookd/festival-event-constants";
 import { CULTURE, PLAIZIR } from "@overbookd/team-code";
 
 const factory = getFactory();
@@ -297,10 +301,66 @@ export const approvedByAllInquiryOwnersWithoutRequest = factory
     "Validée par la log matos, les barrieres et la log elec sans demandes",
   )
   .withInquiry({
-    timeWindows: [],
+    timeWindows: [friday12hToFriday14h, sunday14hToSunday18h],
     electricity: [],
     gears: [],
     barriers: [],
   })
   .withReviews({ matos: APPROVED, barrieres: APPROVED, elec: APPROVED })
+  .build();
+
+export const approvedByMatosAndElecWithoutElecRequest = factory
+  .inReview("Validée par la log matos et la log elec sans demandes elec")
+  .withInquiry({
+    timeWindows: [friday12hToFriday14h, sunday14hToSunday18h],
+    electricity: [],
+    gears: [uneBouilloire, deuxMarteaux],
+    barriers: [quinzeVaubans],
+  })
+  .withReviews({ matos: APPROVED, elec: APPROVED })
+  .build();
+
+export const refusedByBarrieresWithMatosApproved = factory
+  .refused(
+    "Refusée par les barrieres et validée par la log matos et la log elec",
+  )
+  .withInquiry({
+    timeWindows: [friday12hToFriday14h, sunday14hToSunday18h],
+    electricity: [],
+    gears: [uneBouilloire, deuxMarteaux],
+    barriers: [quinzeVaubans],
+  })
+  .withReviews({
+    humain: REVIEWING,
+    barrieres: REJECTED,
+    matos: APPROVED,
+    elec: APPROVED,
+  })
+  .build();
+
+export const refusedByCommunicationWithMatosApproved = factory
+  .refused("Refusée par la communication et validée par la log matos")
+  .withInquiry({
+    timeWindows: [friday12hToFriday14h, sunday14hToSunday18h],
+    electricity: [],
+    gears: [uneBouilloire, deuxMarteaux],
+    barriers: [quinzeVaubans],
+  })
+  .withReviews({
+    humain: REVIEWING,
+    communication: REJECTED,
+    matos: APPROVED,
+    elec: APPROVED,
+  })
+  .build();
+
+export const refusedByElecWithoutInquiryApproval = factory
+  .refused("Refusée par la log elec sans validation logistique")
+  .withInquiry({
+    timeWindows: [friday12hToFriday14h, sunday14hToSunday18h],
+    electricity: [uneMultiprise3Prises],
+    gears: [deuxMarteaux],
+    barriers: [],
+  })
+  .withReviews({ humain: REVIEWING, elec: REJECTED })
   .build();

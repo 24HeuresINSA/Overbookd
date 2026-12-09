@@ -151,8 +151,9 @@ export class InquirySectionController {
   addInquiryTimeWindow(
     @Param("faId", ParseIntPipe) faId: FestivalActivity["id"],
     @Body() timeWindow: PeriodRequestDto,
+    @AuthenticatedUser() user: RequestHydratedUser,
   ): Promise<FestivalActivity> {
-    return this.inquiryService.addInquiryTimeWindow(faId, timeWindow);
+    return this.inquiryService.addInquiryTimeWindow(faId, timeWindow, user);
   }
 
   @Patch(":faId/inquiry/time-windows/:timeWindowId")
@@ -185,11 +186,13 @@ export class InquirySectionController {
     @Param("faId", ParseIntPipe) faId: FestivalActivity["id"],
     @Param("timeWindowId") timeWindowId: TimeWindow["id"],
     @Body() period: PeriodRequestDto,
+    @AuthenticatedUser() user: RequestHydratedUser,
   ): Promise<FestivalActivity> {
     return this.inquiryService.updateInquiryTimeWindow(
       faId,
       timeWindowId,
       period,
+      user,
     );
   }
 
@@ -223,8 +226,13 @@ export class InquirySectionController {
   removeInquiryTimeWindow(
     @Param("faId", ParseIntPipe) faId: FestivalActivity["id"],
     @Param("timeWindowId") timeWindowId: TimeWindow["id"],
+    @AuthenticatedUser() user: RequestHydratedUser,
   ): Promise<FestivalActivity> {
-    return this.inquiryService.removeInquiryTimeWindow(faId, timeWindowId);
+    return this.inquiryService.removeInquiryTimeWindow(
+      faId,
+      timeWindowId,
+      user,
+    );
   }
 
   @Post(":faId/inquiry/requests")

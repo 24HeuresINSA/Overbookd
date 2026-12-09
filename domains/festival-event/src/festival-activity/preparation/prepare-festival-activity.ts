@@ -54,9 +54,13 @@ export type Prepare<T extends FestivalActivity> = {
   addElectricitySupply(electricitySupply: PrepareElectricitySupplyCreation): T;
   updateElectricitySupply(electricitySupply: PrepareElectricitySupplyUpdate): T;
   removeElectricitySupply(electricitySupplyId: ElectricitySupply["id"]): T;
-  addInquiryTimeWindow(period: IProvidePeriod): T;
-  updateInquiryTimeWindow(id: TimeWindow["id"], period: IProvidePeriod): T;
-  removeInquiryTimeWindow(id: TimeWindow["id"]): T;
+  addInquiryTimeWindow(period: IProvidePeriod, instigator: Adherent): T;
+  updateInquiryTimeWindow(
+    id: TimeWindow["id"],
+    period: IProvidePeriod,
+    instigator: Adherent,
+  ): T;
+  removeInquiryTimeWindow(id: TimeWindow["id"], instigator: Adherent): T;
   addInquiry(inquiry: PrepareInquiryRequestCreation): T;
   initInquiry(initializer: InitInquiry): T;
   updateInquiry(inquiry: PrepareInquiryRequestUpdating): T;
@@ -303,11 +307,12 @@ export class PrepareFestivalActivity {
   async addTimeWindowInInquiry(
     faId: FestivalActivity["id"],
     period: IProvidePeriod,
+    instigator: Adherent,
   ): Promise<FestivalActivity> {
     const existingFA = await this.findActivityIfExists(faId);
     const prepare = this.getPrepareHelper(existingFA);
 
-    const updatedFA = prepare.addInquiryTimeWindow(period);
+    const updatedFA = prepare.addInquiryTimeWindow(period, instigator);
     return this.festivalActivities.save(updatedFA);
   }
 
@@ -315,22 +320,28 @@ export class PrepareFestivalActivity {
     faId: FestivalActivity["id"],
     timeWindowId: TimeWindow["id"],
     period: IProvidePeriod,
+    instigator: Adherent,
   ): Promise<FestivalActivity> {
     const existingFA = await this.findActivityIfExists(faId);
     const prepare = this.getPrepareHelper(existingFA);
 
-    const updatedFA = prepare.updateInquiryTimeWindow(timeWindowId, period);
+    const updatedFA = prepare.updateInquiryTimeWindow(
+      timeWindowId,
+      period,
+      instigator,
+    );
     return this.festivalActivities.save(updatedFA);
   }
 
   async removeTimeWindowFromInquiry(
     faId: FestivalActivity["id"],
     timeWindowId: TimeWindow["id"],
+    instigator: Adherent,
   ): Promise<FestivalActivity> {
     const existingFA = await this.findActivityIfExists(faId);
     const prepare = this.getPrepareHelper(existingFA);
 
-    const updatedFA = prepare.removeInquiryTimeWindow(timeWindowId);
+    const updatedFA = prepare.removeInquiryTimeWindow(timeWindowId, instigator);
     return this.festivalActivities.save(updatedFA);
   }
 

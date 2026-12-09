@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { InquirySectionService } from "./inquiry-section.service";
 import { PrismaInquiries } from "../../common/repository/inquiries.prisma";
+import { PrismaAdherents } from "../../common/repository/adherents.prisma";
 import { PrepareFestivalActivity } from "@overbookd/festival-event";
 import { FestivalActivityCommonModule } from "../../common/festival-activity-common.module";
 
@@ -11,8 +12,9 @@ import { FestivalActivityCommonModule } from "../../common/festival-activity-com
       useFactory: (
         inquiries: PrismaInquiries,
         prepare: PrepareFestivalActivity,
-      ) => new InquirySectionService(inquiries, prepare),
-      inject: [PrismaInquiries, PrepareFestivalActivity],
+        adherents: PrismaAdherents,
+      ) => new InquirySectionService(inquiries, prepare, adherents),
+      inject: [PrismaInquiries, PrepareFestivalActivity, PrismaAdherents],
     },
   ],
   imports: [FestivalActivityCommonModule],

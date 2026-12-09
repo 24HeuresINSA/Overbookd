@@ -1,28 +1,18 @@
 import {
   APPROVED,
   ASSIGNMENT_STARTED,
-  COMMENTED,
   CREATED,
   FORCED_UPDATE,
   READY_TO_REVIEW,
   REJECTED,
   RESET_REVIEW,
 } from "@overbookd/festival-event-constants";
+import type { FestivalTaskAction } from "@overbookd/festival-event-constants";
 import { Adherent } from "../common/adherent.js";
 import { getNameFromReviewer, Reviewer } from "../common/review.js";
 
-type Action =
-  | typeof CREATED
-  | typeof COMMENTED
-  | typeof READY_TO_REVIEW
-  | typeof REJECTED
-  | typeof APPROVED
-  | typeof RESET_REVIEW
-  | typeof ASSIGNMENT_STARTED
-  | typeof FORCED_UPDATE;
-
 export type KeyEvent = {
-  action: Action;
+  action: FestivalTaskAction;
   by: Adherent;
   at: Date;
   description: string;
