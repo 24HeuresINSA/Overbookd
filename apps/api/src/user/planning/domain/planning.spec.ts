@@ -314,7 +314,7 @@ describe("Planning", () => {
         expect(tasks).toMatchObject(expectedShifts);
       });
     });
-    describe("when volunteer is assigned to same task with a break beetween shifts", () => {
+    describe("when volunteer is assigned to same task with a break between shifts", () => {
       it("should retrieve separated tasks in tasks list", async () => {
         const tasks = await planning.generateForVolunteer(elodie.id);
         const expectedShifts = [
