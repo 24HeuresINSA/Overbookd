@@ -1,3 +1,27 @@
+## [4.10.0](https://gitlab.com/24-heures-insa/overbookd-mono/compare/v4.9.1...v4.10.0) (2026-12-10)
+
+### Features
+
+* **assignment:** display the time assigned with a friend as a percentage [#2672](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2672) ([c97f9ee](https://gitlab.com/24-heures-insa/overbookd-mono/commit/c97f9eeaf6c10f6543e31fd1d03842308abd6eb2))
+* **config:** add a list with all users [#2742](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2742) ([5fc0f0b](https://gitlab.com/24-heures-insa/overbookd-mono/commit/5fc0f0b2b6c5c2b7f2c8cda132ad0d2c2d5e631b))
+* **fa:** reset approvals when updating inquiry time windows after a logistic rejection [#2334](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2334) ([ed9693d](https://gitlab.com/24-heures-insa/overbookd-mono/commit/ed9693d8203b6705f68e569c2d1456689b3e5d72))
+* **web:** display comsa developers [#2615](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2615) ([80cd3b8](https://gitlab.com/24-heures-insa/overbookd-mono/commit/80cd3b80c16aaf46d9f0225c257f2f3f5cf9044e))
+
+### Bug Fixes
+
+* **api:** correct typos in DTO descriptions and planning spec [#2858](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2858) ([b5fedba](https://gitlab.com/24-heures-insa/overbookd-mono/commit/b5fedbadee94c9769ad8718fd9a03fea6b9cdd9f))
+* **calendar:** on calendar event open show start and end dates on separate lines on mobile [#2841](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2841) ([3123fe3](https://gitlab.com/24-heures-insa/overbookd-mono/commit/3123fe3c92869214d1c61007c3f53a578a8ac8e1))
+* **multi-planning:** fix vertical alignment when there is a horizontal scrollbar [#2705](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2705) ([bc070c4](https://gitlab.com/24-heures-insa/overbookd-mono/commit/bc070c414a2c366f6f72322b2b0ec87139f42e60))
+* **orga-task:** auto scroll to event in hovered calendar [#2482](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2482) ([da717dc](https://gitlab.com/24-heures-insa/overbookd-mono/commit/da717dc69364199fc1b15533c267e80711b70c1f))
+
+### Documentation
+
+* **agents:** add AGENTS.md files for coding agents [#2851](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2851) ([70dca59](https://gitlab.com/24-heures-insa/overbookd-mono/commit/70dca590c1a397e10a86c60246d15e427daee9ad))
+
+### CI/CD
+
+* **utils:** run checks on utils changes [#2861](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2861) ([2824966](https://gitlab.com/24-heures-insa/overbookd-mono/commit/282496666f03113039ff4d5070ead8635f9562d5))
+
 ## [4.9.1](https://gitlab.com/24-heures-insa/overbookd-mono/compare/v4.9.0...v4.9.1) (2026-12-02)
 
 ### Bug Fixes
