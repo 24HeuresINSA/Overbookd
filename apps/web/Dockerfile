@@ -1,4 +1,4 @@
-FROM node:26.13.0-alpine AS installer
+FROM node:26.14.0-alpine AS installer
 
 WORKDIR /overbookd
 
@@ -31,7 +31,7 @@ COPY tsconfig.package.json ./
 COPY tsconfig.build.json ./
 RUN pnpm --filter '@overbookd/web...' run build:ci
 
-FROM node:26.13.0-alpine
+FROM node:26.14.0-alpine
 
 ARG WEB_VERSION
 

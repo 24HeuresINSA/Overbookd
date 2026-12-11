@@ -1,4 +1,4 @@
-FROM node:26.13.0-alpine
+FROM node:26.14.0-alpine
 
 COPY ./aliases /etc/profile.d/aliases.sh
 

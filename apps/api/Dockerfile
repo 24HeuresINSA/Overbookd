@@ -1,4 +1,4 @@
-FROM node:26.13.0-alpine AS installer
+FROM node:26.14.0-alpine AS installer
 
 ENV CI=true
 
@@ -22,7 +22,7 @@ FROM installer AS builder
 COPY tsconfig.build.json tsconfig.package.json tsconfig.json ./
 RUN pnpm --recursive --filter '@overbookd/api...' run build:ci
 
-FROM node:26.13.0-alpine
+FROM node:26.14.0-alpine
 
 ARG API_VERSION
 ARG OVERBOOKD_VERSION
