@@ -153,7 +153,7 @@ const getLoginWarning = (user: UserWithAccountStatus): string | undefined => {
 };
 const getUserWarnings = (user: UserWithAccountStatus): string[] =>
   [getTeamsInconsistency(user), getLoginWarning(user)].filter(
-    (warning): warning is string => warning !== undefined,
+    (warning) => warning !== undefined,
   );
 const highlightUserWarning = (row: { item: UserWithAccountStatus }) => {
   const warnings = getUserWarnings(row.item);
