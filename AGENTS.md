@@ -25,7 +25,7 @@ Festival management software for the 24 heures de l'INSA, hosted on GitLab (`24-
 
 The `dev:*`, `db:*` and `version:*` scripts drive Docker or git: run them on the host.
 
-- Tests of one package: `pnpm --filter @overbookd/<name> run test:unit:ci`. First build its workspace dependencies when they changed or have no `dist/`: `pnpm --filter "@overbookd/<name>^..." run build`.
+- Tests of one package: `pnpm --filter @overbookd/<name> run test:unit:ci`. First build its workspace dependencies when they changed or have no `dist/`: `pnpm --filter "@overbookd/<name>^..." run build`. The output ends with a coverage table: the result is in the `Test Files` and `Tests` lines above it (`| grep -E 'Test Files|Tests'`).
 - Unused exports: `pnpm run prune`. The `run` matters: `pnpm prune` is a built-in pnpm command that removes packages.
 - The dev stack (`pnpm dev:*`, app at `https://overbookd.24h.localhost`) is shared: one per machine, possibly in use. Ask before starting, stopping or restarting it, and before `pnpm db:reset`, which wipes the local database. Tests, lint and build run without it; the Prisma scripts (`pnpm db:migrate`, `pnpm db:generate`, `pnpm db:seed`) need it running.
 
