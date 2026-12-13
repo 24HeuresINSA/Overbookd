@@ -34,7 +34,7 @@
     <OrgaNeedChart @select:details="selectDetails" />
   </div>
 
-  <v-dialog v-model="isDetailsOpen" max-width="1000px">
+  <v-dialog v-model="isDetailsOpen" max-width="1000">
     <OrgaNeedDetailsDialogCard
       v-if="selectedDetails"
       :details="selectedDetails"

@@ -143,7 +143,7 @@
     </v-card-text>
   </v-card>
 
-  <v-dialog v-model="isCandidateInfoDialogOpen" max-width="1400px">
+  <v-dialog v-model="isCandidateInfoDialogOpen" max-width="1400">
     <VolunteerInformationDialogCard
       v-if="selectedUser"
       :volunteer="selectedUser"

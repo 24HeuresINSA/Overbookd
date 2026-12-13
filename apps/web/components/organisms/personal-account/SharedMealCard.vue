@@ -183,7 +183,7 @@
       />
     </v-card-actions>
 
-    <v-dialog v-model="isRecordExpenseDialogOpen" max-width="600px">
+    <v-dialog v-model="isRecordExpenseDialogOpen" max-width="600">
       <RecordSharedMealExpenseDialogCard
         :meal="meal"
         @close="closeRecordExpenseDialog"
