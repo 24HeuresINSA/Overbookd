@@ -151,25 +151,21 @@ const getLoginWarning = (user: UserWithAccountStatus): string | undefined => {
     return undefined;
   return "S'est connecté·e cette édition mais n'a pas de candidature";
 };
-const getUserWarning = (user: UserWithAccountStatus): string | undefined => {
-  const warnings = [getTeamsInconsistency(user), getLoginWarning(user)].filter(
-    (warning) => warning !== undefined,
+const getUserWarnings = (user: UserWithAccountStatus): string[] =>
+  [getTeamsInconsistency(user), getLoginWarning(user)].filter(
+    (warning): warning is string => warning !== undefined,
   );
-  return warnings.length > 0 ? warnings.join(" - ") : undefined;
-};
-const hasWarning = (user: UserWithAccountStatus): boolean =>
-  getUserWarning(user) !== undefined;
 const highlightUserWarning = (row: { item: UserWithAccountStatus }) => {
-  const warning = getUserWarning(row.item);
+  const warnings = getUserWarnings(row.item);
   return {
-    class: { "user-warning": warning !== undefined },
-    title: warning,
+    class: { "user-warning": warnings.length > 0 },
+    title: warnings.length > 0 ? warnings.join(" - ") : undefined,
   };
 };
 
 const filteredUsers = computed<UserWithAccountStatus[]>(() =>
   matchingSearchItems(searchableUsers.value, search.value).toSorted(
-    (a, b) => Number(hasWarning(b)) - Number(hasWarning(a)),
+    (a, b) => getUserWarnings(b).length - getUserWarnings(a).length,
   ),
 );
 
