@@ -100,14 +100,14 @@
       @click="openAddDialog"
     />
 
-    <v-dialog v-model="isAddDialogOpen" max-width="600px">
+    <v-dialog v-model="isAddDialogOpen" max-width="600">
       <CreateMobilizationDialogCard
         @add="addMobilization"
         @close="closeAddDialog"
       />
     </v-dialog>
 
-    <v-dialog v-model="isUpdateDialogOpen" max-width="600px">
+    <v-dialog v-model="isUpdateDialogOpen" max-width="600">
       <UpdateMobilizationPeriodDialogCard
         v-if="selectedMobilization"
         :mobilization="selectedMobilization"
@@ -116,7 +116,7 @@
       />
     </v-dialog>
 
-    <v-dialog v-model="isAddVolunteerDialogOpen" max-width="600px">
+    <v-dialog v-model="isAddVolunteerDialogOpen" max-width="600">
       <AddVolunteerInMobilizationDialogCard
         v-if="selectedMobilization"
         :mobilization="selectedMobilization"
@@ -125,7 +125,7 @@
       />
     </v-dialog>
 
-    <v-dialog v-model="isAddTeamDialogOpen" max-width="600px">
+    <v-dialog v-model="isAddTeamDialogOpen" max-width="600">
       <AddTeamInMobilizationDialogCard
         v-if="selectedMobilization"
         :mobilization="selectedMobilization"

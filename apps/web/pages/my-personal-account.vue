@@ -23,7 +23,7 @@
     />
   </BottomActionBar>
 
-  <v-dialog v-model="isTransferDialogOpen" max-width="600px">
+  <v-dialog v-model="isTransferDialogOpen" max-width="600">
     <CreateTransferDialogCard
       v-if="isTransferDialogOpen"
       @close="closeTransferDialog"

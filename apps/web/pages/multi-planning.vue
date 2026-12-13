@@ -27,7 +27,7 @@
     </OverMultiCalendar>
   </div>
 
-  <v-dialog v-model="isTaskDetailsDialogOpen" max-width="900px">
+  <v-dialog v-model="isTaskDetailsDialogOpen" max-width="900">
     <TaskDetailsDialogCard
       v-if="selectedTask"
       :selected-task="selectedTask"
@@ -35,7 +35,7 @@
     />
   </v-dialog>
 
-  <v-dialog v-model="isBreakCreationDialogOpen" max-width="800px">
+  <v-dialog v-model="isBreakCreationDialogOpen" max-width="800">
     <CreateBreakPeriodDialogCard
       :start="breakPeriodStart"
       @create="saveBreak"
@@ -43,7 +43,7 @@
     />
   </v-dialog>
 
-  <v-dialog v-model="isBreakRemovalDialogOpen" max-width="800px">
+  <v-dialog v-model="isBreakRemovalDialogOpen" max-width="800">
     <DeleteBreakPeriodFialogCard
       v-if="selectedBreak"
       :selected-break="selectedBreak"

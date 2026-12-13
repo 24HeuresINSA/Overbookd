@@ -46,7 +46,7 @@
       @click="openAddTimeWindowDialog"
     />
 
-    <v-dialog v-model="isPeriodDialogOpen" max-width="600px">
+    <v-dialog v-model="isPeriodDialogOpen" max-width="600">
       <UpsertPeriodDialogCard
         :existing-period="selectedTimeWindow"
         @add="addTimeWindow"
