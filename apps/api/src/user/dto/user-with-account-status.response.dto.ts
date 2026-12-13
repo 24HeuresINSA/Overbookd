@@ -38,7 +38,7 @@ export class UserWithAccountStatusResponseDto
 
   @ApiProperty({
     required: true,
-    description: "user last login date",
+    description: "user last login date, day only",
     type: Date,
     nullable: true,
   })

@@ -43,9 +43,7 @@
     </template>
 
     <template #item.lastLoginAt="{ item }">
-      <span v-if="item.lastLoginAt">{{
-        formatDateWithMinutes(item.lastLoginAt)
-      }}</span>
+      <span v-if="item.lastLoginAt">{{ formatDate(item.lastLoginAt) }}</span>
       <span v-else>Jamais</span>
     </template>
 
@@ -81,7 +79,7 @@ import {
   VIEW_VOLUNTEER_DETAILS,
 } from "@overbookd/permission";
 import { HARD, PERSONNE, SOFT, VIEUX } from "@overbookd/team-code";
-import { formatDateWithMinutes } from "@overbookd/time";
+import { Edition, formatDate } from "@overbookd/time";
 
 const userStore = useUserStore();
 const layoutStore = useLayoutStore();
@@ -138,21 +136,14 @@ const getTeamsInconsistency = (
   }
   return undefined;
 };
-const hasLoggedInThisYear = (user: UserWithAccountStatus): boolean => {
+const hasLoggedInThisEdition = (user: UserWithAccountStatus): boolean => {
   if (!user.lastLoginAt) return false;
-  return user.lastLoginAt.getFullYear() === new Date().getFullYear();
+  return Edition.on(user.lastLoginAt) === Edition.current;
 };
 const getLoginWarning = (user: UserWithAccountStatus): string | undefined => {
-  if (!hasLoggedInThisYear(user)) return undefined;
-  const warnings: string[] = [];
-  if (!user.teams.includes(PERSONNE)) {
-    warnings.push(`ne fait pas partie de l'équipe ${personneTeamName.value}`);
-  }
-  if (!user.hasMembershipApplication) {
-    warnings.push("n'a pas de candidature");
-  }
-  if (warnings.length === 0) return undefined;
-  return `S'est connecté·e cette année mais ${warnings.join(" et ")}`;
+  if (!hasLoggedInThisEdition(user) || user.hasMembershipApplication)
+    return undefined;
+  return "S'est connecté·e cette édition mais n'a pas de candidature";
 };
 const getUserWarning = (user: UserWithAccountStatus): string | undefined => {
   const warnings = [getTeamsInconsistency(user), getLoginWarning(user)].filter(
