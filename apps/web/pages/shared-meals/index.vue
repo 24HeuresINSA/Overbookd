@@ -49,7 +49,7 @@
     />
   </BottomActionBar>
 
-  <v-dialog v-model="isOfferDialogOpen" max-width="600px">
+  <v-dialog v-model="isOfferDialogOpen" max-width="600">
     <OfferSharedMealFormCard closable @close="closeOfferDialog" />
   </v-dialog>
 </template>

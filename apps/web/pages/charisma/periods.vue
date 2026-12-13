@@ -32,11 +32,11 @@
     </v-card>
   </div>
 
-  <v-dialog v-model="isAddDialogOpen" max-width="600px">
+  <v-dialog v-model="isAddDialogOpen" max-width="600">
     <CharismaPeriodForm @create="addCharismaPeriod" @close="closeAddDialog" />
   </v-dialog>
 
-  <v-dialog v-model="isUpdateDialogOpen" max-width="600px">
+  <v-dialog v-model="isUpdateDialogOpen" max-width="600">
     <CharismaPeriodForm
       :charisma-period="selectedCharismaPeriod"
       @update="updateCharismaPeriod"

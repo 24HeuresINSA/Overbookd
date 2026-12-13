@@ -13,7 +13,7 @@
     @click="openNewBorrowDialog"
   />
 
-  <v-dialog v-model="isNewBorrowDialogOpen" max-width="500px">
+  <v-dialog v-model="isNewBorrowDialogOpen" max-width="500">
     <InitBorrowDialogCard @close="closeNewBorrowDialog" />
   </v-dialog>
 </template>

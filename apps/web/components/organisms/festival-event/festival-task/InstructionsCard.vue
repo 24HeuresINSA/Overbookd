@@ -113,7 +113,7 @@
 
     <v-dialog
       v-model="isResetApprovalsDialogOpen"
-      max-width="600px"
+      max-width="600"
       @after-leave="checkActiveInChargeInstructions"
     >
       <ConfirmationDialogCard
@@ -132,7 +132,7 @@
       </ConfirmationDialogCard>
     </v-dialog>
 
-    <v-dialog v-model="isRemoveInChargeDialogOpen" max-width="650px">
+    <v-dialog v-model="isRemoveInChargeDialogOpen" max-width="650">
       <ConfirmationDialogCard
         confirm-color="secondary"
         @close="cancelRemoveInCharge"

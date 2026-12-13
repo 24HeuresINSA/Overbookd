@@ -81,7 +81,7 @@
       </div>
     </v-card-text>
 
-    <v-dialog v-model="isEditProfileDialogOpen" max-width="800px">
+    <v-dialog v-model="isEditProfileDialogOpen" max-width="800">
       <EditProfileDialogCard @close="closeEditProfileDialog" />
     </v-dialog>
   </v-card>

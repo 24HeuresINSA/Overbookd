@@ -194,7 +194,7 @@
     </v-expansion-panel>
   </v-expansion-panels>
 
-  <v-dialog v-model="isVolunteerRegistrationstatusDialogOpen" max-width="600px">
+  <v-dialog v-model="isVolunteerRegistrationstatusDialogOpen" max-width="600">
     <ConfirmationDialogCard
       :confirm-color="isVolunteerRegistrationOpen ? 'error' : 'success'"
       @close="closeVolunteerRegistrationStatusDialog"
