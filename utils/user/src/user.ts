@@ -16,6 +16,8 @@ export type UserWithAccountStatus = UserWithTeams & {
   email: string;
   zitadelId: string | null;
   isDeleted: boolean;
+  lastLoginAt: Date | null;
+  hasMembershipApplication: boolean;
 };
 
 export type UserWithTeams = User & {

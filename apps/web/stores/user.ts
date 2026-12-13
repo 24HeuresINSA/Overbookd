@@ -2,6 +2,7 @@ import { isHttpError } from "~/utils/http/http-error.utils";
 import {
   castConsumerWithDate,
   castUserPersonalDataWithDate,
+  castUserWithAccountStatusWithDate,
 } from "~/utils/http/cast-date/user.utils";
 import type {
   Friend,
@@ -60,7 +61,7 @@ export const useUserStore = defineStore("user", {
     async fetchAllUsers() {
       const res = await UserRepository.getAllUsers();
       if (isHttpError(res)) return;
-      this.allUsers = res;
+      this.allUsers = res.map(castUserWithAccountStatusWithDate);
     },
 
     async fetchAdherents() {

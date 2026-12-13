@@ -50,6 +50,7 @@ import { extractTeamCodes } from "../team/team.utils";
 import { Charisma } from "@overbookd/charisma";
 import { ADMIN, INVITE, PERSONNE } from "@overbookd/team-code";
 import { OverbookdOidcRole, oidcRoles } from "@overbookd/oidc";
+import { Edition, OverDate } from "@overbookd/time";
 import { ZitadelService } from "./zitadel.service";
 import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
 import { ForgetMember } from "@overbookd/registration";
@@ -83,6 +84,7 @@ export class UserService {
       phoneNumber: user.phoneNumber,
       birthDate: user.birthDate,
       profilePicture: user.profilePicture,
+      lastLoginAt: OverDate.today().date,
     };
     const updatedUser = await this.prisma.user.update({
       where: { id: user.id },
@@ -251,11 +253,18 @@ export class UserService {
         email: true,
         zitadelId: true,
         isDeleted: true,
+        lastLoginAt: true,
+        _count: {
+          select: {
+            membershipApplications: { where: { edition: Edition.current } },
+          },
+        },
       },
     });
-    return users.map(({ teams, ...user }) => ({
+    return users.map(({ teams, _count, ...user }) => ({
       ...user,
       teams: teams.map(({ teamCode }) => teamCode),
+      hasMembershipApplication: _count.membershipApplications > 0,
     }));
   }
 
