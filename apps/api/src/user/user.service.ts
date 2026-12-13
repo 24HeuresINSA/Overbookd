@@ -84,7 +84,7 @@ export class UserService {
       phoneNumber: user.phoneNumber,
       birthDate: user.birthDate,
       profilePicture: user.profilePicture,
-      lastLoginAt: OverDate.today(),
+      lastLoginAt: OverDate.today().date,
     };
     const updatedUser = await this.prisma.user.update({
       where: { id: user.id },

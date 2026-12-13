@@ -194,9 +194,8 @@ export class OverDate {
     return OverDate.fromLocal(new Date());
   }
 
-  static today(): Date {
-    const now = OverDate.from(new Date());
-    return OverDate.init({ date: now.dateString, hour: 0 }).date;
+  static today(): OverDate {
+    return OverDate.init({ date: OverDate.now().dateString, hour: 0 });
   }
 
   get date(): Date {

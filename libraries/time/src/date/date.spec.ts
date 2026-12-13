@@ -144,13 +144,12 @@ describe("Over Date [Paris based date]", () => {
     });
   });
   describe("Today", () => {
-    it("should return the current day at midnight in Paris timezone", () => {
-      const todayDate = OverDate.today();
-      const asOverDate = OverDate.from(todayDate);
+    it("should return the current day at midnight", () => {
+      const today = OverDate.today();
 
-      expect(asOverDate.hour).toBe(0);
-      expect(asOverDate.minute).toBe(0);
-      expect(asOverDate.dateString).toBe(OverDate.from(new Date()).dateString);
+      expect(today.hour).toBe(0);
+      expect(today.minute).toBe(0);
+      expect(today.dateString).toBe(OverDate.now().dateString);
     });
   });
 });
