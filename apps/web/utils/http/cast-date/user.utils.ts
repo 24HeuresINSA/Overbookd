@@ -1,9 +1,5 @@
 import type { Consumer, HttpStringified } from "@overbookd/http";
-import type {
-  MyUserInformation,
-  UserPersonalData,
-  UserWithAccountStatus,
-} from "@overbookd/user";
+import type { MyUserInformation, UserPersonalData } from "@overbookd/user";
 
 export function castUserPersonalDataWithDate(
   user: HttpStringified<UserPersonalData>,
@@ -32,15 +28,5 @@ export function castConsumerWithDate(
     ...consumer,
     birthDate: new Date(consumer.birthDate),
     teams: consumer.teams.toSorted(),
-  };
-}
-
-export function castUserWithAccountStatusWithDate(
-  user: HttpStringified<UserWithAccountStatus>,
-): UserWithAccountStatus {
-  return {
-    ...user,
-    lastLoginAt: user.lastLoginAt ? new Date(user.lastLoginAt) : null,
-    teams: user.teams.toSorted(),
   };
 }

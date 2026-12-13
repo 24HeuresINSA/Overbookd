@@ -50,7 +50,7 @@ import { extractTeamCodes } from "../team/team.utils";
 import { Charisma } from "@overbookd/charisma";
 import { ADMIN, INVITE, PERSONNE } from "@overbookd/team-code";
 import { OverbookdOidcRole, oidcRoles } from "@overbookd/oidc";
-import { Edition, today } from "@overbookd/time";
+import { Edition, OverDate } from "@overbookd/time";
 import { ZitadelService } from "./zitadel.service";
 import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
 import { ForgetMember } from "@overbookd/registration";
@@ -84,7 +84,7 @@ export class UserService {
       phoneNumber: user.phoneNumber,
       birthDate: user.birthDate,
       profilePicture: user.profilePicture,
-      lastLoginAt: today(),
+      lastLoginAt: OverDate.today(),
     };
     const updatedUser = await this.prisma.user.update({
       where: { id: user.id },
