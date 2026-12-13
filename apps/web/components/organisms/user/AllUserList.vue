@@ -7,7 +7,7 @@
     no-data-text="Aucun·e utilisateur·ice trouvé·e"
     :mobile="isMobile"
     :class="{ unclickable: !canViewUserDetails }"
-    :row-props="highlightInconsistentTeams"
+    :row-props="highlightUserWarning"
     hover
     @click:row="openUserDialog"
   >
@@ -42,6 +42,13 @@
       />
     </template>
 
+    <template #item.lastLoginAt="{ item }">
+      <span v-if="item.lastLoginAt">{{
+        formatDateWithMinutes(item.lastLoginAt)
+      }}</span>
+      <span v-else>Jamais</span>
+    </template>
+
     <template #item.zitadelId="{ item }">
       <span v-if="item.zitadelId">{{ item.zitadelId }}</span>
       <span v-else>✕</span>
@@ -74,6 +81,7 @@ import {
   VIEW_VOLUNTEER_DETAILS,
 } from "@overbookd/permission";
 import { HARD, PERSONNE, SOFT, VIEUX } from "@overbookd/team-code";
+import { formatDateWithMinutes } from "@overbookd/time";
 
 const userStore = useUserStore();
 const layoutStore = useLayoutStore();
@@ -98,6 +106,7 @@ const headers: TableHeaders = [
     sort: (a: string[], b: string[]) => a.length - b.length,
   },
   { title: "Statut", key: "isDeleted", sortable: true },
+  { title: "Dernière connexion", key: "lastLoginAt", sortable: true },
   { title: "ID Zitadel", key: "zitadelId", sortable: true },
 ];
 const isMobile = computed<boolean>(() => layoutStore.isMobile);
@@ -129,19 +138,41 @@ const getTeamsInconsistency = (
   }
   return undefined;
 };
-const hasInconsistentTeams = (user: UserWithAccountStatus): boolean =>
-  getTeamsInconsistency(user) !== undefined;
-const highlightInconsistentTeams = (row: { item: UserWithAccountStatus }) => {
-  const inconsistency = getTeamsInconsistency(row.item);
+const hasLoggedInThisYear = (user: UserWithAccountStatus): boolean => {
+  if (!user.lastLoginAt) return false;
+  return user.lastLoginAt.getFullYear() === new Date().getFullYear();
+};
+const getLoginWarning = (user: UserWithAccountStatus): string | undefined => {
+  if (!hasLoggedInThisYear(user)) return undefined;
+  const warnings: string[] = [];
+  if (!user.teams.includes(PERSONNE)) {
+    warnings.push(`ne fait pas partie de l'équipe ${personneTeamName.value}`);
+  }
+  if (!user.hasMembershipApplication) {
+    warnings.push("n'a pas de candidature");
+  }
+  if (warnings.length === 0) return undefined;
+  return `S'est connecté·e cette année mais ${warnings.join(" et ")}`;
+};
+const getUserWarning = (user: UserWithAccountStatus): string | undefined => {
+  const warnings = [getTeamsInconsistency(user), getLoginWarning(user)].filter(
+    (warning) => warning !== undefined,
+  );
+  return warnings.length > 0 ? warnings.join(" ; ") : undefined;
+};
+const hasWarning = (user: UserWithAccountStatus): boolean =>
+  getUserWarning(user) !== undefined;
+const highlightUserWarning = (row: { item: UserWithAccountStatus }) => {
+  const warning = getUserWarning(row.item);
   return {
-    class: { "inconsistent-teams": inconsistency !== undefined },
-    title: inconsistency,
+    class: { "user-warning": warning !== undefined },
+    title: warning,
   };
 };
 
 const filteredUsers = computed<UserWithAccountStatus[]>(() =>
   matchingSearchItems(searchableUsers.value, search.value).toSorted(
-    (a, b) => Number(hasInconsistentTeams(b)) - Number(hasInconsistentTeams(a)),
+    (a, b) => Number(hasWarning(b)) - Number(hasWarning(a)),
   ),
 );
 
@@ -176,7 +207,7 @@ const closeUserDialog = () => {
   cursor: default;
 }
 
-:deep(.inconsistent-teams) {
+:deep(.user-warning) {
   background-color: rgba(var(--v-theme-error), 0.3);
 }
 
