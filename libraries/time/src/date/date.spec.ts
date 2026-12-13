@@ -143,4 +143,13 @@ describe("Over Date [Paris based date]", () => {
       });
     });
   });
+  describe("Today", () => {
+    it("should return the current day at midnight", () => {
+      const today = OverDate.today();
+
+      expect(today.hour).toBe(0);
+      expect(today.minute).toBe(0);
+      expect(today.dateString).toBe(OverDate.now().dateString);
+    });
+  });
 });

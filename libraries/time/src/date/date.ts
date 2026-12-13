@@ -194,6 +194,10 @@ export class OverDate {
     return OverDate.fromLocal(new Date());
   }
 
+  static today(): OverDate {
+    return OverDate.init({ date: OverDate.now().dateString, hour: 0 });
+  }
+
   get date(): Date {
     const { month, day } = this.definition.monthlyDate;
     const date = `${this.definition.year}-${month}-${day}`;

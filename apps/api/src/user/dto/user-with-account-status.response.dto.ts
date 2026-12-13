@@ -35,4 +35,19 @@ export class UserWithAccountStatusResponseDto
     type: Boolean,
   })
   isDeleted: boolean;
+
+  @ApiProperty({
+    required: true,
+    description: "user last login date, day only",
+    type: Date,
+    nullable: true,
+  })
+  lastLoginAt: Date | null;
+
+  @ApiProperty({
+    required: true,
+    description: "user has a membership application for the current edition",
+    type: Boolean,
+  })
+  hasMembershipApplication: boolean;
 }
