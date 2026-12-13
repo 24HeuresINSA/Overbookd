@@ -44,7 +44,7 @@
 
     <template #item.lastLoginAt="{ item }">
       <span v-if="item.lastLoginAt">{{ formatDate(item.lastLoginAt) }}</span>
-      <span v-else>Jamais</span>
+      <span v-else>✕</span>
     </template>
 
     <template #item.zitadelId="{ item }">
@@ -120,13 +120,15 @@ const getTeamName = (code: string): string =>
   teamStore.getTeamByCode(code)?.name ?? code;
 const personneTeamName = computed<string>(() => getTeamName(PERSONNE));
 const membershipTeamNames = computed<string>(() => {
-  const names = [SOFT, HARD, VIEUX].map(getTeamName);
+  const names = MEMBERSHIP_TEAMS.map(getTeamName);
   return `${names.slice(0, -1).join(", ")} ou ${names.at(-1)}`;
 });
+const hasPersonneTeam = (user: UserWithAccountStatus): boolean =>
+  user.teams.includes(PERSONNE);
 const getTeamsInconsistency = (
   user: UserWithAccountStatus,
 ): string | undefined => {
-  const isPersonne = user.teams.includes(PERSONNE);
+  const isPersonne = hasPersonneTeam(user);
   const isMember = user.teams.some((team) => MEMBERSHIP_TEAMS.includes(team));
   if (isPersonne && !isMember) {
     return `Fait partie de l'équipe ${personneTeamName.value} mais d'aucune des équipes ${membershipTeamNames.value}`;
@@ -141,7 +143,11 @@ const hasLoggedInThisEdition = (user: UserWithAccountStatus): boolean => {
   return Edition.on(user.lastLoginAt) === Edition.current;
 };
 const getLoginWarning = (user: UserWithAccountStatus): string | undefined => {
-  if (!hasLoggedInThisEdition(user) || user.hasMembershipApplication)
+  if (
+    !hasLoggedInThisEdition(user) ||
+    hasPersonneTeam(user) ||
+    user.hasMembershipApplication
+  )
     return undefined;
   return "S'est connecté·e cette édition mais n'a pas de candidature";
 };
@@ -149,7 +155,7 @@ const getUserWarning = (user: UserWithAccountStatus): string | undefined => {
   const warnings = [getTeamsInconsistency(user), getLoginWarning(user)].filter(
     (warning) => warning !== undefined,
   );
-  return warnings.length > 0 ? warnings.join(" ; ") : undefined;
+  return warnings.length > 0 ? warnings.join(" - ") : undefined;
 };
 const hasWarning = (user: UserWithAccountStatus): boolean =>
   getUserWarning(user) !== undefined;
