@@ -180,12 +180,12 @@ const exportAdherentsToCsv = () => {
   margin: 10px 20px;
 
   &__input {
-    flex: 1 1 200px; 
-    min-width: 0;   
+    flex: 1 1 200px;
+    min-width: 0;
   }
 
   &__button {
-    flex-shrink: 0; 
+    flex-shrink: 0;
   }
   @media screen and (max-width: $mobile-max-width) {
     flex-direction: column;
