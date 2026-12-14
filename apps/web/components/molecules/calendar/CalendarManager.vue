@@ -109,8 +109,14 @@ const handleKeydown = (event: KeyboardEvent) => {
   )
     return;
   if (!props.canUseCalendarShortcuts) return;
-  if (event.key === "ArrowRight") propagateNext();
-  if (event.key === "ArrowLeft") propagatePrevious();
+  if (event.key === "ArrowRight") {
+    event.preventDefault();
+    propagateNext();
+  }
+  if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    propagatePrevious();
+  }
   if (event.key === "a") moveToToday();
   if (event.key === "m") moveToEventStartDay();
 };
