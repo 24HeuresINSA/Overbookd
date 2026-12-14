@@ -123,7 +123,7 @@
               hide-details
             />
 
-            <div class="friends">
+            <div v-if="canViewFriends" class="friends">
               <h3>Amis</h3>
               <div class="friends__list">
                 <v-chip
@@ -284,6 +284,9 @@ const canManageAvailabilities = computed<boolean>(() =>
   myStore.can(AFFECT_VOLUNTEER),
 );
 const isMe = computed<boolean>(() => myStore.loggedUser?.id === volunteer.id);
+const canViewFriends = computed<boolean>(
+  () => canManageUsers.value || isMe.value,
+);
 
 const isHard = computed<boolean>(() => volunteer.teams.includes(HARD));
 const assignmentPreferenceLabel = computed<string>(() => {
@@ -310,7 +313,7 @@ const fillVolunteerInformations = async () => {
   phoneNumber.value = volunteer.phoneNumber ?? "";
   email.value = volunteer.email ?? "";
   note.value = volunteer.note ?? null;
-  await userStore.fetchSelectedUserFriends();
+  if (canViewFriends.value) await userStore.fetchSelectedUserFriends();
 };
 const fetchAvailabilities = async () => {
   if (!canManageAvailabilities.value) return;
