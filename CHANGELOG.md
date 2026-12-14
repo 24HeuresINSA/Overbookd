@@ -1,3 +1,13 @@
+## [4.11.0](https://gitlab.com/24-heures-insa/overbookd-mono/compare/v4.10.0...v4.11.0) (2026-12-14)
+
+### Features
+
+* **user:** add last login date of users [#2856](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2856) ([744bf45](https://gitlab.com/24-heures-insa/overbookd-mono/commit/744bf452aa77c5a96172da6feab046fda6632e6f))
+
+### Bug Fixes
+
+* **friends:** add user friends from non-manager [#2867](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2867) ([eae278c](https://gitlab.com/24-heures-insa/overbookd-mono/commit/eae278c7a3387904dff9f4602cd2ca7b6dd28def))
+
 ## [4.10.0](https://gitlab.com/24-heures-insa/overbookd-mono/compare/v4.9.1...v4.10.0) (2026-12-10)
 
 ### Features
