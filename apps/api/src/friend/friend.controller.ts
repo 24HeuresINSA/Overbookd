@@ -44,10 +44,11 @@ export class FriendController {
     type: Number,
     required: true,
   })
-  getFriendsFor(
+  getPotentialFriendsFor(
     @Param("id", ParseIntPipe) id: number,
+    @AuthenticatedUser() user: RequestHydratedUser,
   ): Promise<FriendResponseDto[]> {
-    return this.friendService.findFriendsFor(id);
+    return this.friendService.findPotentialFriendsFor(id, user);
   }
 
   @Get(":id")
@@ -65,8 +66,9 @@ export class FriendController {
   })
   findMany(
     @Param("id", ParseIntPipe) id: number,
+    @AuthenticatedUser() user: RequestHydratedUser,
   ): Promise<FriendResponseDto[]> {
-    return this.friendService.findUserFriends(id);
+    return this.friendService.findUserFriends(id, user);
   }
 
   @Post()

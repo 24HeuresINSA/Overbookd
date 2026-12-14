@@ -4,6 +4,8 @@ import { Friend, User, UserWithTeams } from "@overbookd/user";
 import { SELECT_USER_WITH_TEAM_CODES } from "../common/query/user.query";
 import { CAMION, FEN, VOITURE } from "@overbookd/team-code";
 import { IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER } from "../user/user.query";
+import { MANAGE_USERS } from "@overbookd/permission";
+import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
 
 type DatabaseFriend = User & {
   teams: { teamCode: string }[];
@@ -16,7 +18,11 @@ const SELECT_FRIEND = { ...SELECT_USER_WITH_TEAM_CODES, profilePicture: true };
 export class FriendService {
   constructor(private prisma: PrismaService) {}
 
-  async findFriendsFor(id: number): Promise<UserWithTeams[]> {
+  async findPotentialFriendsFor(
+    id: number,
+    author: RequestHydratedUser,
+  ): Promise<UserWithTeams[]> {
+    FriendService.checkCanViewFriendsOf(id, author);
     const nonFriendableTeams = [FEN, VOITURE, CAMION];
 
     const friends = await this.prisma.user.findMany({
@@ -32,7 +38,11 @@ export class FriendService {
     return friends.map(FriendService.formatToFriend);
   }
 
-  async findUserFriends(id: number): Promise<Friend[]> {
+  async findUserFriends(
+    id: number,
+    author: RequestHydratedUser,
+  ): Promise<Friend[]> {
+    FriendService.checkCanViewFriendsOf(id, author);
     const friends = await this.prisma.friend.findMany({
       where: {
         requestor: { id, ...IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER },
@@ -63,6 +73,16 @@ export class FriendService {
     await this.prisma.friend.delete({
       where: { requestorId_friendId: { requestorId, friendId } },
     });
+  }
+
+  private static checkCanViewFriendsOf(
+    userId: number,
+    author: RequestHydratedUser,
+  ): void {
+    if (author.id === userId || author.can(MANAGE_USERS)) return;
+    throw new ForbiddenException(
+      "Tu n'as pas le droit de voir les ami·e·s de cette personne",
+    );
   }
 
   static formatToFriend({
