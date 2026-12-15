@@ -1,5 +1,6 @@
 import type { AssignmentEvent } from "@overbookd/assignment";
 import type { Consumer, PlanningTask } from "@overbookd/http";
+import type { Permission } from "@overbookd/permission";
 import type {
   Friend,
   MyUserInformation,
@@ -49,6 +50,12 @@ export class UserRepository {
 
   static getAdherents() {
     return HttpClient.get<User[]>(`${this.basePath}/adherents`);
+  }
+
+  static getUsersWithPermission(permission: Permission) {
+    return HttpClient.get<User[]>(
+      `${this.basePath}/with-permission/${permission}`,
+    );
   }
 
   static getAllPersonalAccountConsumers() {

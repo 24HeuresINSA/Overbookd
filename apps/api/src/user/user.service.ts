@@ -31,6 +31,7 @@ import {
   MANAGE_ADMINS,
   MANAGE_USERS,
   PAY_CONTRIBUTION,
+  Permission,
 } from "@overbookd/permission";
 import { AssignmentEvent } from "@overbookd/assignment";
 import { selectPlanningEventFor } from "../assignment/common/repository/planning.query";
@@ -269,9 +270,13 @@ export class UserService {
   }
 
   getAdherents(): Promise<User[]> {
+    return this.getUsersWithPermission(PAY_CONTRIBUTION);
+  }
+
+  getUsersWithPermission(permission: Permission): Promise<User[]> {
     return this.prisma.user.findMany({
       orderBy: { id: "asc" },
-      where: { ...IS_NOT_DELETED, ...hasPermission(PAY_CONTRIBUTION) },
+      where: { ...IS_NOT_DELETED, ...hasPermission(permission) },
       select: SELECT_USER_IDENTIFIER,
     });
   }

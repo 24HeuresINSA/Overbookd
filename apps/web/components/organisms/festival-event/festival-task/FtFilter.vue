@@ -2,7 +2,7 @@
   <FestivalEventFilterCard
     v-model:search="filters.search"
     v-model:team="filters.team"
-    v-model:adherent="filters.adherent"
+    v-model:writer="filters.writer"
     v-model:status="filters.status"
     identifier="FT"
   >
@@ -60,14 +60,18 @@ const route = useRoute();
 const myStore = useMyStore();
 const teamStore = useTeamStore();
 const userStore = useUserStore();
-userStore.fetchVolunteers();
 
 const filters = defineModel<TaskFilters>({ required: true });
 const updateFilters = () => {
   filters.value = TaskFilterBuilder.getFromRouteQuery(route.query);
 };
 onMounted(async () => {
-  if (userStore.adherents.length === 0) await userStore.fetchAdherents();
+  await Promise.all([
+    userStore.fetchVolunteers(),
+    userStore.taskWriters.length === 0
+      ? userStore.fetchTaskWriters()
+      : undefined,
+  ]);
   updateFilters();
 });
 watch(() => route.query, updateFilters);

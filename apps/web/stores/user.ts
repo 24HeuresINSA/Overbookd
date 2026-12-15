@@ -13,6 +13,7 @@ import type {
   UserWithTeams,
 } from "@overbookd/user";
 import type { Consumer, VolunteerWithAssignmentStats } from "@overbookd/http";
+import { WRITE_FA, WRITE_FT } from "@overbookd/permission";
 import { UserRepository } from "~/repositories/user.repository";
 import { AssignmentsRepository } from "~/repositories/assignment/assignments.repository";
 
@@ -23,6 +24,8 @@ type State = {
   volunteers: UserPersonalData[];
   volunteersWithAssignmentStats: VolunteerWithAssignmentStats[];
   adherents: User[];
+  activityWriters: User[];
+  taskWriters: User[];
   allUsers: UserWithAccountStatus[];
   potentialFriends: User[];
   myFriends: Friend[];
@@ -36,6 +39,8 @@ export const useUserStore = defineStore("user", {
     volunteers: [],
     volunteersWithAssignmentStats: [],
     adherents: [],
+    activityWriters: [],
+    taskWriters: [],
     allUsers: [],
     potentialFriends: [],
     myFriends: [],
@@ -68,6 +73,18 @@ export const useUserStore = defineStore("user", {
       const res = await UserRepository.getAdherents();
       if (isHttpError(res)) return;
       this.adherents = res;
+    },
+
+    async fetchActivityWriters() {
+      const res = await UserRepository.getUsersWithPermission(WRITE_FA);
+      if (isHttpError(res)) return;
+      this.activityWriters = res;
+    },
+
+    async fetchTaskWriters() {
+      const res = await UserRepository.getUsersWithPermission(WRITE_FT);
+      if (isHttpError(res)) return;
+      this.taskWriters = res;
     },
 
     async fetchAllVolunteersWithAssignmentStats() {

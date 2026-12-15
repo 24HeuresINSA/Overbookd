@@ -5,13 +5,20 @@ import {
   Get,
   HttpCode,
   Param,
+  ParseEnumPipe,
   ParseIntPipe,
   Patch,
   Post,
   Put,
   UseFilters,
 } from "@nestjs/common";
-import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from "@nestjs/swagger";
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from "@nestjs/swagger";
 import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
 import { UpdateUserRequestDto } from "./dto/update-user.request.dto";
 import {
@@ -28,6 +35,8 @@ import {
   HAVE_PERSONAL_ACCOUNT,
   MANAGE_CONFIG,
   MANAGE_USERS,
+  Permission,
+  permissions,
   VIEW_PLANNING,
   VIEW_VOLUNTEER,
 } from "@overbookd/permission";
@@ -102,6 +111,25 @@ export class UserController {
   })
   getAdherents(): Promise<User[]> {
     return this.userService.getAdherents();
+  }
+
+  @Get("with-permission/:permission")
+  @Permissions(VIEW_VOLUNTEER)
+  @ApiResponse({
+    status: 200,
+    description: "Get all users with the given permission",
+    type: UserIdentifierResponseDto,
+    isArray: true,
+  })
+  @ApiParam({
+    name: "permission",
+    description: "Permission the users must have",
+    enum: permissions,
+  })
+  getUsersWithPermission(
+    @Param("permission", new ParseEnumPipe(permissions)) permission: Permission,
+  ): Promise<User[]> {
+    return this.userService.getUsersWithPermission(permission);
   }
 
   @Get("all")
