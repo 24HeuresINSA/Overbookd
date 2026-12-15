@@ -430,6 +430,6 @@ export class PdfRenderStrategy implements RenderStrategy {
     return htmlToPdfMake(sanitizedInstructions, {
       window,
       defaultStyles: this.htmlToPdfDefaultStyle,
-    });
+    }) as Content;
   }
 }
