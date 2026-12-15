@@ -43,81 +43,84 @@
 
       <v-stepper-window v-show="step == 2" direction="vertical">
         <v-stepper-window-item :value="2">
-          <div class="stepper-form">
-            <v-text-field
-              v-model="email"
-              label="Email*"
-              name="email"
-              autocomplete="email"
-              inputmode="email"
-              :disabled="emailChecked"
-              required
-              hint="Pas d'adresse insa 🙏"
-              :rules="[rules.required, rules.email, rules.insaEmail]"
-              persistent-hint
-            />
-          </div>
+          <v-form v-model="isAccountFormValid" @submit.prevent="checkEmail">
+            <div class="stepper-form">
+              <v-text-field
+                v-model="email"
+                label="Email*"
+                name="email"
+                autocomplete="email"
+                inputmode="email"
+                :disabled="emailChecked"
+                required
+                hint="Pas d'adresse insa 🙏"
+                :rules="[rules.required, rules.email, rules.insaEmail]"
+                persistent-hint
+              />
+            </div>
 
-          <div class="stepper-actions mb-4">
-            <v-btn
-              v-if="emailChecked"
-              text="Changer de compte"
-              color="primary"
-              variant="outlined"
-              @click="changeAccount"
-            />
-            <v-btn
-              v-else
-              text="Vérifier mon email"
-              color="primary"
-              variant="elevated"
-              :disabled="emailRules.some((rule) => rule() !== true)"
-              @click="checkEmail"
-            />
-            <v-btn
-              v-if="oidc.loggedIn"
-              text="Se déconnecter"
-              prepend-icon="mdi-logout"
-              variant="outlined"
-              class="ml-2"
-              @click="handleLogout"
-            />
-            <v-btn
-              v-show="!emailChecked"
-              text="Revenir"
-              variant="text"
-              @click="step = 1"
-            />
-          </div>
+            <div class="stepper-actions mb-4">
+              <v-btn
+                v-if="emailChecked"
+                text="Changer de compte"
+                color="primary"
+                variant="outlined"
+                @click="changeAccount"
+              />
+              <v-btn
+                v-else
+                text="Vérifier mon email"
+                color="primary"
+                variant="elevated"
+                :disabled="!isAccountFormValid"
+                @click="checkEmail"
+              />
+              <v-btn
+                v-if="loggedIn"
+                text="Se déconnecter"
+                prepend-icon="mdi-logout"
+                variant="outlined"
+                class="ml-2"
+                @click="handleLogout"
+              />
+              <v-btn
+                v-show="!emailChecked"
+                text="Revenir"
+                variant="text"
+                @click="step = 1"
+              />
+            </div>
 
-          <div v-show="registerForm.needsPassword" class="stepper-form mt-6">
-            <v-text-field
-              v-model="password"
-              type="password"
-              label="Mot de passe*"
-              hint="Au moins une MAJUSCULE, minuscule, un chiffre, un caractères spécial et 12 caractères 🔒"
-              :rules="[rules.password]"
-              persistent-hint
-              required
-            />
-            <v-text-field
-              v-model="repeatPassword"
-              type="password"
-              label="Confirme ton mot de passe*"
-              :rules="[repeatPasswordRule]"
-              required
-            />
-          </div>
+            <div v-if="registerForm.needsPassword" class="stepper-form mt-6">
+              <v-text-field
+                v-model="password"
+                type="password"
+                label="Mot de passe*"
+                hint="Au moins une MAJUSCULE, minuscule, un chiffre, un caractères spécial et 12 caractères 🔒"
+                :rules="[rules.required, rules.password]"
+                persistent-hint
+                required
+              />
+              <v-text-field
+                ref="repeatPasswordField"
+                v-model="repeatPassword"
+                type="password"
+                label="Confirme ton mot de passe*"
+                :rules="[rules.required, isSameAsPassword]"
+                required
+              />
+            </div>
 
-          <div v-show="emailChecked" class="stepper-actions">
-            <v-btn
-              text="Dis-nous en plus sur toi !"
-              color="primary"
-              :disabled="accountStepRules.some((rule) => rule() !== true)"
-              @click="step = 3"
-            />
-            <v-btn text="Revenir" variant="text" @click="step = 1" />
-          </div>
+            <div v-show="emailChecked" class="stepper-actions">
+              <v-btn
+                text="Dis-nous en plus sur toi !"
+                color="primary"
+                :disabled="!isAccountFormValid"
+                @click="step = 3"
+              />
+              <v-btn text="Revenir" variant="text" @click="step = 1" />
+            </div>
+          </v-form>
         </v-stepper-window-item>
       </v-stepper-window>
 
@@ -132,95 +135,99 @@
 
       <v-stepper-window v-show="step == 3" direction="vertical">
         <v-stepper-window-item :value="3">
-          <div class="stepper-form">
-            <v-text-field
-              v-model="firstName"
-              label="Prénom*"
-              required
-              :rules="[rules.required, rules.nameMaxLength]"
-            />
-            <v-text-field
-              v-model="nickname"
-              label="Surnom"
-              :rules="[rules.nameMaxLength]"
-            />
-            <v-text-field
-              v-model="lastName"
-              label="Nom*"
-              :rules="[rules.required, rules.nameMaxLength]"
-              required
-            />
-            <v-text-field
-              v-model="birthDay"
-              label="Date de naissance*"
-              type="date"
-              :rules="[
-                rules.required,
-                rules.birthdayMaxDate,
-                rules.birthdayMinDate,
-              ]"
-            />
-            <v-text-field
-              v-model="phoneNumber"
-              label="Ton 06 ?*"
-              required
-              :rules="[rules.required, rules.mobilePhone]"
-            />
-            <v-select
-              v-if="isVolunteerRegistration"
-              v-model="teams"
-              multiple
-              label="Équipes"
-              :items="comingFromTeams"
-              item-title="name"
-              item-value="code"
-              clearable
-              hint="Laisse le champ vide si tu n'es pas dans une équipe 😉"
-              persistent-hint
-              chips
-              :rules="[twoTeamsMaximumRule]"
-            />
-            <CommentField v-if="isVolunteerRegistration" v-model="comment" />
-          </div>
-          <v-checkbox
-            v-model="hasApprovedEULA"
-            color="primary"
-            density="comfortable"
-            hide-details
-          >
-            <template #label>
-              <div>
-                Je reconnais avoir lu et compris les
-                <span
-                  v-tooltip:top="'Lire les Conditions Générales d\'Utilisation'"
-                  class="eula-link"
-                  @click.stop="openEULADialog"
-                >
-                  CGU
-                </span>
-                et je les accepte.
-              </div>
-            </template>
-          </v-checkbox>
-          <v-btn
-            v-if="mustSignVolunteerCharter"
-            class="charter-btn"
-            :variant="hasSignedVolunteerCharter ? 'flat' : 'outlined'"
-            :color="hasSignedVolunteerCharter ? 'success' : 'primary'"
-            @click="openVolunteerCharterDialog"
-          >
-            {{
-              hasSignedVolunteerCharter
-                ? "Charte signée ✔"
-                : "Lire et signer la charte bénévole"
-            }}
-          </v-btn>
+          <v-form v-model="isUserInfoFormValid" @submit.prevent>
+            <div class="stepper-form">
+              <v-text-field
+                v-model="firstName"
+                label="Prénom*"
+                required
+                :rules="[rules.required, rules.nameMaxLength]"
+              />
+              <v-text-field
+                v-model="nickname"
+                label="Surnom"
+                :rules="[rules.nameMaxLength]"
+              />
+              <v-text-field
+                v-model="lastName"
+                label="Nom*"
+                :rules="[rules.required, rules.nameMaxLength]"
+                required
+              />
+              <v-text-field
+                v-model="birthDay"
+                label="Date de naissance*"
+                type="date"
+                :rules="[
+                  rules.required,
+                  rules.birthdayMaxDate,
+                  rules.birthdayMinDate,
+                ]"
+              />
+              <v-text-field
+                v-model="phoneNumber"
+                label="Ton 06 ?*"
+                required
+                :rules="[rules.required, rules.mobilePhone]"
+              />
+              <v-select
+                v-if="isVolunteerRegistration"
+                v-model="teams"
+                multiple
+                label="Équipes"
+                :items="comingFromTeams"
+                item-title="name"
+                item-value="code"
+                clearable
+                hint="Laisse le champ vide si tu n'es pas dans une équipe 😉"
+                persistent-hint
+                chips
+                :rules="[rules.teamsMaxLength]"
+              />
+              <CommentField v-if="isVolunteerRegistration" v-model="comment" />
+            </div>
+            <v-checkbox
+              v-model="hasApprovedEULA"
+              color="primary"
+              density="comfortable"
+              hide-details
+            >
+              <template #label>
+                <div>
+                  Je reconnais avoir lu et compris les
+                  <span
+                    v-tooltip:top="
+                      'Lire les Conditions Générales d\'Utilisation'
+                    "
+                    class="eula-link"
+                    @click.stop="openEULADialog"
+                  >
+                    CGU
+                  </span>
+                  et je les accepte.
+                </div>
+              </template>
+            </v-checkbox>
+            <v-btn
+              v-if="mustSignVolunteerCharter"
+              class="charter-btn"
+              :variant="hasSignedVolunteerCharter ? 'flat' : 'outlined'"
+              :color="hasSignedVolunteerCharter ? 'success' : 'primary'"
+              @click="openVolunteerCharterDialog"
+            >
+              {{
+                hasSignedVolunteerCharter
+                  ? "Charte signée ✔"
+                  : "Lire et signer la charte bénévole"
+              }}
+            </v-btn>
+          </v-form>
 
           <div class="stepper-actions">
             <v-btn
               text="Valider mon inscription"
               color="primary"
-              :disabled="isFormInvalid"
+              :disabled="!canRegister"
               :loading="loading"
               @click="register"
             />
@@ -291,7 +298,7 @@ const registrationStore = useRegistrationStore();
 const configurationStore = useConfigurationStore();
 const teamStore = useTeamStore();
 const snackNotification = useSnackNotificationStore();
-const oidc = useOidcAuth();
+const { loggedIn, logout } = useOidcAuth();
 const { handleLogout } = useOidcUtils();
 const myStore = useMyStore();
 
@@ -346,7 +353,17 @@ const rules = {
   mobilePhone: isMobilePhoneNumber,
   password: passwordRule,
   nameMaxLength: maxLength(30),
+  teamsMaxLength: maxLength(2),
 };
+const isSameAsPassword = (value: string) => isSame(password.value)(value);
+
+const repeatPasswordField = useTemplateRef("repeatPasswordField");
+watch(password, () => {
+  if (repeatPassword.value) repeatPasswordField.value?.validate();
+});
+
+const isAccountFormValid = ref<boolean | null>(null);
+const isUserInfoFormValid = ref<boolean | null>(null);
 
 const registerForm = computed<RegisterForm>(() => {
   const form = RegisterForm.initFor(membership.value, accountStatus.value)
@@ -377,59 +394,14 @@ const comingFromTeams = computed<TeamForRegistration[]>(() => {
   }).filter((team): team is TeamForRegistration => team !== undefined);
 });
 
-const emailRules = computed(() => [
-  () => rules.required(email.value),
-  () => rules.email(email.value),
-  () => rules.insaEmail(email.value),
-]);
-
-const passwordRules = computed(() =>
-  registerForm.value.needsPassword
-    ? [
-        () => rules.required(password.value),
-        () => rules.password(password.value),
-        () => rules.required(repeatPassword.value),
-        () => isSame(password.value)(repeatPassword.value),
-      ]
-    : [],
-);
-const accountStepRules = computed(() => {
-  if (step.value < 2) return [];
-  return [...emailRules.value, ...passwordRules.value];
-});
-
-const userInfoRules = computed(() => [
-  () => step.value < 3 || rules.required(firstName.value),
-  () => step.value < 3 || rules.nameMaxLength(firstName.value),
-  () => step.value < 3 || rules.nameMaxLength(nickname.value),
-  () => step.value < 3 || rules.required(lastName.value),
-  () => step.value < 3 || rules.nameMaxLength(lastName.value),
-  () => step.value < 3 || rules.required(birthDay.value),
-  () => step.value < 3 || rules.birthdayMaxDate(birthDay.value),
-  () => step.value < 3 || rules.birthdayMinDate(birthDay.value),
-  () => step.value < 3 || rules.required(phoneNumber.value),
-  () => step.value < 3 || rules.mobilePhone(phoneNumber.value),
-  () => step.value < 3 || rules.required(hasApprovedEULA.value),
+const canRegister = computed<boolean>(
   () =>
-    step.value < 3 ||
-    !mustSignVolunteerCharter.value ||
-    rules.required(hasSignedVolunteerCharter.value),
-]);
-
-const twoTeamsMaximumRule = computed(() => maxLength(2));
-const repeatPasswordRule = computed(() =>
-  registerForm.value.needsPassword ? isSame(password.value) : () => true,
+    !!isAccountFormValid.value &&
+    !!isUserInfoFormValid.value &&
+    registerForm.value.isValid,
 );
 
-const isFormInvalid = computed<boolean>(() => {
-  return (
-    passwordRules.value.some((rule) => rule() !== true) ||
-    userInfoRules.value.some((rule) => rule() !== true) ||
-    registerForm.value.reasons.length > 0
-  );
-});
-
-const prefillUserPersonalInformation = (
+const prefillRegistrationForm = (
   user: RegistrationFormStepUser | undefined,
 ) => {
   email.value = user?.email ?? email.value;
@@ -442,22 +414,24 @@ const prefillUserPersonalInformation = (
   phoneNumber.value = user?.mobilePhone ?? "";
   teams.value = user?.teams ?? [];
   comment.value = user?.comment ?? "";
+  hasApprovedEULA.value = false;
+  hasSignedVolunteerCharter.value = false;
 };
 
 onMounted(async () => {
-  if (!oidc.loggedIn.value) return;
+  if (!loggedIn.value) return;
 
   const registrationStep = await registrationStore.checkAuthenticatedUser();
   if (registrationStep && hasRegistrationFormData(registrationStep)) {
     step.value = 2;
     emailChecked.value = true;
     accountStatus.value = registrationStep.accountStatus;
-    prefillUserPersonalInformation(registrationStep.user);
+    prefillRegistrationForm(registrationStep.user);
   }
 });
 
 const checkEmail = async () => {
-  if (emailChecked.value || !email.value.trim()) return;
+  if (emailChecked.value || !isAccountFormValid.value) return;
   const emailStep = await registrationStore.checkEmail(email.value);
 
   switch (emailStep?.next) {
@@ -471,7 +445,7 @@ const checkEmail = async () => {
     case registrationSteps.FORM:
       emailChecked.value = true;
       accountStatus.value = emailStep.accountStatus;
-      prefillUserPersonalInformation(emailStep.user);
+      prefillRegistrationForm(emailStep.user);
       break;
     default:
       break;
@@ -479,16 +453,16 @@ const checkEmail = async () => {
 };
 
 const changeAccount = () => {
-  if (oidc.loggedIn.value) myStore.clear();
+  if (loggedIn.value) myStore.clear();
   emailChecked.value = false;
   accountStatus.value = registrationAccountStatuses.EXISTING;
   password.value = "";
   repeatPassword.value = "";
 };
 const returnToLoginPage = async () => {
-  if (oidc.loggedIn.value) {
+  if (loggedIn.value) {
     changeAccount();
-    return oidc.logout();
+    return logout();
   }
   await navigateTo(LOGIN_URL);
 };

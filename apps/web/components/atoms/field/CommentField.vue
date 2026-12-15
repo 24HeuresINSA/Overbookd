@@ -7,8 +7,8 @@
           <v-icon v-bind="props" icon="mdi-information" color="primary" />
         </template>
         Dis nous en commentaire si tu as des contraintes physiques, de la
-        motivation à revendre pour nous aider un maximum ou encore un préféré
-        parmi les responsables bénévoles 😏
+        motivation à revendre pour nous aider un maximum ou encore un·e
+        préféré·e parmi les responsables bénévoles 😏
       </v-tooltip>
     </div>
     <v-textarea
