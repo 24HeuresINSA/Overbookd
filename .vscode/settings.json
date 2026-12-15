@@ -49,14 +49,13 @@
   "editor.insertSpaces": true,
   "editor.tabSize": 2,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "editor.formatOnSave": false,
+  "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
-    "source.formatDocument": "explicit",
+    "source.organizeImports": "explicit",
     "source.fixAll.eslint": "explicit"
   },
-  "eslint.validate": ["javascript", "typescript"],
-  "eslint.workingDirectories": [{ "mode": "auto" }],
-  "eslint.codeActionsOnSave.rules": ["all"],
+  "eslint.validate": ["javascript", "typescript", "vue"],
+  "js/ts.experimental.useTsgo": false,
   "[typescript]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
