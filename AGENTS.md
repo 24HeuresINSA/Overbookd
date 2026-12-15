@@ -33,7 +33,7 @@ The `dev:*`, `db:*` and `version:*` scripts drive Docker or git: run them on the
 
 A change is done when:
 
-- `pnpm format` and `pnpm lint` report no error.
+- `pnpm lint`, then `pnpm format`, report no error.
 - `pnpm run prune` passes.
 - The unit tests of every changed package pass.
 - Every changed package and its dependents build: `pnpm --filter "...@overbookd/<name>" run build`. This also type-checks the apps.
@@ -67,7 +67,7 @@ Always patch, even for a `feat`: the release picks the root minor or major from 
 - Write a short description in French of what the MR changes, then `Closes #<issue>` and `/assign me`.
 - Copy the issue's labels onto the MR.
 - Leave reviewers unassigned.
-- CI formats and lints the branch and may push a `style: ✍ run format and lint on all modules` commit: pull before pushing again.
+- CI lints and formats the branch and may push a `style: ✍ run lint and format on all modules` commit: pull before pushing again.
 
 ## Code conventions
 

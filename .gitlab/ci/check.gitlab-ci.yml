@@ -56,9 +56,9 @@ overbookd/format:
         - utils/**/*
     - when: never
   script:
-    - pnpm run format
     - pnpm run lint
-    - "git commit -am 'style: ✍ run format and lint on all modules' || true"
+    - pnpm run format
+    - "git commit -am 'style: ✍ run lint and format on all modules' || true"
     - git push ssh_origin HEAD:$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME || true
 
 overbookd/prune:
