@@ -76,7 +76,7 @@
                 @click="checkEmail"
               />
               <v-btn
-                v-if="oidc.loggedIn"
+                v-if="loggedIn"
                 text="Se déconnecter"
                 prepend-icon="mdi-logout"
                 variant="outlined"
@@ -298,7 +298,7 @@ const registrationStore = useRegistrationStore();
 const configurationStore = useConfigurationStore();
 const teamStore = useTeamStore();
 const snackNotification = useSnackNotificationStore();
-const oidc = useOidcAuth();
+const { loggedIn, logout } = useOidcAuth();
 const { handleLogout } = useOidcUtils();
 const myStore = useMyStore();
 
@@ -419,7 +419,7 @@ const prefillRegistrationForm = (
 };
 
 onMounted(async () => {
-  if (!oidc.loggedIn.value) return;
+  if (!loggedIn.value) return;
 
   const registrationStep = await registrationStore.checkAuthenticatedUser();
   if (registrationStep && hasRegistrationFormData(registrationStep)) {
@@ -431,7 +431,7 @@ onMounted(async () => {
 });
 
 const checkEmail = async () => {
-  if (emailChecked.value || !email.value.trim()) return;
+  if (emailChecked.value || !isAccountFormValid.value) return;
   const emailStep = await registrationStore.checkEmail(email.value);
 
   switch (emailStep?.next) {
@@ -453,16 +453,16 @@ const checkEmail = async () => {
 };
 
 const changeAccount = () => {
-  if (oidc.loggedIn.value) myStore.clear();
+  if (loggedIn.value) myStore.clear();
   emailChecked.value = false;
   accountStatus.value = registrationAccountStatuses.EXISTING;
   password.value = "";
   repeatPassword.value = "";
 };
 const returnToLoginPage = async () => {
-  if (oidc.loggedIn.value) {
+  if (loggedIn.value) {
     changeAccount();
-    return oidc.logout();
+    return logout();
   }
   await navigateTo(LOGIN_URL);
 };
