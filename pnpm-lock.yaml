@@ -432,9 +432,6 @@ importers:
       '@types/express':
         specifier: 5.0.6
         version: 5.0.6
-      '@types/html-to-pdfmake':
-        specifier: 2.5.0
-        version: 2.5.0
       '@types/jsonwebtoken':
         specifier: 9.0.10
         version: 9.0.10
@@ -2911,9 +2908,6 @@ packages:
 
   '@types/geojson@7946.0.16':
     resolution: {integrity: sha512-6C8nqWur3j98U6+lXDfTUWIfgvZU+EumvpHKcYjujKH7woYyLj2sUmff0tRhrqM7BohUw7Pz3ZB1jj2gW9Fvmg==}
-
-  '@types/html-to-pdfmake@2.5.0':
-    resolution: {integrity: sha512-QiSWoYNI0EAq3N7vCI28uTKn0QO9Bsj+eV6WHlvbKa4aJb4K9idM4j0ieEezpEl4u74NrchvV57Zb4SiY6MVEQ==}
 
   '@types/http-cache-semantics@4.2.0':
     resolution: {integrity: sha512-L3LgimLHXtGkWikKnsPg0/VFx9OGZaC+eN1u4r+OB1XRqH3meBIAVC2zr1WdMH+RHmnRkqliQAOHNJ/E0j/e0Q==}
@@ -9994,10 +9988,6 @@ snapshots:
       '@types/serve-static': 2.2.0
 
   '@types/geojson@7946.0.16': {}
-
-  '@types/html-to-pdfmake@2.5.0':
-    dependencies:
-      '@types/pdfmake': 0.3.5
 
   '@types/http-cache-semantics@4.2.0': {}
 
