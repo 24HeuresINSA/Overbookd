@@ -8,7 +8,7 @@
       @click="editionStore.select(edition.id)"
     >
       <template #prepend>
-        <EditionLogo :edition="edition.id" class="mr-3" />
+        <EditionLogo :edition="edition.id" class="edition-choice__logo mr-3" />
       </template>
       <v-list-item-title>
         {{ editionLabel(edition) }} · {{ festivalYearOf(edition) }}
@@ -23,3 +23,10 @@ import { editionLabel } from "~/utils/edition/edition-label";
 
 const editionStore = useEditionStore();
 </script>
+
+<style scoped>
+/* v-avatar rounds itself with a class: override it for logos and numbers alike */
+.edition-choice__logo {
+  border-radius: 6px !important;
+}
+</style>
