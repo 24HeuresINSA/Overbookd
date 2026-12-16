@@ -1,8 +1,8 @@
 import { ApiProperty } from "@nestjs/swagger";
 import type { ElectricitySupply } from "@overbookd/festival-event";
 import {
-  electricityConnections,
   ElectricityConnection,
+  electricityConnections,
   PC16_Prise_classique,
 } from "@overbookd/festival-event-constants";
 

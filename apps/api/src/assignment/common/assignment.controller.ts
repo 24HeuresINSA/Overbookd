@@ -11,40 +11,40 @@ import {
   UseFilters,
 } from "@nestjs/common";
 import {
-  ApiTags,
-  ApiParam,
-  ApiResponse,
+  ApiBearerAuth,
   ApiBody,
   ApiExtraModels,
+  ApiParam,
   ApiQuery,
+  ApiResponse,
+  ApiTags,
   getSchemaPath,
-  ApiBearerAuth,
 } from "@nestjs/swagger";
-import { AssignmentErrorFilter } from "../assignment.filter";
-import { AssignmentService } from "./assignment.service";
+import { TaskForCalendar, VolunteerWithAssignmentStats } from "@overbookd/http";
 import {
   AFFECT_VOLUNTEER,
   READ_FT,
   VIEW_PLANNING,
 } from "@overbookd/permission";
+import { ApiSwaggerResponse } from "../../api-swagger-response.decorator";
+import { AuthenticatedUser } from "../../authentication-zitadel/decorators/authenticated-user.decorator";
+import { Permissions } from "../../authentication-zitadel/decorators/permissions-auth.decorator";
+import { RequestHydratedUser } from "../../authentication-zitadel/request-hydrated-user";
+import { AssignmentErrorFilter } from "../assignment.filter";
+import { AssignmentService } from "./assignment.service";
+import { AssignmentWithDetailsResponseDto } from "./dto/assignment-details.response.dto";
 import {
   AssignmentResponseDto,
   NamelyDemandedDto,
   TeamMemberDto,
 } from "./dto/assignment.response.dto";
 import { PlanningEventResponseDto } from "./dto/planning-event.response.dto";
-import { VolunteersForAssignmentRequestDto } from "./dto/volunteers-for-assignment.request.dto";
-import { AssignmentWithDetailsResponseDto } from "./dto/assignment-details.response.dto";
+import { TaskForCalendarResponseDto } from "./dto/task-for-calendar.response.dto";
 import {
   AssignmentStatsResponseDto,
   VolunteerWithAssignmentStatsResponseDto,
 } from "./dto/volunteer-with-assignment-stats.response.dto";
-import { TaskForCalendar, VolunteerWithAssignmentStats } from "@overbookd/http";
-import { TaskForCalendarResponseDto } from "./dto/task-for-calendar.response.dto";
-import { ApiSwaggerResponse } from "../../api-swagger-response.decorator";
-import { RequestHydratedUser } from "../../authentication-zitadel/request-hydrated-user";
-import { Permissions } from "../../authentication-zitadel/decorators/permissions-auth.decorator";
-import { AuthenticatedUser } from "../../authentication-zitadel/decorators/authenticated-user.decorator";
+import { VolunteersForAssignmentRequestDto } from "./dto/volunteers-for-assignment.request.dto";
 
 @Controller("assignments")
 @ApiTags("assignments")

@@ -27,8 +27,8 @@
 </template>
 
 <script lang="ts" setup>
-import { SlugifyService } from "@overbookd/slugify";
 import type { TaskForAssignment } from "@overbookd/assignment";
+import { SlugifyService } from "@overbookd/slugify";
 import { TaskAssignmentFilterBuilder } from "~/utils/assignment/filters/task-assignment.filter";
 import {
   matchTaskAssignmentFilters,

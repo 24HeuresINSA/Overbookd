@@ -9,7 +9,6 @@ import {
   Request as RequestDecorator,
   Res,
 } from "@nestjs/common";
-import { Request, Response } from "express";
 import {
   ApiBearerAuth,
   ApiParam,
@@ -18,14 +17,15 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { DashboardService } from "./dashboard.service";
-import { VIEW_GEAR_DASHBOARD } from "@overbookd/permission";
-import { Permissions } from "../../authentication-zitadel/decorators/permissions-auth.decorator";
-import { GearPreviewResponseDto } from "./dto/gear-preview.response.dto";
-import { GearWithDetailsResponseDto } from "./dto/gear-details.response.dto";
 import { CSV, GearPreview, GearWithDetails } from "@overbookd/http";
-import { GearSearchRequestDto } from "../common/dto/gear-search.request.dto";
+import { VIEW_GEAR_DASHBOARD } from "@overbookd/permission";
+import { Request, Response } from "express";
 import { ApiSwaggerResponse } from "../../api-swagger-response.decorator";
+import { Permissions } from "../../authentication-zitadel/decorators/permissions-auth.decorator";
+import { GearSearchRequestDto } from "../common/dto/gear-search.request.dto";
+import { DashboardService } from "./dashboard.service";
+import { GearWithDetailsResponseDto } from "./dto/gear-details.response.dto";
+import { GearPreviewResponseDto } from "./dto/gear-preview.response.dto";
 
 @Controller("logistic/dashboard")
 @ApiTags("logistic/dashboard")

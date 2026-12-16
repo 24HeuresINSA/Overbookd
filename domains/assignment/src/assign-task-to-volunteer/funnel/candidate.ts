@@ -1,4 +1,7 @@
 import { IProvidePeriod } from "@overbookd/time";
+import { BreakPeriod } from "../../break-periods/break-periods.js";
+import { retrieveImplicitTeams } from "../../candidate-teams.js";
+import { AssignableVolunteer } from "../assignable-volunteer.js";
 import {
   Assignment,
   isMemberOf,
@@ -12,9 +15,6 @@ import {
   Planning,
   PlanningEvent,
 } from "./planning.js";
-import { AssignableVolunteer } from "../assignable-volunteer.js";
-import { retrieveImplicitTeams } from "../../candidate-teams.js";
-import { BreakPeriod } from "../../break-periods/break-periods.js";
 
 type NotYetFulfillingDemandCandidate = AssignableVolunteer & {
   friends: AssignableVolunteer[];

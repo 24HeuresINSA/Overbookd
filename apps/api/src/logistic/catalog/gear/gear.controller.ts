@@ -17,14 +17,14 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { CatalogGearService } from "./gear.service";
-import { GearFormRequestDto } from "./dto/gear-form.request.dto";
-import { CatalogGearResponseDto } from "../../common/dto/catalog-gear.response.dto";
-import { Permissions } from "../../../authentication-zitadel/decorators/permissions-auth.decorator";
-import { READ_GEAR_CATALOG, WRITE_GEAR_CATALOG } from "@overbookd/permission";
-import { GearSearchRequestDto } from "../../common/dto/gear-search.request.dto";
 import { CatalogGear } from "@overbookd/logistic";
+import { READ_GEAR_CATALOG, WRITE_GEAR_CATALOG } from "@overbookd/permission";
 import { ApiSwaggerResponse } from "../../../api-swagger-response.decorator";
+import { Permissions } from "../../../authentication-zitadel/decorators/permissions-auth.decorator";
+import { CatalogGearResponseDto } from "../../common/dto/catalog-gear.response.dto";
+import { GearSearchRequestDto } from "../../common/dto/gear-search.request.dto";
+import { GearFormRequestDto } from "./dto/gear-form.request.dto";
+import { CatalogGearService } from "./gear.service";
 
 @Controller("logistic/catalog/gears")
 @ApiTags("logistic/catalog/gears")

@@ -16,13 +16,13 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
+import { AFFECT_VOLUNTEER } from "@overbookd/permission";
+import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
 import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
 import { CharismaPeriodService } from "./charisma-period.service";
 import { CharismaPeriodResponseDto } from "./dto/charisma-period.response.dto";
 import { CreateCharismaPeriodRequestDto } from "./dto/create-charisma-period.request.dto";
 import { UpdateCharismaPeriodRequestDto } from "./dto/update-charisma-period.request.dto";
-import { AFFECT_VOLUNTEER } from "@overbookd/permission";
-import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
 
 @Controller("charisma-periods")
 @ApiTags("charisma-periods")

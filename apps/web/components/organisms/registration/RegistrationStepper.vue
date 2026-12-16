@@ -261,38 +261,38 @@
 
 <script lang="ts" setup>
 import {
-  RegisterForm,
-  type RegistrationTeams,
-  REGISTRATION_TEAM_CODES,
-  type RegistrationTeamCode,
-  type Membership,
-  shouldSignVolunteerCharter,
-  STAFF,
-  VOLUNTEER,
-  type RegistrationAccountStatus,
-  registrationAccountStatuses,
-} from "@overbookd/registration";
-import { HOME_URL, LOGIN_URL } from "@overbookd/web-page";
-import {
-  required,
-  minDate,
-  maxDate,
-  isEmail,
-  isInsaEmail,
-  isMobilePhoneNumber,
-  password as passwordRule,
-  isSame,
-  maxLength,
-} from "~/utils/rules/input.rules";
-import { planJauneAudioPlay } from "~/utils/easter-egg/jaune-audio";
-import {
   hasRegistrationFormData,
   registrationSteps,
   type RegistrationFormStepUser,
 } from "@overbookd/http";
+import {
+  RegisterForm,
+  REGISTRATION_TEAM_CODES,
+  registrationAccountStatuses,
+  shouldSignVolunteerCharter,
+  STAFF,
+  VOLUNTEER,
+  type Membership,
+  type RegistrationAccountStatus,
+  type RegistrationTeamCode,
+  type RegistrationTeams,
+} from "@overbookd/registration";
 import { ONE_SECOND_IN_MS } from "@overbookd/time";
+import { HOME_URL, LOGIN_URL } from "@overbookd/web-page";
 import { useOidcUtils } from "~/composable/useOidcUtils";
+import { planJauneAudioPlay } from "~/utils/easter-egg/jaune-audio";
 import { removeStaffToken } from "~/utils/registration/staff-token";
+import {
+  isEmail,
+  isInsaEmail,
+  isMobilePhoneNumber,
+  isSame,
+  maxDate,
+  maxLength,
+  minDate,
+  password as passwordRule,
+  required,
+} from "~/utils/rules/input.rules";
 
 const registrationStore = useRegistrationStore();
 const configurationStore = useConfigurationStore();

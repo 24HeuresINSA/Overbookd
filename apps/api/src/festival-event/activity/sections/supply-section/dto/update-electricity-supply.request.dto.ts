@@ -1,16 +1,16 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { PrepareElectricitySupplyUpdate } from "@overbookd/festival-event";
 import {
+  ElectricityConnection,
+  electricityConnections,
+} from "@overbookd/festival-event-constants";
+import {
   IsEnum,
   IsOptional,
   IsPositive,
   IsString,
   ValidateIf,
 } from "class-validator";
-import {
-  electricityConnections,
-  ElectricityConnection,
-} from "@overbookd/festival-event-constants";
 
 export type UpdateElectricitySupplyRequest = Omit<
   PrepareElectricitySupplyUpdate,

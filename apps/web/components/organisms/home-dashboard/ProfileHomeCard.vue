@@ -89,7 +89,7 @@
 
 <script lang="ts" setup>
 import { HARD } from "@overbookd/team-code";
-import { nicknameOrFirstName, buildUserName } from "@overbookd/user";
+import { buildUserName, nicknameOrFirstName } from "@overbookd/user";
 import { assignmentPreferenceLabels } from "~/utils/assignment/preference";
 
 const myStore = useMyStore();

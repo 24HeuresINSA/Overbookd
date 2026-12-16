@@ -49,8 +49,8 @@ import { Money } from "@overbookd/money";
 import {
   MAX_SHARED_MEAL_EXPENSE_AMOUNT,
   SharedMealPayment,
-  type RecordExpense,
   type OnGoingSharedMeal,
+  type RecordExpense,
 } from "@overbookd/personal-account";
 
 const mealSharingStore = useMealSharingStore();

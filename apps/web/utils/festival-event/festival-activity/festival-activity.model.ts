@@ -1,5 +1,8 @@
 import type { FestivalActivity } from "@overbookd/festival-event";
 import {
+  BROUILLON,
+  DRAFT,
+  IN_REVIEW,
   P17_125A_TETRA,
   P17_16A_MONO,
   P17_16A_TETRA,
@@ -11,17 +14,12 @@ import {
   P17_63A_TETRA,
   P17_63A_TRI,
   PC16_Prise_classique,
-  type ElectricityConnection,
-} from "@overbookd/festival-event-constants";
-import {
-  DRAFT,
-  IN_REVIEW,
-  VALIDATED,
   REFUSED,
-  BROUILLON,
-  RELECTURE_EN_COURS,
-  VALIDEE,
   REFUSEE,
+  RELECTURE_EN_COURS,
+  VALIDATED,
+  VALIDEE,
+  type ElectricityConnection,
 } from "@overbookd/festival-event-constants";
 
 export type FaStatusLabel =

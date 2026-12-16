@@ -1,6 +1,6 @@
-import { Period, OverDate, MINUTES_IN_DAY, Duration } from "@overbookd/time";
-import type { DayPresenter } from "./day.presenter";
+import { Duration, MINUTES_IN_DAY, OverDate, Period } from "@overbookd/time";
 import type { DisplayableCalendarEvent } from "./calendar.organizer";
+import type { DayPresenter } from "./day.presenter";
 
 export const PIXELS_PER_MINUTE = 0.75;
 export const VERTICAL_MARGIN_IN_PIXELS = 1;

@@ -5,6 +5,7 @@ import {
   REVIEWING,
 } from "@overbookd/festival-event-constants";
 import { Adherent } from "../../common/adherent.js";
+import { FestivalTaskKeyEvents } from "../festival-task.event.js";
 import {
   Draft,
   FestivalActivity,
@@ -12,7 +13,6 @@ import {
   InReview,
   Refused,
 } from "../festival-task.js";
-import { FestivalTaskKeyEvents } from "../festival-task.event.js";
 import { AskForReviewError } from "./ask-for-review.error.js";
 import {
   InReviewSpecification,

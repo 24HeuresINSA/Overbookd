@@ -6,9 +6,9 @@ import {
 } from "@nestjs/common";
 import { JoinTeams, LeaveTeam } from "@overbookd/access-manager";
 import { VALIDATE_FA, VALIDATE_FT } from "@overbookd/permission";
-import { ADMIN } from "@overbookd/team-code";
 import { SlugifyService } from "@overbookd/slugify";
 import { Team } from "@overbookd/team";
+import { ADMIN } from "@overbookd/team-code";
 import { toStandAloneUser } from "@overbookd/user";
 import { PrismaService } from "../../src/prisma.service";
 import {

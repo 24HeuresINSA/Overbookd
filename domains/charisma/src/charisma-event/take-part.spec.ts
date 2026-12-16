@@ -1,4 +1,6 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { CharismaEvent, Participant } from "./charisma-event";
+import { InMemoryCharismaEventParticipations } from "./charisma-event-participations.inmemory";
 import {
   InsufficientCharismaPerHour,
   IntegerCharismaPerHour,
@@ -7,8 +9,6 @@ import {
   NoParticipant,
   SameParticipantMultipleTimes,
 } from "./charisma-event.error";
-import { CharismaEvent, Participant } from "./charisma-event";
-import { InMemoryCharismaEventParticipations } from "./charisma-event-participations.inmemory";
 
 const lea: Participant = {
   id: 1,

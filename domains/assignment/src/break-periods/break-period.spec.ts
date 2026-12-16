@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from "vitest";
 import { Duration } from "@overbookd/time";
+import { beforeEach, describe, expect, it } from "vitest";
 import { BreakPeriod, BreakPeriods } from "./break-periods.js";
 import { InMemoryBreakRepository } from "./break-repository.inmemory.js";
 

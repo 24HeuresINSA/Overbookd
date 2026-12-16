@@ -3,9 +3,9 @@ import {
   GearReferenceCodeGenerator,
   GearSearchOptions,
 } from "@overbookd/logistic";
-import { convertGearToApiContract, SELECT_GEAR } from "./gear.query";
-import { filterGears } from "./filter-gears";
 import { PrismaService } from "../../prisma.service";
+import { filterGears } from "./filter-gears";
+import { convertGearToApiContract, SELECT_GEAR } from "./gear.query";
 import { SearchGears } from "./search-gears";
 
 export class PrismaSearchGears implements SearchGears {

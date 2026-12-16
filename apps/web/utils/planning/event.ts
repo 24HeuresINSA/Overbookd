@@ -3,18 +3,18 @@ import type {
   AssignmentIdentifier,
   PlanningEventTask,
 } from "@overbookd/assignment";
+import { READY_TO_ASSIGN } from "@overbookd/festival-event-constants";
 import type { PlanningTask } from "@overbookd/http";
 import { FT_URL } from "@overbookd/web-page";
+import type { BreakEvent } from "~/domain/common/break-events";
 import { getColorByStatus } from "~/domain/common/status-color";
 import { BLUE_24 } from "~/utils/vuetify/theme/common";
-import { READY_TO_ASSIGN } from "@overbookd/festival-event-constants";
-import { createCalendarEvent, type CalendarEvent } from "../calendar/event";
-import type { BreakEvent } from "~/domain/common/break-events";
 import {
   AUCUNE,
   FRIENDS,
   type SelectableCategory,
 } from "../assignment/task-category";
+import { createCalendarEvent, type CalendarEvent } from "../calendar/event";
 
 export const MOBILIZATION = "mobilization";
 type RequestedDuringMobilization = CalendarEvent & {

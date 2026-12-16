@@ -15,17 +15,17 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
-import { VolunteerAvailabilityService } from "./volunteer-availability.service";
 import { AFFECT_VOLUNTEER } from "@overbookd/permission";
+import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
+import { AuthenticatedUser } from "../authentication-zitadel/decorators/authenticated-user.decorator";
+import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
+import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
+import { PeriodResponseDto } from "../common/dto/period.response.dto";
 import { AvailabilitiesRequestDto } from "./dto/availabilities.request.dto";
 import { CreateOverClicScoreRequestDto } from "./dto/create-overclic-score.request.dto";
 import { OverClicScoreResponseDto } from "./dto/overclic-score.response.dto";
-import { PeriodResponseDto } from "../common/dto/period.response.dto";
 import { VolunteerAvailabilityErrorFilter } from "./volunteer-availability-error.filter";
-import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
-import { AuthenticatedUser } from "../authentication-zitadel/decorators/authenticated-user.decorator";
-import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
+import { VolunteerAvailabilityService } from "./volunteer-availability.service";
 
 @Controller("volunteer-availability")
 @ApiTags("volunteer-availability")

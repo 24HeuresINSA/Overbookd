@@ -1,5 +1,5 @@
-import { InventoryRecord } from "./inventory.js";
 import { InventoryRecords } from "./inventory-manager.js";
+import { InventoryRecord } from "./inventory.js";
 
 export class InMemoryInventoryRecords implements InventoryRecords {
   constructor(private records: InventoryRecord[] = []) {}

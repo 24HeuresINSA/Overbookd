@@ -22,12 +22,12 @@
 
 <script lang="ts" setup>
 import type {
-  FestivalActivity,
   ElectricitySupply,
+  FestivalActivity,
   PrepareElectricitySupplyCreation,
 } from "@overbookd/festival-event";
-import { LOG_ELEC_EMAIL } from "~/utils/mail/mail.constant";
 import { useDebouncedModel } from "~/composable/useDebouncedModel";
+import { LOG_ELEC_EMAIL } from "~/utils/mail/mail.constant";
 
 const faStore = useFestivalActivityStore();
 

@@ -19,16 +19,16 @@ import type {
   AssignmentTeam,
   TaskWithAssignmentsSummary,
 } from "@overbookd/assignment";
-import {
-  createCalendarEvent,
-  type CalendarEvent,
-} from "~/utils/calendar/event";
+import { ALL_TEAM_MEMBERS } from "@overbookd/festival-event-constants";
+import { formatTeamCount } from "~/utils/assignment/assignment-team";
 import {
   hasAssignmentIdentifier,
   type CalendarEventWithIdentifier,
 } from "~/utils/assignment/calendar-event";
-import { formatTeamCount } from "~/utils/assignment/assignment-team";
-import { ALL_TEAM_MEMBERS } from "@overbookd/festival-event-constants";
+import {
+  createCalendarEvent,
+  type CalendarEvent,
+} from "~/utils/calendar/event";
 
 defineProps({
   canUseCalendarShortcuts: {

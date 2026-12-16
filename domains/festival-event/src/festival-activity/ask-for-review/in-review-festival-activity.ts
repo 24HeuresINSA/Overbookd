@@ -3,25 +3,29 @@ import {
   REJECTED,
   REVIEWING,
 } from "@overbookd/festival-event-constants";
+import { Adherent } from "../../common/adherent.js";
+import { ReadyForReviewError } from "../../common/ready-for-review.error.js";
+import {
+  ActivityReviewer,
+  InReviewReviews,
+  RefusedReviews,
+  Reviewer,
+} from "../../common/review.js";
+import { FestivalActivityKeyEvents } from "../festival-activity.event.js";
 import {
   FestivalActivity,
   InReview,
   Refused,
   Reviewable,
 } from "../festival-activity.js";
-import { InReviewReviews, RefusedReviews } from "../../common/review.js";
 import {
-  PublicActivityGeneralSpecification,
   ActivityGeneralSpecification,
+  PublicActivityGeneralSpecification,
   PublicGeneral,
 } from "./specifications/general-section-specification.js";
 import { ActivityInChargeSpecification } from "./specifications/in-charge-section-specification.js";
-import { ActivitySignaSpecification } from "./specifications/signa-section-specification.js";
 import { ActivityInquirySpecification } from "./specifications/inquiry-section-specification.js";
-import { ReadyForReviewError } from "../../common/ready-for-review.error.js";
-import { Reviewer, ActivityReviewer } from "../../common/review.js";
-import { FestivalActivityKeyEvents } from "../festival-activity.event.js";
-import { Adherent } from "../../common/adherent.js";
+import { ActivitySignaSpecification } from "./specifications/signa-section-specification.js";
 
 type MandatoryReviews<T extends Reviewer<"FA">> = Record<T, typeof REVIEWING>;
 

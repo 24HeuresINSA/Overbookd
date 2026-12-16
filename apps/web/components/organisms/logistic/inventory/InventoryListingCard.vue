@@ -66,13 +66,13 @@
 
 <script lang="ts" setup>
 import type {
+  GearSearchOptions,
   InventoryGroupedRecord,
   InventoryRecordSearchOptions,
 } from "@overbookd/logistic";
-import type { GearSearchOptions } from "@overbookd/logistic";
 import type { FilterGear } from "~/utils/logistic/filter-gear";
-import type { TableHeaders } from "~/utils/vuetify/component-props";
 import { slugifiedFilter } from "~/utils/search/search.utils";
+import type { TableHeaders } from "~/utils/vuetify/component-props";
 
 const inventoryStore = useInventoryStore();
 const layoutStore = useLayoutStore();

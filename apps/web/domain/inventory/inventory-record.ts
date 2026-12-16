@@ -1,9 +1,9 @@
+import { updateItemToList } from "@overbookd/list";
 import type {
   CatalogGear,
   LiteInventoryRecord,
   InventoryRecord as Record,
 } from "@overbookd/logistic";
-import { updateItemToList } from "@overbookd/list";
 
 export class InventoryRecord implements Record {
   constructor(

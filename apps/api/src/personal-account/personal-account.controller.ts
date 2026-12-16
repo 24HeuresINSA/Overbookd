@@ -11,20 +11,20 @@ import {
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
 import {
-  MANAGE_PERSONAL_ACCOUNTS,
   HAVE_PERSONAL_ACCOUNT,
+  MANAGE_PERSONAL_ACCOUNTS,
 } from "@overbookd/permission";
-import { PersonalAccountService } from "./personal-account.service";
+import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
 import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
-import { BarrelResponseDto } from "./dto/barrel.response.dto";
+import { AdjustBarrelOpeningDateRequestDto } from "./dto/adjust-barrel-opening-date.request.dto";
 import { AdjustBarrelPriceRequestDto } from "./dto/adjust-barrel-price.request.dto";
+import { BarrelResponseDto } from "./dto/barrel.response.dto";
 import { CreateBarrelRequestDto } from "./dto/create-barrel.request.dto";
 import {
   BarrelNotConfiguredFilter,
   SimilarBarrelExistFilter,
 } from "./personal-account-error.filter";
-import { AdjustBarrelOpeningDateRequestDto } from "./dto/adjust-barrel-opening-date.request.dto";
-import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
+import { PersonalAccountService } from "./personal-account.service";
 
 @Controller("personal-account")
 @ApiTags("personal-account")

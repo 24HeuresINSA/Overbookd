@@ -1,15 +1,15 @@
 import { Module } from "@nestjs/common";
+import { Assign, AssignWholeTeam, Unassign } from "@overbookd/assignment";
+import { DomainEventModule } from "../../domain-event/domain-event.module";
+import { DomainEventService } from "../../domain-event/domain-event.service";
 import { PrismaModule } from "../../prisma.module";
 import { PrismaService } from "../../prisma.service";
-import { PrismaAssignments } from "./repository/assignments.prisma";
 import { AssignmentService } from "./assignment.service";
-import { PrismaPlanning } from "./repository/planning.prisma";
 import { PrismaAssignmentStats } from "./repository/assignment-stats.prisma";
-import { DomainEventService } from "../../domain-event/domain-event.service";
-import { DomainEventModule } from "../../domain-event/domain-event.module";
+import { PrismaAssignments } from "./repository/assignments.prisma";
+import { PrismaPlanning } from "./repository/planning.prisma";
 import { PrismaTeamAssignments } from "./repository/team-assignments.prisma";
 import { PrismaVolunteersForAssignment } from "./repository/volunteers-for-assignment.prisma";
-import { Assign, AssignWholeTeam, Unassign } from "@overbookd/assignment";
 
 @Module({
   providers: [

@@ -6,8 +6,8 @@ import type {
   VolunteerWithAssignmentDuration,
 } from "@overbookd/assignment";
 import type {
-  AssignmentSummaryWithTask,
   AssignmentFriend,
+  AssignmentSummaryWithTask,
   HttpStringified,
 } from "@overbookd/http";
 import { AssignmentsRepository } from "~/repositories/assignment/assignments.repository";
@@ -17,9 +17,9 @@ import {
   type UnassignForm,
   castAssignmentWithDate,
 } from "~/utils/assignment/assignment";
-import { isHttpError } from "~/utils/http/http-error.utils";
 import { castPeriodWithDate } from "~/utils/http/cast-date/period.utils";
 import { castAssignmentEventsWithDate } from "~/utils/http/cast-date/planning.utils";
+import { isHttpError } from "~/utils/http/http-error.utils";
 
 type State = {
   volunteers: Map<number, VolunteerWithAssignmentDuration>;

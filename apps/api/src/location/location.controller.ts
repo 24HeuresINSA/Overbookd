@@ -10,13 +10,13 @@ import {
   Put,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from "@nestjs/swagger";
-import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
-import { CreateLocationRequestDto } from "./dto/create-location.request.dto";
-import { UpdateLocationRequestDto } from "./dto/update-location.request.dto";
-import { LocationService } from "./location.service";
-import { LocationRequestDto } from "./dto/location.request.dto.";
 import { MANAGE_LOCATION, VIEW_LOCATION } from "@overbookd/permission";
 import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
+import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
+import { CreateLocationRequestDto } from "./dto/create-location.request.dto";
+import { LocationRequestDto } from "./dto/location.request.dto.";
+import { UpdateLocationRequestDto } from "./dto/update-location.request.dto";
+import { LocationService } from "./location.service";
 
 @Controller("locations")
 @ApiTags("locations")

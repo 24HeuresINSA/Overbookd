@@ -24,12 +24,12 @@
 </template>
 
 <script lang="ts" setup>
+import { VIEW_VOLUNTEER_DETAILS } from "@overbookd/permission";
+import type { Team } from "@overbookd/team";
 import {
   buildUserNameWithNickname,
   type UserPersonalData,
 } from "@overbookd/user";
-import type { Team } from "@overbookd/team";
-import { VIEW_VOLUNTEER_DETAILS } from "@overbookd/permission";
 
 const { volunteer } = defineProps({
   volunteer: {

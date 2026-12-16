@@ -1,18 +1,18 @@
-import { AuthGuard } from "@nestjs/passport";
-import { retrievePermissions } from "../../team/utils/permissions";
-import { ConnectedZitadelUser } from "../zitadel-types";
-import { PrismaService } from "../../prisma.service";
-import { Reflector } from "@nestjs/core";
 import {
   ExecutionContext,
   HttpException,
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common";
+import { Reflector } from "@nestjs/core";
+import { AuthGuard } from "@nestjs/passport";
 import { lastValueFrom, Observable } from "rxjs";
-import { AdditionalOverbookdUserData } from "../request-hydrated-user";
+import { PrismaService } from "../../prisma.service";
+import { retrievePermissions } from "../../team/utils/permissions";
 import { IS_PUBLIC_KEY } from "../decorators/public.decorator";
 import { SSE_KEY } from "../decorators/sse-auth.decorator";
+import { AdditionalOverbookdUserData } from "../request-hydrated-user";
+import { ConnectedZitadelUser } from "../zitadel-types";
 
 export type RawRequestUserData = ConnectedZitadelUser & {
   overbookdData: AdditionalOverbookdUserData;

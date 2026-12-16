@@ -91,14 +91,14 @@
 
 <script lang="ts" setup generic="T extends VolunteerForCalendar">
 import { OverDate, type Period } from "@overbookd/time";
-import { DayPresenter } from "~/utils/calendar/day.presenter";
-import type { VolunteerForCalendar } from "~/utils/calendar/volunteer";
-import type { CalendarEvent } from "~/utils/calendar/event";
 import { DAY_MODE } from "~/utils/calendar/calendar-mode";
 import {
   CalendarEventOrganizer,
   type DisplayableCalendarEvent,
 } from "~/utils/calendar/calendar.organizer";
+import { DayPresenter } from "~/utils/calendar/day.presenter";
+import type { CalendarEvent } from "~/utils/calendar/event";
+import type { VolunteerForCalendar } from "~/utils/calendar/volunteer";
 
 const dayModel = defineModel<Date>({
   default: () => OverDate.now().date,

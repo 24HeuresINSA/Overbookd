@@ -1,14 +1,14 @@
+import { registrationSteps, type RegistrationStepKey } from "@overbookd/http";
 import type { Permission } from "@overbookd/permission";
-import { isHttpError } from "~/utils/http/http-error.utils";
-import { castMyUserInformationWithDate } from "~/utils/http/cast-date/user.utils";
-import type { MyUserInformation, Profile } from "@overbookd/user";
-import { UserRepository } from "~/repositories/user.repository";
 import type { Membership } from "@overbookd/registration";
 import { ADMIN } from "@overbookd/team-code";
 import { ONE_SECOND_IN_MS } from "@overbookd/time";
-import { ZitadelRepository } from "~/repositories/zitadel.repository";
-import { registrationSteps, type RegistrationStepKey } from "@overbookd/http";
+import type { MyUserInformation, Profile } from "@overbookd/user";
 import { RegistrationRepository } from "~/repositories/registration/registration.repository";
+import { UserRepository } from "~/repositories/user.repository";
+import { ZitadelRepository } from "~/repositories/zitadel.repository";
+import { castMyUserInformationWithDate } from "~/utils/http/cast-date/user.utils";
+import { isHttpError } from "~/utils/http/http-error.utils";
 
 type State = {
   loggedUser?: MyUserInformation;

@@ -1,12 +1,12 @@
 import { Injectable } from "@nestjs/common";
+import { CatalogGearForm } from "@overbookd/http";
 import {
   CatalogCategory,
   CatalogGear,
-  GearSearchOptions,
   CatalogGearManager,
   CategoryNotFound,
+  GearSearchOptions,
 } from "@overbookd/logistic";
-import { CatalogGearForm } from "@overbookd/http";
 import { SearchGears } from "../../common/search-gears";
 
 export type FindCatalogCategories = {

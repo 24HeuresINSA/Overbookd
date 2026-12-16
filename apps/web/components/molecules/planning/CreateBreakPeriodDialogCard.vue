@@ -60,7 +60,7 @@
 
 <script lang="ts" setup>
 import { Duration } from "@overbookd/time";
-import { isNumber, min, isSpecificNumbers } from "~/utils/rules/input.rules";
+import { isNumber, isSpecificNumbers, min } from "~/utils/rules/input.rules";
 
 const props = defineProps({
   start: {

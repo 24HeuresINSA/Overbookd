@@ -1,12 +1,4 @@
-import {
-  Expense,
-  MAX_PORTIONS_PER_GUEST,
-  OnGoingSharedMeal,
-} from "./meals.model.js";
-import { Meal } from "./meal.js";
-import { MealDate, SharedMealBuilder } from "./meal-sharing.js";
 import { Adherent, Shotguns } from "./adherent.js";
-import { PastSharedMealBuilder } from "./past-shared-meal.builder.js";
 import {
   MultipleShotgunsAlreadyAllowed,
   MultipleShotgunsAlreadyDisallowed,
@@ -16,6 +8,14 @@ import {
   ShotgunsClosed,
   TooManyPortions,
 } from "./meal-sharing.error.js";
+import { MealDate, SharedMealBuilder } from "./meal-sharing.js";
+import { Meal } from "./meal.js";
+import {
+  Expense,
+  MAX_PORTIONS_PER_GUEST,
+  OnGoingSharedMeal,
+} from "./meals.model.js";
+import { PastSharedMealBuilder } from "./past-shared-meal.builder.js";
 
 type InitSharedMeal = {
   id: number;

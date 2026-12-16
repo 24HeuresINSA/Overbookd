@@ -1,9 +1,9 @@
 import { AssignmentFriend } from "@overbookd/http";
+import { User } from "@overbookd/user";
 import { IS_NOT_DELETED } from "../../../common/query/not-deleted.query";
 import { PrismaService } from "../../../prisma.service";
 import { AssignmentFriends } from "../volunteer-to-task.service";
 import { SELECT_VOLUNTEER_ASSIGNMENT_FRIENDS } from "./volunteer.query";
-import { User } from "@overbookd/user";
 
 export class PrismaAssignmentFriends implements AssignmentFriends {
   constructor(private readonly prisma: PrismaService) {}

@@ -85,12 +85,12 @@
 </template>
 
 <script lang="ts" setup>
-import { nicknameOrFirstName } from "@overbookd/user";
-import { HAVE_PERSONAL_ACCOUNT } from "@overbookd/permission";
 import { Money } from "@overbookd/money";
+import { HAVE_PERSONAL_ACCOUNT } from "@overbookd/permission";
+import { nicknameOrFirstName } from "@overbookd/user";
 import { useTheme } from "vuetify";
-import { pickReverseTheme } from "~/utils/vuetify/theme/theme.utils";
 import { useOidcUtils } from "~/composable/useOidcUtils";
+import { pickReverseTheme } from "~/utils/vuetify/theme/theme.utils";
 
 const { handleLogout } = useOidcUtils();
 const theme = useTheme();

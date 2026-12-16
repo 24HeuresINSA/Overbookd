@@ -1,8 +1,8 @@
 import { Permission } from "@overbookd/permission";
-import { Contribute } from "./contribute.js";
-import { HasAlreadyPayed, NotAllowedToPay } from "./pay-contribution.error.js";
 import { Edition } from "@overbookd/time";
 import { Adherent, Contribution, ContributionType } from "../contribution.js";
+import { Contribute } from "./contribute.js";
+import { HasAlreadyPayed, NotAllowedToPay } from "./pay-contribution.error.js";
 
 type WithPermission = {
   permissions: Permission[];

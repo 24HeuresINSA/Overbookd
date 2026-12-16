@@ -1,15 +1,15 @@
 import { SlugifyService } from "@overbookd/slugify";
+import { DateString, OverDate } from "@overbookd/time";
 import {
-  InvalidName,
-  InsufficientCharismaPerHour,
-  IntegerCharismaPerHour,
-  NoParticipant,
-  InvalidParticipantHours,
-  SameParticipantMultipleTimes,
   AlreadyExists,
   InexistentParticipation,
+  InsufficientCharismaPerHour,
+  IntegerCharismaPerHour,
+  InvalidName,
+  InvalidParticipantHours,
+  NoParticipant,
+  SameParticipantMultipleTimes,
 } from "./charisma-event.error";
-import { DateString, OverDate } from "@overbookd/time";
 
 export type Participant = {
   id: number;

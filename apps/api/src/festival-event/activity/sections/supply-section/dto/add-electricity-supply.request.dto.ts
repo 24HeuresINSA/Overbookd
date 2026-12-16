@@ -1,10 +1,10 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { PrepareElectricitySupplyCreation } from "@overbookd/festival-event";
-import { IsEnum, IsOptional, IsPositive, IsString } from "class-validator";
 import {
-  electricityConnections,
   ElectricityConnection,
+  electricityConnections,
 } from "@overbookd/festival-event-constants";
+import { IsEnum, IsOptional, IsPositive, IsString } from "class-validator";
 
 export class AddElectricitySupplyRequestDto implements PrepareElectricitySupplyCreation {
   @ApiProperty({ required: true, enum: electricityConnections })

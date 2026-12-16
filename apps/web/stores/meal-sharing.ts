@@ -2,9 +2,9 @@ import type { HttpStringified, OfferMeal } from "@overbookd/http";
 import { updateItemToList } from "@overbookd/list";
 import {
   type Adherent,
-  type RecordExpense,
   type OnGoingSharedMeal,
   type PastSharedMeal,
+  type RecordExpense,
   type SharedMeal,
 } from "@overbookd/personal-account";
 import { MealSharingRepository } from "~/repositories/meal-sharing.repository";

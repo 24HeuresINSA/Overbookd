@@ -4,12 +4,12 @@ import {
   PlanningEvent,
   PlanningEventTask,
 } from "@overbookd/assignment";
-import { PrismaService } from "../../../prisma.service";
 import { IProvidePeriod } from "@overbookd/time";
 import { SELECT_PERIOD_WITH_ID } from "../../../common/query/period.query";
-import { EXISTS_AND_NOT_READY_TO_ASSIGN } from "./task.query";
-import { selectPlanningEventFor, SELECT_TASK } from "./planning.query";
+import { PrismaService } from "../../../prisma.service";
 import { friendAssigneesCount } from "./assignment.query";
+import { SELECT_TASK, selectPlanningEventFor } from "./planning.query";
+import { EXISTS_AND_NOT_READY_TO_ASSIGN } from "./task.query";
 
 type DatabaseAssignment = IProvidePeriod & {
   id: string;

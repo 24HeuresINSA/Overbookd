@@ -2,9 +2,9 @@ import type {
   AssignmentBreakPeriods,
   BreakPeriod,
 } from "@overbookd/assignment";
+import { castBreakPeriodWithDate } from "~/utils/http/cast-date/planning.utils";
 import { isHttpError } from "~/utils/http/http-error.utils";
 import { PlanningRepository } from "../planning.repository";
-import { castBreakPeriodWithDate } from "~/utils/http/cast-date/planning.utils";
 
 export class BreakPeriodsRepository implements AssignmentBreakPeriods {
   async for(volunteer: number): Promise<BreakPeriod[]> {

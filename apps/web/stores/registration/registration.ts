@@ -1,12 +1,12 @@
-import { RegisterForm } from "@overbookd/registration";
-import { isHttpError } from "~/utils/http/http-error.utils";
-import { RegistrationRepository } from "~/repositories/registration/registration.repository";
 import {
   hasHttpStringifiedRegistrationFormData,
   type RegistrationCompletedStep,
   type RegistrationFormStepWithData,
   type RegistrationLoginStep,
 } from "@overbookd/http";
+import { RegisterForm } from "@overbookd/registration";
+import { RegistrationRepository } from "~/repositories/registration/registration.repository";
+import { isHttpError } from "~/utils/http/http-error.utils";
 
 export const useRegistrationStore = defineStore("registration", {
   actions: {

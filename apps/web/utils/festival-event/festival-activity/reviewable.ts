@@ -1,12 +1,14 @@
 import type {
   FestivalActivityReviewable,
   InquiryWithRequests,
-  PublicGeneral,
   FestivalActivityKeyEvent as KeyEvent,
+  PublicGeneral,
 } from "@overbookd/festival-event";
 import type { HttpStringified } from "@overbookd/http";
-import { castTimeWindowWithDate } from "../cast-time-windows";
-import { withAtLeastOneTimeWindowWithDate } from "../cast-time-windows";
+import {
+  castTimeWindowWithDate,
+  withAtLeastOneTimeWindowWithDate,
+} from "../cast-time-windows";
 
 function isPublic(
   general: HttpStringified<FestivalActivityReviewable["general"]>,

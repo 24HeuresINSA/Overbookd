@@ -1,6 +1,6 @@
 import type {
-  FestivalActivityDraft,
   FestivalActivity,
+  FestivalActivityDraft,
 } from "@overbookd/festival-event";
 import type { HttpStringified } from "@overbookd/http";
 import { castTimeWindowWithDate } from "../cast-time-windows";

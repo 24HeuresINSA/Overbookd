@@ -1,37 +1,37 @@
 import { BadRequestException } from "@nestjs/common";
 import {
+  STAFF_REGISTERED,
+  VOLUNTEER_REGISTERED,
+} from "@overbookd/domain-events";
+import {
+  RegistrationCompletedStep,
+  RegistrationFormStep,
+  RegistrationFormStepUser,
+  RegistrationFormStepWithData,
+  RegistrationLoginStep,
+  registrationSteps,
+} from "@overbookd/http";
+import { oidcRoles } from "@overbookd/oidc";
+import { BE_AFFECTED } from "@overbookd/permission";
+import {
   ApplyFor,
+  ExistingAccountFulfilledRegistration,
   FulfilledRegistration,
-  RegisterNewcomer,
-  VOLUNTEER,
-  STAFF,
   Membership,
+  NewAccountFulfilledRegistration,
   NewcomerRegistered,
+  RegisterNewcomer,
+  STAFF,
+  VOLUNTEER,
   isNewAccountRegistration,
   isStaffRegistered,
   isVolunteerRegistered,
   registrationAccountStatuses,
-  NewAccountFulfilledRegistration,
-  ExistingAccountFulfilledRegistration,
 } from "@overbookd/registration";
-import { BE_AFFECTED } from "@overbookd/permission";
-import { DomainEventService } from "../../domain-event/domain-event.service";
-import {
-  STAFF_REGISTERED,
-  VOLUNTEER_REGISTERED,
-} from "@overbookd/domain-events";
-import { checkStaffInvitationTokenValidity } from "../membership-application/staff/jwt.utils";
-import { ZitadelService } from "../../user/zitadel.service";
-import {
-  registrationSteps,
-  RegistrationFormStep,
-  RegistrationFormStepWithData,
-  RegistrationLoginStep,
-  RegistrationCompletedStep,
-  RegistrationFormStepUser,
-} from "@overbookd/http";
 import { RequestHydratedUser } from "../../authentication-zitadel/request-hydrated-user";
-import { oidcRoles } from "@overbookd/oidc";
+import { DomainEventService } from "../../domain-event/domain-event.service";
+import { ZitadelService } from "../../user/zitadel.service";
+import { checkStaffInvitationTokenValidity } from "../membership-application/staff/jwt.utils";
 
 type Member = {
   register: Readonly<RegisterNewcomer>;

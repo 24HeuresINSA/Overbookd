@@ -9,19 +9,19 @@ import {
   REVIEWING,
   VALIDATED,
 } from "@overbookd/festival-event-constants";
+import { CULTURE, PLAIZIR } from "@overbookd/team-code";
 import { describe, expect, it } from "vitest";
 import {
-  PreviewInReview,
   PreviewDraft,
-  PreviewReviewable,
-  PreviewRefused,
-  PreviewValidated,
+  PreviewInReview,
   PreviewReadyToAssign,
+  PreviewRefused,
+  PreviewReviewable,
+  PreviewValidated,
 } from "./festival-task";
 import { getFactory } from "./festival-task.factory";
-import { previewOf } from "./preview-of";
 import { lea, noel } from "./festival-task.test-util";
-import { CULTURE, PLAIZIR } from "@overbookd/team-code";
+import { previewOf } from "./preview-of";
 
 const festivalTaskFactory = getFactory();
 

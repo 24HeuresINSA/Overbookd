@@ -48,10 +48,10 @@
 
 <script lang="ts" setup>
 import type { Mobilization, TeamMobilization } from "@overbookd/festival-event";
+import { ALL_TEAM_MEMBERS } from "@overbookd/festival-event-constants";
+import { AFFECT_VOLUNTEER } from "@overbookd/permission";
 import type { Team } from "@overbookd/team";
 import { isNumber, min } from "~/utils/rules/input.rules";
-import { AFFECT_VOLUNTEER } from "@overbookd/permission";
-import { ALL_TEAM_MEMBERS } from "@overbookd/festival-event-constants";
 
 const teamStore = useTeamStore();
 const myStore = useMyStore();

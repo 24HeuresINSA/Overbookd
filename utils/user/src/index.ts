@@ -1,3 +1,4 @@
+export type { UserUpdateForm } from "./user-form.js";
 export type {
   Friend,
   MyUserInformation,
@@ -8,11 +9,10 @@ export type {
   UserWithAccountStatus,
   UserWithTeams,
 } from "./user.js";
-export type { UserUpdateForm } from "./user-form.js";
 export {
   buildUserName,
+  buildUserNameWithNickname,
   nicknameOrFirstName,
   nicknameOrName,
-  buildUserNameWithNickname,
   toStandAloneUser,
 } from "./user.utils.js";

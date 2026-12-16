@@ -1,34 +1,34 @@
-import {
-  gearWithNoInquiry,
-  gearWithOneInquiry,
-  gearWithTwoInquiries,
-  gearWithOneInquiryWithTwoTimeWindows,
-  gearWithOneInquiryAndOneInventoryRecord,
-  gearWithTwoInquiriesAndTwoInventoryRecords,
-  friday08hto09h30,
-  gearWithNoInquiryForGraph,
-  gearWithOneInquiryAndOneInventoryRecordForGraph,
-  consumableGearWithTwoInquiriesAndOneInventoryRecordForGraph,
-  consumableGearWithOneInquiry,
-  consumableGearWithOneInquiryForGraph,
-  consumableGearWithTwoInquiriesAndOneInventoryRecord,
-  gearWithTwoInquiriesAndTwoInventoryRecordsForGraph,
-  consumableGearWithOneInquiryWithTwoSameActivityTimeWindows,
-  consumableGearWithOneInquiryWithTwoSameActivityTimeWindowsForGraph,
-  gearWithOneInventoryRecordAndOneBorrow,
-  gearWithOneInventoryRecord,
-  gearWithOneInquiryAndOneBorrow,
-  consumableGearWithOneInquiryAndOneBorrow,
-  gearWithOneInventoryRecordAndOneBorrowForGraph,
-  consumableGearWithOneInquiryAndOneBorrowForGraph,
-  gearWithTwoInquiriesAndTwoInventoryRecordsForCsv,
-  gearWithOneInquiryAndOneBorrowForCsv,
-  friday09hto10h,
-  friday10hto11h,
-} from "./dashboard-gear.test-utils";
-import { DashboardGear } from "./dashboard-gear";
 import { Period } from "@overbookd/time";
 import { describe, expect, it } from "vitest";
+import { DashboardGear } from "./dashboard-gear";
+import {
+  consumableGearWithOneInquiry,
+  consumableGearWithOneInquiryAndOneBorrow,
+  consumableGearWithOneInquiryAndOneBorrowForGraph,
+  consumableGearWithOneInquiryForGraph,
+  consumableGearWithOneInquiryWithTwoSameActivityTimeWindows,
+  consumableGearWithOneInquiryWithTwoSameActivityTimeWindowsForGraph,
+  consumableGearWithTwoInquiriesAndOneInventoryRecord,
+  consumableGearWithTwoInquiriesAndOneInventoryRecordForGraph,
+  friday08hto09h30,
+  friday09hto10h,
+  friday10hto11h,
+  gearWithNoInquiry,
+  gearWithNoInquiryForGraph,
+  gearWithOneInquiry,
+  gearWithOneInquiryAndOneBorrow,
+  gearWithOneInquiryAndOneBorrowForCsv,
+  gearWithOneInquiryAndOneInventoryRecord,
+  gearWithOneInquiryAndOneInventoryRecordForGraph,
+  gearWithOneInquiryWithTwoTimeWindows,
+  gearWithOneInventoryRecord,
+  gearWithOneInventoryRecordAndOneBorrow,
+  gearWithOneInventoryRecordAndOneBorrowForGraph,
+  gearWithTwoInquiries,
+  gearWithTwoInquiriesAndTwoInventoryRecords,
+  gearWithTwoInquiriesAndTwoInventoryRecordsForCsv,
+  gearWithTwoInquiriesAndTwoInventoryRecordsForGraph,
+} from "./dashboard-gear.test-utils";
 
 describe("Summarize gear as preview", () => {
   describe.each`

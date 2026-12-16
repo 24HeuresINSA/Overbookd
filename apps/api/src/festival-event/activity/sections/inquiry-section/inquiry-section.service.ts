@@ -7,17 +7,17 @@ import {
 } from "@overbookd/festival-event";
 import { Drive } from "@overbookd/festival-event-constants";
 import {
-  InitInquiryRequest,
   AddInquiryRequestForm,
+  InitInquiryRequest,
   UpdateInquiryRequestForm,
 } from "@overbookd/http";
+import { IProvidePeriod } from "@overbookd/time";
+import { RequestHydratedUser } from "../../../../authentication-zitadel/request-hydrated-user";
+import { checkMembership } from "../../../../team/team.utils";
 import {
   Adherents,
   Inquiries,
 } from "../../common/festival-activity-common.model";
-import { checkMembership } from "../../../../team/team.utils";
-import { IProvidePeriod } from "@overbookd/time";
-import { RequestHydratedUser } from "../../../../authentication-zitadel/request-hydrated-user";
 
 type LinkDriveToInquiryRequest = {
   activityId: FestivalActivity["id"];

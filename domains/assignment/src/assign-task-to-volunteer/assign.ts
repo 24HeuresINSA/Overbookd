@@ -1,6 +1,6 @@
 import { Period } from "@overbookd/time";
-import { Assignment, TeamMember } from "./assignment.js";
 import { assertCanBeAssignedOn } from "./assignable-on-period.js";
+import { Assignment, TeamMember } from "./assignment.js";
 import { Assignments } from "./repositories/assignments.js";
 import { VolunteersForAssignmentRepository } from "./repositories/volunteers-for-assignment.js";
 

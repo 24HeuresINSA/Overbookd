@@ -11,9 +11,9 @@ import {
   VolunteersForAssignment,
 } from "@overbookd/assignment";
 import {
-  VolunteerWithAssignmentStats,
-  TaskForCalendar,
   AssignmentStats,
+  TaskForCalendar,
+  VolunteerWithAssignmentStats,
 } from "@overbookd/http";
 import { DomainEventService } from "../../domain-event/domain-event.service";
 

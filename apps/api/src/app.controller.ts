@@ -1,12 +1,12 @@
 import { Body, Controller, Get, Post } from "@nestjs/common";
 import { ApiBearerAuth, ApiBody } from "@nestjs/swagger";
-import { AppService } from "./app.service";
-import { MailTestRequestDto } from "./mail/dto/mail-test.request.dto";
-import { MailService } from "./mail/mail.service";
 import { SEND_MAIL_TEST } from "@overbookd/permission";
 import { ApiSwaggerResponse } from "./api-swagger-response.decorator";
+import { AppService } from "./app.service";
 import { Permissions } from "./authentication-zitadel/decorators/permissions-auth.decorator";
 import { Public } from "./authentication-zitadel/decorators/public.decorator";
+import { MailTestRequestDto } from "./mail/dto/mail-test.request.dto";
+import { MailService } from "./mail/mail.service";
 
 @Controller()
 @ApiBearerAuth()

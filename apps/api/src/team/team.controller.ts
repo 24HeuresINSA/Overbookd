@@ -10,13 +10,13 @@ import {
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { MANAGE_TEAMS, READ_FA, READ_FT } from "@overbookd/permission";
+import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
 import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
+import { Public } from "../authentication-zitadel/decorators/public.decorator";
 import { CreateTeamRequestDto } from "./dto/create-team.request.dto";
 import { TeamResponseDto } from "./dto/team.response";
 import { UpdateTeamRequestDto } from "./dto/update-team.request";
 import { TeamService } from "./team.service";
-import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
-import { Public } from "../authentication-zitadel/decorators/public.decorator";
 
 @Controller("teams")
 @ApiTags("teams")

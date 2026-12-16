@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
 import { OverDate } from "@overbookd/time";
+import { describe, expect, it } from "vitest";
 import {
   CalendarEventOrganizer,
   type DisplayableCalendarEvent,

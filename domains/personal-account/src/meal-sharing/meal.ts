@@ -1,7 +1,7 @@
-import { AboutMeal } from "./meals.model.js";
-import { MealDate } from "./meal-sharing.js";
-import { EmptyMenu } from "./meal-sharing.error.js";
 import { OverDate, formatDateDayToHumanReadable } from "@overbookd/time";
+import { EmptyMenu } from "./meal-sharing.error.js";
+import { MealDate } from "./meal-sharing.js";
+import { AboutMeal } from "./meals.model.js";
 
 export class Meal implements AboutMeal {
   private constructor(

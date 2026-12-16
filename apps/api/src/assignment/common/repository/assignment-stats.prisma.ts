@@ -1,29 +1,29 @@
-import { PrismaService } from "../../../prisma.service";
-import { AssignmentStatsRepository } from "../assignment.service";
+import { Charisma } from "@overbookd/charisma";
+import { Category } from "@overbookd/festival-event-constants";
 import {
-  VolunteerWithAssignmentStats,
-  AssignmentStats,
   AssignmentStat,
+  AssignmentStats,
+  VolunteerWithAssignmentStats,
 } from "@overbookd/http";
-import { hasPermission } from "../../../user/user.query";
 import { BE_AFFECTED } from "@overbookd/permission";
-import { HAS_AVAILABILITIES } from "./availabilities.query";
 import { Period } from "@overbookd/time";
-import { SELECT_USER_IDENTIFIER } from "../../../common/query/user.query";
-import { IS_NOT_DELETED } from "../../../common/query/not-deleted.query";
 import {
   SELECT_CHARISMA_PERIOD,
   SELECT_USER_DATA_FOR_CHARISMA,
 } from "../../../common/query/charisma.query";
-import { Charisma } from "@overbookd/charisma";
-import { getFriendCount, SELECT_USER_FRIENDS_FOR_COUNT } from "./friend.query";
-import { Category } from "@overbookd/festival-event-constants";
+import { IS_NOT_DELETED } from "../../../common/query/not-deleted.query";
+import { SELECT_USER_IDENTIFIER } from "../../../common/query/user.query";
+import { PrismaService } from "../../../prisma.service";
+import { hasPermission } from "../../../user/user.query";
+import { AssignmentStatsRepository } from "../assignment.service";
 import {
   DatabaseAssignmentWithTaskCategory,
   DatabaseVolunteerAssignmentStatWithAssignees,
   SELECT_ASSIGNEE_FOR_FRIEND_STATS,
   SELECT_PERIOD_AND_TASK_CATEGORY,
 } from "./assignment-stats.query";
+import { HAS_AVAILABILITIES } from "./availabilities.query";
+import { getFriendCount, SELECT_USER_FRIENDS_FOR_COUNT } from "./friend.query";
 
 export class PrismaAssignmentStats implements AssignmentStatsRepository {
   constructor(private readonly prisma: PrismaService) {}

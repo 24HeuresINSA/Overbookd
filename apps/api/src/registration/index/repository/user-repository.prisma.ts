@@ -1,15 +1,15 @@
-import { UserName } from "@overbookd/user";
-import { SELECT_USER_NAME } from "../../../common/query/user.query";
-import { PrismaService } from "../../../prisma.service";
-import { extractTeamCodes } from "../../../team/team.utils";
-import { SELECT_USER_TEAMS } from "../../../user/user.query";
-import { UserForRegistrationRepository } from "../registration.service";
 import { RegistrationFormStepUser } from "@overbookd/http";
 import {
   RegistrationTeams,
   isRegistrationTeamCode,
 } from "@overbookd/registration";
+import { UserName } from "@overbookd/user";
+import { SELECT_USER_NAME } from "../../../common/query/user.query";
+import { PrismaService } from "../../../prisma.service";
+import { extractTeamCodes } from "../../../team/team.utils";
 import { DatabaseTeamCode } from "../../../user/user.model";
+import { SELECT_USER_TEAMS } from "../../../user/user.query";
+import { UserForRegistrationRepository } from "../registration.service";
 
 const SELECT_USER = {
   ...SELECT_USER_NAME,

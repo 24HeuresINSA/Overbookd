@@ -1,12 +1,12 @@
 export {
-  type OverbookdOidcRole,
-  type WikiOidcRole,
-  type OverviewOidcRole,
-  type VaultwardenOidcRole,
-  type OidcRole,
   oidcRoles,
-  wikiOidcRoles,
   overviewOidcRoles,
   vaultwardenOidcRoles,
+  wikiOidcRoles,
+  type OidcRole,
+  type OverbookdOidcRole,
+  type OverviewOidcRole,
+  type VaultwardenOidcRole,
+  type WikiOidcRole,
 } from "./roles";
-export { OIDC_ROLES_CLAIMS, OIDC_METADATA_CLAIMS } from "./utils";
+export { OIDC_METADATA_CLAIMS, OIDC_ROLES_CLAIMS } from "./utils";

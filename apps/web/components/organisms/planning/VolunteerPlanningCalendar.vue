@@ -78,11 +78,13 @@ import {
   VIEW_VOLUNTEER_DETAILS,
 } from "@overbookd/permission";
 import { Period, type IProvidePeriod } from "@overbookd/time";
+import type { UserPersonalData } from "@overbookd/user";
 import {
+  BREAK,
   toCalendarBreak,
   type BreakEvent,
-  BREAK,
 } from "~/domain/common/break-events";
+import type { SelectableCategory } from "~/utils/assignment/task-category";
 import {
   ASSIGNMENT,
   MOBILIZATION,
@@ -92,8 +94,6 @@ import {
   type CalendarEventForPlanning,
 } from "~/utils/planning/event";
 import type { VolunteerForPlanningCalendar } from "~/utils/planning/volunteer";
-import type { SelectableCategory } from "~/utils/assignment/task-category";
-import type { UserPersonalData } from "@overbookd/user";
 
 const myStore = useMyStore();
 const userStore = useUserStore();

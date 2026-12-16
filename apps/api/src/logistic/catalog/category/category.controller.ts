@@ -1,16 +1,15 @@
 import {
   Body,
   Controller,
-  Get,
-  Param,
-  Post,
   Delete,
+  Get,
   HttpCode,
-  Put,
+  Param,
   ParseIntPipe,
+  Post,
+  Put,
   Query,
 } from "@nestjs/common";
-import { CatalogCategoryService } from "./category.service";
 import {
   ApiBearerAuth,
   ApiParam,
@@ -18,14 +17,15 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { CategoryFormRequestDto } from "./dto/category-form.request.dto";
-import { CategoryResponseDto } from "./dto/category.response.dto";
-import { CategoryTreeResponseDto } from "./dto/category-tree.response.dto";
-import { CategorySearchRequestDto } from "./dto/category-search.request.dto";
-import { Permissions } from "../../../authentication-zitadel/decorators/permissions-auth.decorator";
-import { READ_GEAR_CATALOG, WRITE_GEAR_CATALOG } from "@overbookd/permission";
 import { CatalogCategory, CatalogCategoryTree } from "@overbookd/logistic";
+import { READ_GEAR_CATALOG, WRITE_GEAR_CATALOG } from "@overbookd/permission";
 import { ApiSwaggerResponse } from "../../../api-swagger-response.decorator";
+import { Permissions } from "../../../authentication-zitadel/decorators/permissions-auth.decorator";
+import { CatalogCategoryService } from "./category.service";
+import { CategoryFormRequestDto } from "./dto/category-form.request.dto";
+import { CategorySearchRequestDto } from "./dto/category-search.request.dto";
+import { CategoryTreeResponseDto } from "./dto/category-tree.response.dto";
+import { CategoryResponseDto } from "./dto/category.response.dto";
 
 @Controller("logistic/catalog/categories")
 @ApiTags("logistic/catalog/categories")

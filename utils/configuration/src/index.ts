@@ -1,13 +1,14 @@
 export {
-  REGISTRATION_FORM_KEY,
   EVENT_DATE_KEY,
-  ORGA_WEEK_DATE_KEY,
   INVITE_STAFF_LINK_KEY,
-  USEFUL_LINKS_KEY,
   LAST_EDITION_FESTIVAL_EVENT_STATS_KEY,
+  ORGA_WEEK_DATE_KEY,
+  REGISTRATION_FORM_KEY,
+  USEFUL_LINKS_KEY,
   configurationKeys,
 } from "./keys";
 export type { ConfigurationKey } from "./keys";
+export { canReadConfiguration, canWriteConfiguration } from "./permissions";
 export type {
   Configuration,
   FestivalEventStatConfigValue,
@@ -15,4 +16,3 @@ export type {
   RegistrationFormConfigValue,
   UsefulLinksConfigValue,
 } from "./types";
-export { canReadConfiguration, canWriteConfiguration } from "./permissions";

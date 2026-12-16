@@ -144,14 +144,14 @@
 
 <script lang="ts" setup>
 import {
-  type FestivalActivity,
-  type InquiryRequest,
-  type TimeWindow,
   type AssignDrive,
-  type InquiryOwner,
-  isDraft,
+  type FestivalActivity,
   findInquiryApproversToResetOnTimeWindowsUpdate,
   getNameFromReviewer,
+  type InquiryOwner,
+  type InquiryRequest,
+  isDraft,
+  type TimeWindow,
 } from "@overbookd/festival-event";
 import type { CatalogGear } from "@overbookd/logistic";
 import { BARRIERES, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";

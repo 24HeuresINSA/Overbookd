@@ -6,11 +6,11 @@ import {
   Logger,
 } from "@nestjs/common";
 import { OidcRole } from "@overbookd/oidc";
-import { ApiZitadelUser } from "./entities/zitadel-api-user.entity";
-import { ApiZitadelRoles } from "./entities/zitadel-api-roles.entity";
-import { ApiZitadelUserCreated } from "./entities/zitadel-api-user-created.entity";
 import { OverDate } from "@overbookd/time";
 import { ApiZitadelMetadata } from "./entities/zitadel-api-metadata.entity";
+import { ApiZitadelRoles } from "./entities/zitadel-api-roles.entity";
+import { ApiZitadelUserCreated } from "./entities/zitadel-api-user-created.entity";
+import { ApiZitadelUser } from "./entities/zitadel-api-user.entity";
 
 type UserProfileForm = {
   givenName: string;

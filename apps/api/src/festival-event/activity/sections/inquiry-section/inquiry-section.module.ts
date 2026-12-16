@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
-import { InquirySectionService } from "./inquiry-section.service";
-import { PrismaInquiries } from "../../common/repository/inquiries.prisma";
-import { PrismaAdherents } from "../../common/repository/adherents.prisma";
 import { PrepareFestivalActivity } from "@overbookd/festival-event";
 import { FestivalActivityCommonModule } from "../../common/festival-activity-common.module";
+import { PrismaAdherents } from "../../common/repository/adherents.prisma";
+import { PrismaInquiries } from "../../common/repository/inquiries.prisma";
+import { InquirySectionService } from "./inquiry-section.service";
 
 @Module({
   providers: [

@@ -1,9 +1,9 @@
-import { IProvidePeriod } from "@overbookd/time";
-import { UserWithTeams } from "@overbookd/user";
 import {
   FulfilledRegistration,
   RegistrationAccountStatus,
 } from "@overbookd/registration";
+import { IProvidePeriod } from "@overbookd/time";
+import { UserWithTeams } from "@overbookd/user";
 import { HttpStringified } from "./http-stringified";
 
 export type StaffCandidate = UserWithTeams & {

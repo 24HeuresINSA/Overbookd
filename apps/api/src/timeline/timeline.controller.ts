@@ -1,10 +1,10 @@
 import { Controller, Get, ParseDatePipe, Query } from "@nestjs/common";
 import { ApiBearerAuth, ApiQuery, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { VIEW_TIMELINE } from "@overbookd/permission";
+import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
 import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
 import { TimelineEventResponseDto } from "./dto/timeline-event.response.dto";
 import { TimelineService } from "./timeline.service";
-import { VIEW_TIMELINE } from "@overbookd/permission";
-import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
 
 @Controller("timeline")
 @ApiTags("timeline")

@@ -16,12 +16,12 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { READ_INVENTORY, WRITE_INVENTORY } from "@overbookd/permission";
+import { ApiSwaggerResponse } from "../../api-swagger-response.decorator";
 import { Permissions } from "../../authentication-zitadel/decorators/permissions-auth.decorator";
-import { InventoryGroupedRecordResponseDto } from "./dto/inventory-grouped-record.response.dto";
 import { InventoryGroupedRecordSearchRequestDto } from "./dto/inventory-grouped-record-search.request.dto";
+import { InventoryGroupedRecordResponseDto } from "./dto/inventory-grouped-record.response.dto";
 import { InventoryRecordDto } from "./dto/inventory-record.dto";
 import { InventoryService } from "./inventory.service";
-import { ApiSwaggerResponse } from "../../api-swagger-response.decorator";
 
 @Controller("logistic/inventory")
 @ApiTags("logistic/inventory")

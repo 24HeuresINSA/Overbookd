@@ -1,6 +1,6 @@
 import { Period } from "@overbookd/time";
-import { FormatVolunteer, Volunteer } from "../volunteer.js";
 import { FriendCount } from "../friends.js";
+import { FormatVolunteer, Volunteer } from "../volunteer.js";
 
 export type VolunteerWithFriendFilter = Volunteer & {
   friendCount: FriendCount;

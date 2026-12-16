@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable } from "@nestjs/common";
-import { Prisma } from "../generated/prisma/client";
+import { VOLUNTEER } from "@overbookd/registration";
 import {
   Edition,
   IProvidePeriod,
@@ -10,12 +10,12 @@ import {
   PeriodOrchestrator,
   PeriodWithError,
 } from "@overbookd/volunteer-availability";
-import { PrismaService } from "../prisma.service";
 import { SELECT_PERIOD } from "../common/query/period.query";
-import { VOLUNTEER } from "@overbookd/registration";
+import { SELECT_USER_IDENTIFIER } from "../common/query/user.query";
+import { Prisma } from "../generated/prisma/client";
+import { PrismaService } from "../prisma.service";
 import { CreateOverClicScoreRequestDto } from "./dto/create-overclic-score.request.dto";
 import { OverClicScoreResponseDto } from "./dto/overclic-score.response.dto";
-import { SELECT_USER_IDENTIFIER } from "../common/query/user.query";
 
 const HIGH_SCORES_LIMIT = 10;
 

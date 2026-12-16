@@ -1,6 +1,6 @@
-import { Breaks, BreakPeriod } from "@overbookd/assignment";
-import { PrismaService } from "../../../prisma.service";
+import { BreakPeriod, Breaks } from "@overbookd/assignment";
 import { SELECT_PERIOD } from "../../../common/query/period.query";
+import { PrismaService } from "../../../prisma.service";
 
 const SELECT_BREAK_PERIOD = {
   name: true,

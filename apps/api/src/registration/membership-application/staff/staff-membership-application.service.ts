@@ -1,4 +1,6 @@
 import { Injectable } from "@nestjs/common";
+import { INVITE_STAFF_LINK_KEY } from "@overbookd/configuration";
+import { StaffCandidate } from "@overbookd/http";
 import {
   ApplyFor,
   type CandidateToEnroll,
@@ -9,13 +11,11 @@ import {
   SwitchMembershipApplication,
   VOLUNTEER,
 } from "@overbookd/registration";
-import { EnrollCandidatesRepository } from "../common/repository/enroll-candidates";
-import { StaffCandidate } from "@overbookd/http";
 import { HARD } from "@overbookd/team-code";
-import { createStaffInvitationToken } from "./jwt.utils";
-import { ConfigurationService } from "../../../configuration/configuration.service";
-import { INVITE_STAFF_LINK_KEY } from "@overbookd/configuration";
 import { RequestHydratedUser } from "../../../authentication-zitadel/request-hydrated-user";
+import { ConfigurationService } from "../../../configuration/configuration.service";
+import { EnrollCandidatesRepository } from "../common/repository/enroll-candidates";
+import { createStaffInvitationToken } from "./jwt.utils";
 
 type UseCases = {
   applyFor: Readonly<ApplyFor>;

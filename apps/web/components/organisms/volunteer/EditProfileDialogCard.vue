@@ -133,7 +133,6 @@
 </template>
 
 <script lang="ts" setup>
-import { useObjectUrl } from "@vueuse/core";
 import {
   IMAGE_EXTENSIONS,
   ZITADEL_IMAGE_MAX_SIZE,
@@ -141,24 +140,25 @@ import {
 } from "@overbookd/http";
 import {
   assignmentPreferences,
-  NO_PREF,
   isAssignmentPreference,
+  NO_PREF,
   type AssignmentPreferenceType,
 } from "@overbookd/preference";
 import { formatPhoneNumberToInternational } from "@overbookd/registration";
 import { HARD } from "@overbookd/team-code";
 import { formatLocalDate } from "@overbookd/time";
+import { useObjectUrl } from "@vueuse/core";
 import { assignmentPreferenceDetailedLabels } from "~/utils/assignment/preference";
+import { compressImage } from "~/utils/file/image.utils";
 import {
-  required,
-  isMobilePhoneNumber,
   isImageSizeWithinLimit,
+  isMobilePhoneNumber,
   isSupportedImageFile,
-  minDate,
   maxDate,
   maxLength,
+  minDate,
+  required,
 } from "~/utils/rules/input.rules";
-import { compressImage } from "~/utils/file/image.utils";
 
 const myStore = useMyStore();
 const preferenceStore = usePreferenceStore();

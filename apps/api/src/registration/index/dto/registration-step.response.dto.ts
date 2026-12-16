@@ -1,11 +1,11 @@
 import { ApiProperty } from "@nestjs/swagger";
 import {
+  RegistrationCompletedStep,
   RegistrationFormStepUser,
-  registrationSteps,
   RegistrationFormStepWithData,
   RegistrationFormStepWithoutData,
   RegistrationLoginStep,
-  RegistrationCompletedStep,
+  registrationSteps,
 } from "@overbookd/http";
 import {
   RegistrationAccountStatus,

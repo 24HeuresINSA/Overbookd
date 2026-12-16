@@ -5,13 +5,13 @@ import {
   BaseAssigneeForDetails,
   isTeamMember,
 } from "@overbookd/assignment";
-import { SELECT_PERIOD } from "../../../common/query/period.query";
 import { IProvidePeriod } from "@overbookd/time";
+import { User } from "@overbookd/user";
+import { SELECT_PERIOD } from "../../../common/query/period.query";
 import {
   SELECT_USER_IDENTIFIER,
   SELECT_USER_WITH_TEAM_CODES,
 } from "../../../common/query/user.query";
-import { User } from "@overbookd/user";
 import { IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER } from "../../../user/user.query";
 
 export type DatabaseAssignee = {

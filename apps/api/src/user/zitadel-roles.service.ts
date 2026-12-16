@@ -1,10 +1,5 @@
 import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
-import { filter } from "rxjs";
-import { DomainEventService } from "../domain-event/domain-event.service";
 import { TeamLeft, TeamsJoined } from "@overbookd/access-manager";
-import { HARD } from "@overbookd/team-code";
-import { ZitadelService } from "./zitadel.service";
-import { PrismaService } from "../prisma.service";
 import {
   OidcRole,
   oidcRoles,
@@ -12,6 +7,11 @@ import {
   vaultwardenOidcRoles,
   wikiOidcRoles,
 } from "@overbookd/oidc";
+import { HARD } from "@overbookd/team-code";
+import { filter } from "rxjs";
+import { DomainEventService } from "../domain-event/domain-event.service";
+import { PrismaService } from "../prisma.service";
+import { ZitadelService } from "./zitadel.service";
 
 type RoleWithProject = { role: OidcRole; projectId: string };
 

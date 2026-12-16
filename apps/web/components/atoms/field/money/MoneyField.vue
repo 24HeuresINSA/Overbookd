@@ -15,7 +15,7 @@
 
 <script lang="ts" setup>
 import { Money } from "@overbookd/money";
-import { min as minRule, max as maxRule } from "~/utils/rules/input.rules";
+import { max as maxRule, min as minRule } from "~/utils/rules/input.rules";
 import {
   endByNumber,
   endByNumberSeparation,

@@ -1,9 +1,4 @@
-import { isHttpError } from "~/utils/http/http-error.utils";
-import {
-  castConsumerWithDate,
-  castUserPersonalDataWithDate,
-  castUserWithAccountStatusWithDate,
-} from "~/utils/http/cast-date/user.utils";
+import type { Consumer, VolunteerWithAssignmentStats } from "@overbookd/http";
 import type {
   Friend,
   User,
@@ -12,9 +7,14 @@ import type {
   UserWithAccountStatus,
   UserWithTeams,
 } from "@overbookd/user";
-import type { Consumer, VolunteerWithAssignmentStats } from "@overbookd/http";
-import { UserRepository } from "~/repositories/user.repository";
 import { AssignmentsRepository } from "~/repositories/assignment/assignments.repository";
+import { UserRepository } from "~/repositories/user.repository";
+import {
+  castConsumerWithDate,
+  castUserPersonalDataWithDate,
+  castUserWithAccountStatusWithDate,
+} from "~/utils/http/cast-date/user.utils";
+import { isHttpError } from "~/utils/http/http-error.utils";
 
 type State = {
   selectedUser?: UserPersonalData;

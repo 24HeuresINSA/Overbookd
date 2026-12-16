@@ -90,9 +90,9 @@ import {
   type TransactionUser,
   type TransactionWithSenderAndReceiver,
 } from "@overbookd/personal-account";
-import { buildUserNameWithNickname } from "@overbookd/user";
-import { formatDateWithMinutes } from "@overbookd/time";
 import { SlugifyService } from "@overbookd/slugify";
+import { formatDateWithMinutes } from "@overbookd/time";
+import { buildUserNameWithNickname } from "@overbookd/user";
 import {
   matchingSearchItems,
   type Searchable,

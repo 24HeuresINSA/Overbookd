@@ -17,26 +17,26 @@ import {
   ApiTags,
   getSchemaPath,
 } from "@nestjs/swagger";
-import { RegistrationRequestDto } from "./dto/registration.request.dto";
-import { RegistrationService } from "./registration.service";
-import { RegistrationErrorFilter } from "./registration-error.filter";
-import { ApiSwaggerResponse } from "../../api-swagger-response.decorator";
 import {
-  RegistrationCompletedStepResponseDto,
-  RegistrationFormStepWithoutDataResponseDto,
-  RegistrationFormStepWithDataResponseDto,
-  RegistrationLoginStepResponseDto,
-} from "./dto/registration-step.response.dto";
-import {
+  RegistrationCompletedStep,
   RegistrationFormStep,
   RegistrationFormStepWithData,
   RegistrationLoginStep,
-  RegistrationCompletedStep,
 } from "@overbookd/http";
+import { ApiSwaggerResponse } from "../../api-swagger-response.decorator";
+import { AuthenticatedUser } from "../../authentication-zitadel/decorators/authenticated-user.decorator";
 import { Public } from "../../authentication-zitadel/decorators/public.decorator";
 import { RequestHydratedUser } from "../../authentication-zitadel/request-hydrated-user";
-import { AuthenticatedUser } from "../../authentication-zitadel/decorators/authenticated-user.decorator";
 import { MembershipApplicationErrorFilter } from "../membership-application/common/membership-application-error.filter";
+import {
+  RegistrationCompletedStepResponseDto,
+  RegistrationFormStepWithDataResponseDto,
+  RegistrationFormStepWithoutDataResponseDto,
+  RegistrationLoginStepResponseDto,
+} from "./dto/registration-step.response.dto";
+import { RegistrationRequestDto } from "./dto/registration.request.dto";
+import { RegistrationErrorFilter } from "./registration-error.filter";
+import { RegistrationService } from "./registration.service";
 
 @Controller("registration")
 @ApiTags("registration")

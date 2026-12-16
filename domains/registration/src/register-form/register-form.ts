@@ -1,13 +1,16 @@
-import { Field } from "./fields/field.js";
-import { EmailField } from "./fields/email-field.js";
-import { FirstNameField } from "./fields/first-name-field.js";
-import { LastNameField } from "./fields/last-name-field.js";
-import { PasswordField } from "./fields/password-field.js";
-import { MobilePhoneField } from "./fields/mobile-phone-field.js";
-import { NicknameField } from "./fields/nickname-field.js";
+import { Membership, VOLUNTEER } from "../newcomer.js";
 import { BirthDateField } from "./fields/birth-date-field.js";
 import { CommentField } from "./fields/comment-field.js";
+import { EmailField } from "./fields/email-field.js";
+import { EULAField } from "./fields/EULA-field.js";
+import { Field } from "./fields/field.js";
+import { FirstNameField } from "./fields/first-name-field.js";
+import { LastNameField } from "./fields/last-name-field.js";
+import { MobilePhoneField } from "./fields/mobile-phone-field.js";
+import { NicknameField } from "./fields/nickname-field.js";
+import { PasswordField } from "./fields/password-field.js";
 import { TeamsField } from "./fields/teams-field.js";
+import { VolunteerCharterField } from "./fields/volunteer-charter-field.js";
 import {
   AccountStatus,
   accountStatuses,
@@ -15,9 +18,6 @@ import {
   FulfilledRegistration,
   Teams,
 } from "./fulfilled-registration.js";
-import { EULAField } from "./fields/EULA-field.js";
-import { VolunteerCharterField } from "./fields/volunteer-charter-field.js";
-import { Membership, VOLUNTEER } from "../newcomer.js";
 import { NotFulfilledRegistration } from "./registration.error.js";
 
 export class RegisterForm {

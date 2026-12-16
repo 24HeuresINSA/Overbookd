@@ -1,12 +1,12 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
+import { Adherent, Contribution, DONATOR, MEMBER } from "../contribution.js";
+import { InMemoryAdherents } from "./adherents.inmemory.js";
+import { NotFoundContribution } from "./edit-contribution.error.js";
+import { InMemoryEditContributions } from "./edit-contribution.inmemory.js";
 import {
   AdherentWithContribution,
   EditContribution,
 } from "./edit-contribution.js";
-import { InMemoryEditContributions } from "./edit-contribution.inmemory.js";
-import { Adherent, Contribution, DONATOR, MEMBER } from "../contribution.js";
-import { InMemoryAdherents } from "./adherents.inmemory.js";
-import { NotFoundContribution } from "./edit-contribution.error.js";
 
 const CURRENT_EDITION = 49;
 

@@ -43,14 +43,14 @@
 <script lang="ts" setup>
 import { USEFUL_LINKS_KEY } from "@overbookd/configuration";
 import { Edition } from "@overbookd/time";
+import { copyToClipboard } from "~/utils/clipboard";
+import { ECOUTE_EMAIL } from "~/utils/mail/mail.constant";
 import {
   CTMA_URL,
   OVERVIEW_URL,
   PREPROD_URL,
   WIKI_URL,
 } from "~/utils/navigation/url.constant";
-import { ECOUTE_EMAIL } from "~/utils/mail/mail.constant";
-import { copyToClipboard } from "~/utils/clipboard";
 
 type UsefulLinkAction = {
   label: string;

@@ -1,14 +1,14 @@
-import { Controller, Get, Post, Body, Param, UseFilters } from "@nestjs/common";
-import { ConfigurationService } from "./configuration.service";
-import { ConfigurationResponseDto } from "./dto/configuration.response.dto";
+import { Body, Controller, Get, Param, Post, UseFilters } from "@nestjs/common";
 import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { Configuration, ConfigurationKey } from "@overbookd/configuration";
-import { UpsertConfigurationDto } from "./dto/upsert-configuration.request.dto";
 import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
-import { VolunteerAvailabilityErrorFilter } from "../volunteer-availability/volunteer-availability-error.filter";
-import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
 import { AuthenticatedUser } from "../authentication-zitadel/decorators/authenticated-user.decorator";
 import { Public } from "../authentication-zitadel/decorators/public.decorator";
+import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
+import { VolunteerAvailabilityErrorFilter } from "../volunteer-availability/volunteer-availability-error.filter";
+import { ConfigurationService } from "./configuration.service";
+import { ConfigurationResponseDto } from "./dto/configuration.response.dto";
+import { UpsertConfigurationDto } from "./dto/upsert-configuration.request.dto";
 
 @Controller("configuration")
 @ApiTags("configuration")

@@ -1,9 +1,5 @@
-import type { LocationQuery } from "vue-router";
 import type { Team } from "@overbookd/team";
-import {
-  stringifyArrayQueryParam,
-  stringifyQueryParam,
-} from "~/utils/http/url-params.utils";
+import type { LocationQuery } from "vue-router";
 import {
   displayableCategories,
   type DisplayableCategory,
@@ -12,6 +8,10 @@ import {
   TaskPriorities,
   type TaskPriority,
 } from "~/utils/assignment/task-priority";
+import {
+  stringifyArrayQueryParam,
+  stringifyQueryParam,
+} from "~/utils/http/url-params.utils";
 import {
   COMPLETED_TASKS_QUERY_PARAM,
   HAS_ASSIGNED_FRIENDS_QUERY_PARAM,

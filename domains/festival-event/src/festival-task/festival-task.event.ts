@@ -1,3 +1,4 @@
+import type { FestivalTaskAction } from "@overbookd/festival-event-constants";
 import {
   APPROVED,
   ASSIGNMENT_STARTED,
@@ -7,7 +8,6 @@ import {
   REJECTED,
   RESET_REVIEW,
 } from "@overbookd/festival-event-constants";
-import type { FestivalTaskAction } from "@overbookd/festival-event-constants";
 import { Adherent } from "../common/adherent.js";
 import { getNameFromReviewer, Reviewer } from "../common/review.js";
 

@@ -1,3 +1,4 @@
+import { SHARED_MEAL_CLOSED } from "@overbookd/domain-events";
 import { OfferMeal, UpdateMealMenu } from "@overbookd/http";
 import {
   Adherent,
@@ -9,7 +10,6 @@ import {
   isPastMeal,
 } from "@overbookd/personal-account";
 import { DomainEventService } from "../domain-event/domain-event.service";
-import { SHARED_MEAL_CLOSED } from "@overbookd/domain-events";
 
 export class SharedMealService {
   constructor(

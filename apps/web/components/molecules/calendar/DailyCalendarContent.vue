@@ -29,9 +29,9 @@ import {
   type Hour,
   type IProvidePeriod,
 } from "@overbookd/time";
+import type { DisplayableCalendarEvent } from "~/utils/calendar/calendar.organizer";
 import type { DayPresenter } from "~/utils/calendar/day.presenter";
 import type { CalendarEvent } from "~/utils/calendar/event";
-import type { DisplayableCalendarEvent } from "~/utils/calendar/calendar.organizer";
 
 const props = defineProps({
   events: {

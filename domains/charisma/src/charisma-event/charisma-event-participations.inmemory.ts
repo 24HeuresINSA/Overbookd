@@ -1,12 +1,12 @@
+import { DateString } from "@overbookd/time";
 import {
-  Participation,
   CharismaEventParticipations,
   CreateParticipation,
-  ParticipantTakingPart,
   EditParticipation,
   Participant,
+  ParticipantTakingPart,
+  Participation,
 } from "./charisma-event";
-import { DateString } from "@overbookd/time";
 
 export class InMemoryCharismaEventParticipations implements CharismaEventParticipations {
   constructor(

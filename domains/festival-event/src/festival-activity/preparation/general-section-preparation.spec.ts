@@ -1,30 +1,30 @@
+import { REVIEWING } from "@overbookd/festival-event-constants";
+import { EndBeforeStart } from "@overbookd/time";
 import { beforeEach, describe, expect, it } from "vitest";
-import { PrepareFestivalActivity } from "./prepare-festival-activity.js";
+import { isDraft } from "../../festival-event.js";
 import {
   FestivalActivityError,
   TimeWindowAlreadyExists,
 } from "../festival-activity.error.js";
-import { EndBeforeStart } from "@overbookd/time";
-import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory.js";
-import {
-  baladeEnPoney,
-  escapeGame,
-  justDance,
-  pcSecurite,
-  qgOrga,
-  approvedByHumain,
-  publicApprovedByCommunication,
-  privateApprovedByCommunication,
-  validatedBySecu,
-  publicApprovedByHumain,
-} from "./preparation.test-utils.js";
-import { PrepareError } from "./prepare-in-review-festival-activity.js";
 import {
   friday11hToFriday15h,
   sunday14hToSunday18h,
 } from "../festival-activity.fake.js";
-import { isDraft } from "../../festival-event.js";
-import { REVIEWING } from "@overbookd/festival-event-constants";
+import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory.js";
+import {
+  approvedByHumain,
+  baladeEnPoney,
+  escapeGame,
+  justDance,
+  pcSecurite,
+  privateApprovedByCommunication,
+  publicApprovedByCommunication,
+  publicApprovedByHumain,
+  qgOrga,
+  validatedBySecu,
+} from "./preparation.test-utils.js";
+import { PrepareFestivalActivity } from "./prepare-festival-activity.js";
+import { PrepareError } from "./prepare-in-review-festival-activity.js";
 
 describe("General section of festival activity preparation", () => {
   let prepareFestivalActivity: PrepareFestivalActivity;

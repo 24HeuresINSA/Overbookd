@@ -1,6 +1,6 @@
-import { findPage } from "~/utils/navigation/find-page.utils";
 import { HOME_URL } from "@overbookd/web-page";
 import { playJauneAudioIfNeeded } from "~/utils/easter-egg/jaune-audio";
+import { findPage } from "~/utils/navigation/find-page.utils";
 
 export default defineNuxtRouteMiddleware((to) => {
   playJauneAudioIfNeeded(to);

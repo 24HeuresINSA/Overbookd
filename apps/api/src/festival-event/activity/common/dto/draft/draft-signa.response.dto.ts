@@ -1,11 +1,11 @@
 import { ApiProperty } from "@nestjs/swagger";
 import {
   FestivalActivityDraft,
-  Signage,
   Location,
+  Signage,
 } from "@overbookd/festival-event";
-import { UnlinkedSignageResponseDto } from "../signage.response.dto";
 import { LocationResponseDto } from "../../../../common/dto/location.response.dto";
+import { UnlinkedSignageResponseDto } from "../signage.response.dto";
 
 export type Signa = FestivalActivityDraft["signa"];
 export class SignaDto implements Signa {

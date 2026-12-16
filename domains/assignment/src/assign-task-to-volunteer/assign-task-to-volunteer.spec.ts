@@ -1,19 +1,9 @@
+import { HARD, PERSONNE, PLAIZIR, VIEUX } from "@overbookd/team-code";
 import { beforeAll, describe, expect, it } from "vitest";
-import {
-  fullyAssignedTask,
-  missingOnePlaizirTask,
-  missingTwoVieuxTask,
-  missingOneHardAndOneBenevoleTask,
-  missingOneAssigneeThenOneHardAndOneBenevoleTask,
-  missingOnePlaizirOrTwoVieuxOnStaggeredAssignmentsTask,
-  missingTwoVieuxDuring19hto20h,
-  fulfillAssignmentThenMissingOneHardTask,
-  missingOneHardAndAllVieuxDemandedTask,
-} from "./test-resources/task.fake.js";
-import { InMemoryTasks } from "./repositories/tasks.inmemory.js";
 import { AssignTaskToVolunteer } from "./assign-task-to-volunteer.js";
 import { AssignableVolunteer } from "./assignable-volunteer.js";
 import { InMemoryAssignableVolunteers } from "./repositories/assignable-volunteers.inmemory.js";
+import { InMemoryTasks } from "./repositories/tasks.inmemory.js";
 import {
   fulfilledAssignment,
   leaAsAvailableVolunteer,
@@ -23,7 +13,17 @@ import {
   missingTwoVieuxAssignment,
   noelAsAvailableVolunteer,
 } from "./test-resources/assign-task-to-volunteer.test.utils.js";
-import { HARD, PERSONNE, PLAIZIR, VIEUX } from "@overbookd/team-code";
+import {
+  fulfillAssignmentThenMissingOneHardTask,
+  fullyAssignedTask,
+  missingOneAssigneeThenOneHardAndOneBenevoleTask,
+  missingOneHardAndAllVieuxDemandedTask,
+  missingOneHardAndOneBenevoleTask,
+  missingOnePlaizirOrTwoVieuxOnStaggeredAssignmentsTask,
+  missingOnePlaizirTask,
+  missingTwoVieuxDuring19hto20h,
+  missingTwoVieuxTask,
+} from "./test-resources/task.fake.js";
 
 describe("Assign task to volunteer", () => {
   const taskList = [

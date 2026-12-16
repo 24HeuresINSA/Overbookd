@@ -1,9 +1,9 @@
+import { groupInventoryRecords } from "./group-inventory-record.js";
 import {
   InventoryGroupedRecord,
   InventoryRecord,
   InventoryRecordSearchOptions,
 } from "./inventory.js";
-import { groupInventoryRecords } from "./group-inventory-record.js";
 
 export type InventoryRecords = {
   findAll(): Promise<InventoryRecord[]>;

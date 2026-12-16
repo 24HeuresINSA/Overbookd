@@ -1,5 +1,4 @@
-import { Injectable, ForbiddenException } from "@nestjs/common";
-import { PrismaService } from "../prisma.service";
+import { ForbiddenException, Injectable } from "@nestjs/common";
 import {
   Configuration,
   ConfigurationKey,
@@ -7,6 +6,7 @@ import {
   canWriteConfiguration,
 } from "@overbookd/configuration";
 import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
+import { PrismaService } from "../prisma.service";
 
 @Injectable()
 export class ConfigurationService {

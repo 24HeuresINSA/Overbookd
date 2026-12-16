@@ -52,7 +52,7 @@
 import { ONE_SECOND_IN_MS } from "@overbookd/time";
 import { REGISTER_URL } from "@overbookd/web-page";
 import { useOidcUtils } from "~/composable/useOidcUtils";
-import { pickRandomBackground, GLASS } from "~/domain/login/pictures";
+import { GLASS, pickRandomBackground } from "~/domain/login/pictures";
 import { planJauneAudioPlay } from "~/utils/easter-egg/jaune-audio";
 
 definePageMeta({ layout: "unauthenticated" });

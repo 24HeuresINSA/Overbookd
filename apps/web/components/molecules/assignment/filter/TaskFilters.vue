@@ -86,17 +86,7 @@
 <script lang="ts" setup>
 import type { FestivalEventIdentifier } from "@overbookd/festival-event";
 import type { Team } from "@overbookd/team";
-import { isOrgaTaskMode } from "~/utils/assignment/mode";
-import {
-  displayableCategories,
-  type DisplayableCategory,
-} from "~/utils/assignment/task-category";
-import {
-  TaskPriorities,
-  type TaskPriority,
-} from "~/utils/assignment/task-priority";
 import { useDebounceFn } from "@vueuse/core";
-import { updateQueryParams } from "~/utils/http/url-params.utils";
 import {
   COMPLETED_TASKS_QUERY_PARAM,
   HAS_ASSIGNED_FRIENDS_QUERY_PARAM,
@@ -107,6 +97,16 @@ import {
   TASK_SEARCH_QUERY_PARAM,
 } from "~/utils/assignment/filters/assignment-filters.constant";
 import type { TaskAssignmentFilters } from "~/utils/assignment/filters/task-assignment.filter";
+import { isOrgaTaskMode } from "~/utils/assignment/mode";
+import {
+  displayableCategories,
+  type DisplayableCategory,
+} from "~/utils/assignment/task-category";
+import {
+  TaskPriorities,
+  type TaskPriority,
+} from "~/utils/assignment/task-priority";
+import { updateQueryParams } from "~/utils/http/url-params.utils";
 
 const route = useRoute();
 

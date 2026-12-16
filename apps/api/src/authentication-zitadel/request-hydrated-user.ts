@@ -1,13 +1,13 @@
-import { Permission } from "@overbookd/permission";
-import { ConnectedZitadelUser, ZitadelMetadata } from "./zitadel-types";
 import {
   OIDC_METADATA_CLAIMS,
   OIDC_ROLES_CLAIMS,
   OverbookdOidcRole,
   oidcRoles,
 } from "@overbookd/oidc";
+import { Permission } from "@overbookd/permission";
 import { isMobilePhoneNumberValid } from "@overbookd/registration";
 import { RawRequestUserData } from "./guards/zitadel.auth.guard";
+import { ConnectedZitadelUser, ZitadelMetadata } from "./zitadel-types";
 
 type ZitadelUserData = Omit<
   ConnectedZitadelUser,

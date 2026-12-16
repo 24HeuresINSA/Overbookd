@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
 import { GIF_MIME_TYPE, JPEG_MIME_TYPE, WEBP_MIME_TYPE } from "@overbookd/http";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { compressImage } from "./image.utils";
 
 vi.mock("wasm-webp", () => ({

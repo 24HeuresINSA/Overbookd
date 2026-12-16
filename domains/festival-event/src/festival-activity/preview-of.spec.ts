@@ -7,6 +7,7 @@ import {
   REVIEWING,
   VALIDATED,
 } from "@overbookd/festival-event-constants";
+import { CULTURE, PLAIZIR } from "@overbookd/team-code";
 import { describe, expect, it } from "vitest";
 import {
   InReviewPreview,
@@ -18,7 +19,6 @@ import {
 import { getFactory } from "./festival-activity.factory";
 import { faker, lea, lumiere, noel } from "./festival-activity.fake";
 import { previewOf } from "./preview-of";
-import { CULTURE, PLAIZIR } from "@overbookd/team-code";
 
 const festivalActivityFactory = getFactory();
 

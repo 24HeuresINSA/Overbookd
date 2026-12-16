@@ -65,21 +65,21 @@
 
 <script lang="ts" setup>
 import {
-  buildUserNameWithNickname,
-  type UserWithAccountStatus,
-} from "@overbookd/user";
-import type { TableHeaders } from "~/utils/vuetify/component-props";
-import {
-  matchingSearchItems,
-  type Searchable,
-} from "~/utils/search/search.utils";
-import { toSearchable } from "~/utils/search/searchable-user.utils";
-import {
   AFFECT_VOLUNTEER,
   VIEW_VOLUNTEER_DETAILS,
 } from "@overbookd/permission";
 import { HARD, PERSONNE, SOFT, VIEUX } from "@overbookd/team-code";
 import { Edition, formatDate } from "@overbookd/time";
+import {
+  buildUserNameWithNickname,
+  type UserWithAccountStatus,
+} from "@overbookd/user";
+import {
+  matchingSearchItems,
+  type Searchable,
+} from "~/utils/search/search.utils";
+import { toSearchable } from "~/utils/search/searchable-user.utils";
+import type { TableHeaders } from "~/utils/vuetify/component-props";
 
 const userStore = useUserStore();
 const layoutStore = useLayoutStore();

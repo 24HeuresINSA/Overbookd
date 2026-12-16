@@ -1,10 +1,10 @@
+export { ContributionError } from "./contribution.error.js";
+export { DONATOR, MEMBER, contributionTypes } from "./contribution.js";
 export type {
   Adherent,
   Contribution,
   ContributionType,
 } from "./contribution.js";
-export { MEMBER, DONATOR, contributionTypes } from "./contribution.js";
-export { ContributionError } from "./contribution.error.js";
 
 // PAY CONTRIBUTION
 export { PayContribution } from "./pay-contribution/pay-contribution.js";
@@ -23,14 +23,14 @@ export type {
 } from "./edit-contribution/edit-contribution.js";
 
 // SETTLE ALERTING
+export { SettleAlert } from "./settle-alerting/settle-alert.js";
 export type {
   IAlertAboutContribution,
   Summary,
 } from "./settle-alerting/settle-alert.js";
 export { SettleAlerting } from "./settle-alerting/settle-alerting.js";
 export type {
-  Permissions,
   Contributions,
   IDefineContribution,
+  Permissions,
 } from "./settle-alerting/settle-alerting.js";
-export { SettleAlert } from "./settle-alerting/settle-alert.js";

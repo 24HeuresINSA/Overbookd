@@ -82,16 +82,9 @@
 </template>
 
 <script lang="ts" setup>
-import type { Team } from "@overbookd/team";
-import { nextSortDirection, Sort } from "~/utils/sort/sort.utils";
-import { isOrgaTaskMode } from "~/utils/assignment/mode";
-import {
-  type FriendFilterKey,
-  friendFilters,
-} from "~/utils/assignment/filters/friend-filter.utils";
 import { SlugifyService } from "@overbookd/slugify";
+import type { Team } from "@overbookd/team";
 import { useDebounceFn } from "@vueuse/core";
-import { updateQueryParams } from "~/utils/http/url-params.utils";
 import {
   EXCLUDED_TEAMS_QUERY_PARAM,
   FRIEND_QUERY_PARAM,
@@ -99,6 +92,13 @@ import {
   SEARCH_VOLUNTEER_QUERY_PARAM,
 } from "~/utils/assignment/filters/assignment-filters.constant";
 import type { AssignmentVolunteersFilters } from "~/utils/assignment/filters/assignment-volunteers.filter";
+import {
+  type FriendFilterKey,
+  friendFilters,
+} from "~/utils/assignment/filters/friend-filter.utils";
+import { isOrgaTaskMode } from "~/utils/assignment/mode";
+import { updateQueryParams } from "~/utils/http/url-params.utils";
+import { nextSortDirection, Sort } from "~/utils/sort/sort.utils";
 
 const route = useRoute();
 
