@@ -3,7 +3,7 @@
   <div class="quick-filters">
     <v-btn
       text="Mes FAs"
-      :to="`${FA_URL}?adherent=${me?.id}`"
+      :to="`${FA_URL}?${AUTHOR_QUERY_PARAM}=${me?.id}`"
       variant="outlined"
       color="primary"
     />
@@ -11,7 +11,7 @@
       v-for="team in teamsWithActivities"
       :key="team.code"
       :text="`FAs de ${team.name}`"
-      :to="`${FA_URL}?team=${team.code}`"
+      :to="`${FA_URL}?${TEAM_QUERY_PARAM}=${team.code}`"
       variant="outlined"
       color="primary"
     />
@@ -151,7 +151,11 @@ import {
 } from "@overbookd/domain-events";
 import { FA_URL } from "@overbookd/web-page";
 import { DEFAULT_ITEMS_PER_PAGE } from "~/utils/vuetify/component-props";
-import { ITEMS_PER_PAGE_QUERY_PARAM } from "~/utils/festival-event/festival-event.constant";
+import {
+  ITEMS_PER_PAGE_QUERY_PARAM,
+  TEAM_QUERY_PARAM,
+  AUTHOR_QUERY_PARAM,
+} from "~/utils/festival-event/festival-event.constant";
 import { updateQueryParams } from "~/utils/http/url-params.utils";
 
 useHead({ title: "Fiches Activités" });
@@ -275,7 +279,7 @@ const filteredActivities = computed<PreviewFestivalActivity[]>(() => {
     team,
     status,
     search,
-    adherent,
+    author,
     needSupply,
     itemsPerPage: _,
     ...reviews
@@ -284,7 +288,7 @@ const filteredActivities = computed<PreviewFestivalActivity[]>(() => {
   return searchableActivities.value.filter((activity) => {
     return (
       filterActivityByTeam(team)(activity) &&
-      filterActivityByAdherent(adherent)(activity) &&
+      filterActivityByAdherent(author)(activity) &&
       filterActivityByStatus(status)(activity) &&
       filterActivityByNameAndId(search)(activity) &&
       filterActivityByReviews(reviews)(activity) &&

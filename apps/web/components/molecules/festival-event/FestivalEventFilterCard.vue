@@ -17,12 +17,12 @@
         @update:team="updateTeamParam"
       />
       <SearchUser
-        v-model="adherent"
-        :list="adherents"
-        label="Bénévole"
+        v-model="author"
+        :list="authors"
+        :label="authorLabel"
         clearable
         hide-details
-        @update:model-value="updateAdherentParam"
+        @update:model-value="updateAuthorParam"
       />
       <v-select
         v-model="status"
@@ -58,7 +58,7 @@ import type { FestivalEventStatus } from "~/utils/festival-event/festival-event.
 import { updateQueryParams } from "~/utils/http/url-params.utils";
 import { useDebouncedModel } from "~/composable/useDebouncedModel";
 import {
-  ADHERENT_QUERY_PARAM,
+  AUTHOR_QUERY_PARAM,
   SEARCH_QUERY_PARAM,
   STATUS_QUERY_PARAM,
   TEAM_QUERY_PARAM,
@@ -70,11 +70,9 @@ import {
 
 const userStore = useUserStore();
 
-const adherents = computed<User[]>(() => userStore.adherents);
-
 const search = defineModel<string>("search", { required: false });
 const team = defineModel<Team>("team", { required: false });
-const adherent = defineModel<User>("adherent", { required: false });
+const author = defineModel<User>("author", { required: false });
 const status = defineModel<FestivalEventStatus>("status", { required: false });
 
 const { identifier } = defineProps({
@@ -85,6 +83,13 @@ const { identifier } = defineProps({
 });
 
 const isActivity = computed<boolean>(() => identifier === "FA");
+
+const authors = computed<User[]>(() =>
+  isActivity.value ? userStore.activityAuthors : userStore.taskAuthors,
+);
+const authorLabel = computed<string>(() =>
+  isActivity.value ? "Responsable" : "Gestionnaire",
+);
 
 type StatusLabels = (
   | { key: FestivalActivity["status"]; label: FaStatusLabel }
@@ -111,8 +116,8 @@ const searchField = useDebouncedModel<string | undefined>(
 const updateTeamParam = (team?: Team) => {
   updateQueryParams(TEAM_QUERY_PARAM, team?.code);
 };
-const updateAdherentParam = (adherent?: User) => {
-  updateQueryParams(ADHERENT_QUERY_PARAM, adherent?.id);
+const updateAuthorParam = (author?: User) => {
+  updateQueryParams(AUTHOR_QUERY_PARAM, author?.id);
 };
 const updateStatusParam = (status: FestivalEventStatus | null) => {
   updateQueryParams(STATUS_QUERY_PARAM, status);

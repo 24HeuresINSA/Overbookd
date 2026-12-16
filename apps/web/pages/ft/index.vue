@@ -3,7 +3,7 @@
   <div class="quick-filters">
     <v-btn
       text="Mes FTs"
-      :to="`${FT_URL}?adherent=${me?.id}`"
+      :to="`${FT_URL}?${AUTHOR_QUERY_PARAM}=${me?.id}`"
       variant="outlined"
       color="primary"
     />
@@ -11,7 +11,7 @@
       v-for="team in teamsWithTasks"
       :key="team.code"
       :text="`FTs de ${team.name}`"
-      :to="`${FT_URL}?team=${team.code}`"
+      :to="`${FT_URL}?${TEAM_QUERY_PARAM}=${team.code}`"
       variant="outlined"
       color="primary"
     />
@@ -141,7 +141,11 @@ import {
 import { getPreviewReviewerStatus } from "~/utils/festival-event/festival-task/festival-task.utils";
 import { FT_URL } from "@overbookd/web-page";
 import { DEFAULT_ITEMS_PER_PAGE } from "~/utils/vuetify/component-props";
-import { ITEMS_PER_PAGE_QUERY_PARAM } from "~/utils/festival-event/festival-event.constant";
+import {
+  ITEMS_PER_PAGE_QUERY_PARAM,
+  TEAM_QUERY_PARAM,
+  AUTHOR_QUERY_PARAM,
+} from "~/utils/festival-event/festival-event.constant";
 import { updateQueryParams } from "~/utils/http/url-params.utils";
 import { useLiveNotification } from "~/composable/useLiveNotification";
 import {
@@ -268,7 +272,7 @@ const filteredTasks = computed<PreviewFestivalTask[]>(() => {
     team,
     status,
     search,
-    adherent,
+    author,
     reviewer,
     itemsPerPage: _,
     ...reviews
@@ -276,7 +280,7 @@ const filteredTasks = computed<PreviewFestivalTask[]>(() => {
   return searchableTasks.value.filter((task) => {
     return (
       filterTaskByTeam(team)(task) &&
-      filterTaskByAdministrator(adherent)(task) &&
+      filterTaskByAdministrator(author)(task) &&
       filterTaskByStatus(status)(task) &&
       filterTaskByNameAndId(search)(task) &&
       filterTaskByReviews(reviews)(task) &&

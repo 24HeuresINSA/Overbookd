@@ -51,6 +51,14 @@ export class UserRepository {
     return HttpClient.get<User[]>(`${this.basePath}/adherents`);
   }
 
+  static getActivityAuthors() {
+    return HttpClient.get<User[]>(`${this.basePath}/activity-authors`);
+  }
+
+  static getTaskAuthors() {
+    return HttpClient.get<User[]>(`${this.basePath}/task-authors`);
+  }
+
   static getAllPersonalAccountConsumers() {
     return HttpClient.get<Consumer[]>(
       `${this.basePath}/personal-account-consumers`,

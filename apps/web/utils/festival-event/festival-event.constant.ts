@@ -13,7 +13,7 @@ import {
 } from "@overbookd/festival-event-constants";
 
 export const SEARCH_QUERY_PARAM = "search";
-export const ADHERENT_QUERY_PARAM = "adherent";
+export const AUTHOR_QUERY_PARAM = "author";
 export const TEAM_QUERY_PARAM = "team";
 export const STATUS_QUERY_PARAM = "status";
 export const REVIEWER_QUERY_PARAM = "reviewer";

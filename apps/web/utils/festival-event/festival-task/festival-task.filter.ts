@@ -12,7 +12,7 @@ import type { Team } from "@overbookd/team";
 import type { LocationQuery } from "vue-router";
 import { findTaskReviewerStatusByString } from "./festival-task.utils";
 import {
-  ADHERENT_QUERY_PARAM,
+  AUTHOR_QUERY_PARAM,
   ITEMS_PER_PAGE_QUERY_PARAM,
   REVIEWER_QUERY_PARAM,
   SEARCH_QUERY_PARAM,
@@ -30,7 +30,7 @@ export type TaskReviewsFilter = {
 export type TaskFilters = TaskReviewsFilter & {
   search?: string;
   team?: Team;
-  adherent?: User;
+  author?: User;
   status?: FestivalTask["status"];
   reviewer?: User;
   itemsPerPage?: number;
@@ -40,7 +40,7 @@ export class TaskFilterBuilder {
   static getFromRouteQuery(query: LocationQuery): TaskFilters {
     const search = this.extractQueryParamsValue(query, SEARCH_QUERY_PARAM);
     const team = this.extractQueryParamsValue(query, TEAM_QUERY_PARAM);
-    const adherent = this.extractQueryParamsValue(query, ADHERENT_QUERY_PARAM);
+    const author = this.extractQueryParamsValue(query, AUTHOR_QUERY_PARAM);
     const status = this.extractQueryParamsValue(query, STATUS_QUERY_PARAM);
     const reviewer = this.extractQueryParamsValue(query, REVIEWER_QUERY_PARAM);
     const itemsPerPage = this.extractQueryParamsValue(
@@ -54,7 +54,7 @@ export class TaskFilterBuilder {
     return {
       ...search,
       ...team,
-      ...adherent,
+      ...author,
       ...status,
       ...reviewer,
       ...itemsPerPage,
@@ -80,12 +80,12 @@ export class TaskFilterBuilder {
         const team = teamStore.getTeamByCode(teamCode);
         return team ? { team } : {};
       }
-      case ADHERENT_QUERY_PARAM: {
-        const adherentId = stringifyQueryParam(params.adherent);
-        const defaultId = isNaN(+adherentId) ? 0 : +adherentId;
+      case AUTHOR_QUERY_PARAM: {
+        const authorId = stringifyQueryParam(params.author);
+        const defaultId = isNaN(+authorId) ? 0 : +authorId;
         const userStore = useUserStore();
-        const adherent = userStore.adherents.find(({ id }) => id === defaultId);
-        return adherent ? { adherent } : {};
+        const author = userStore.taskAuthors.find(({ id }) => id === defaultId);
+        return author ? { author } : {};
       }
       case STATUS_QUERY_PARAM: {
         const statusString = stringifyQueryParam(params.status);
@@ -96,7 +96,9 @@ export class TaskFilterBuilder {
         const reviewerId = stringifyQueryParam(params.reviewer);
         const defaultId = isNaN(+reviewerId) ? 0 : +reviewerId;
         const userStore = useUserStore();
-        const reviewer = userStore.adherents.find(({ id }) => id === defaultId);
+        const reviewer = userStore.volunteers.find(
+          ({ id }) => id === defaultId,
+        );
         return reviewer ? { reviewer } : {};
       }
       case ITEMS_PER_PAGE_QUERY_PARAM: {

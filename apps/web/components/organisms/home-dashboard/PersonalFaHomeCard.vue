@@ -25,7 +25,9 @@
           <FestivalEventReviewerChips :preview="item" />
         </v-list-item>
         <v-list-item v-if="myActivities.length > MAX_ACTIVITIES">
-          <NuxtLink :to="`${FA_URL}?adherent=${currentAdherent?.id}`">
+          <NuxtLink
+            :to="`${FA_URL}?${AUTHOR_QUERY_PARAM}=${currentAdherent?.id}`"
+          >
             <v-btn
               text="Voir mes FAs"
               color="secondary"
@@ -57,6 +59,7 @@ import {
 } from "@overbookd/festival-event-constants";
 import type { User } from "@overbookd/user";
 import { FA_URL } from "@overbookd/web-page";
+import { AUTHOR_QUERY_PARAM } from "~/utils/festival-event/festival-event.constant";
 
 const myStore = useMyStore();
 const faStore = useFestivalActivityStore();

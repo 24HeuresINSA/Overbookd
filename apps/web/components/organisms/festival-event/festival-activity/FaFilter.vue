@@ -2,7 +2,7 @@
   <FestivalEventFilterCard
     v-model:search="filters.search"
     v-model:team="filters.team"
-    v-model:adherent="filters.adherent"
+    v-model:author="filters.author"
     v-model:status="filters.status"
   >
     <template #additional-filters>
@@ -126,7 +126,9 @@ const updateFilters = () => {
   filters.value = ActivityFilterBuilder.getFromRouteQuery(route.query);
 };
 onMounted(async () => {
-  if (userStore.adherents.length === 0) await userStore.fetchAdherents();
+  if (userStore.activityAuthors.length === 0) {
+    await userStore.fetchActivityAuthors();
+  }
   updateFilters();
 });
 watch(() => route.query, updateFilters);

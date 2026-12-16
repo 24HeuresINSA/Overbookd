@@ -23,6 +23,8 @@ type State = {
   volunteers: UserPersonalData[];
   volunteersWithAssignmentStats: VolunteerWithAssignmentStats[];
   adherents: User[];
+  activityAuthors: User[];
+  taskAuthors: User[];
   allUsers: UserWithAccountStatus[];
   potentialFriends: User[];
   myFriends: Friend[];
@@ -36,6 +38,8 @@ export const useUserStore = defineStore("user", {
     volunteers: [],
     volunteersWithAssignmentStats: [],
     adherents: [],
+    activityAuthors: [],
+    taskAuthors: [],
     allUsers: [],
     potentialFriends: [],
     myFriends: [],
@@ -68,6 +72,18 @@ export const useUserStore = defineStore("user", {
       const res = await UserRepository.getAdherents();
       if (isHttpError(res)) return;
       this.adherents = res;
+    },
+
+    async fetchActivityAuthors() {
+      const res = await UserRepository.getActivityAuthors();
+      if (isHttpError(res)) return;
+      this.activityAuthors = res;
+    },
+
+    async fetchTaskAuthors() {
+      const res = await UserRepository.getTaskAuthors();
+      if (isHttpError(res)) return;
+      this.taskAuthors = res;
     },
 
     async fetchAllVolunteersWithAssignmentStats() {

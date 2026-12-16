@@ -201,8 +201,9 @@ const instructions = computed<FestivalTaskWithConflicts["instructions"]>(
 
 const contact = ref<Contact | undefined>();
 
-userStore.fetchAdherents();
 const adherents = computed<User[]>(() => userStore.adherents);
+if (adherents.value.length === 0) userStore.fetchAdherents();
+
 const potentialContacts = computed<User[]>(() => {
   return adherents.value.filter((adherent) => {
     return !instructions.value.contacts.some(
