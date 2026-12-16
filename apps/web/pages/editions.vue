@@ -2,31 +2,33 @@
   <DesktopPageTitle />
   <div class="editions">
     <div class="editions__toolbar">
-      <v-btn-toggle
-        v-model="displayMode"
-        color="primary"
-        density="comfortable"
-        mandatory
-      >
-        <v-btn
-          :value="TABLE"
-          icon="mdi-view-list"
-          aria-label="Affichage tableau"
-          title="Affichage tableau"
-        />
-        <v-btn
-          :value="CARDS"
-          icon="mdi-view-grid"
-          aria-label="Affichage cartes"
-          title="Affichage cartes"
-        />
-      </v-btn-toggle>
       <v-btn
         :text="startNextLabel"
         prepend-icon="mdi-rocket-launch"
         color="primary"
         @click="isStartDialogOpen = true"
       />
+      <v-btn-toggle
+        v-model="displayMode"
+        color="primary"
+        class="editions__display-toggle"
+        mandatory
+      >
+        <v-btn
+          :value="CARDS"
+          icon="mdi-view-grid"
+          aria-label="Affichage cartes"
+          title="Affichage cartes"
+          :rounded="false"
+        />
+        <v-btn
+          :value="TABLE"
+          icon="mdi-view-list"
+          aria-label="Affichage tableau"
+          title="Affichage tableau"
+          :rounded="false"
+        />
+      </v-btn-toggle>
     </div>
 
     <v-card v-if="displayMode === TABLE">
@@ -145,6 +147,11 @@ const isStartDialogOpen = ref<boolean>(false);
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
+  }
+
+  &__display-toggle {
+    height: 42px !important;
+    border: 1px solid rgba(var(--v-border-color), 0.3);
   }
 
   &__identity {
