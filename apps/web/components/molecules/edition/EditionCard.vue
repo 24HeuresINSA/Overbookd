@@ -1,7 +1,11 @@
 <template>
   <v-card class="edition-card" @click="emit('click')">
     <v-card-title class="edition-card__identity">
-      <EditionLogo :edition="edition.id" :size="150" />
+      <EditionLogo
+        :edition="edition.id"
+        :size="150"
+        class="edition-card__logo"
+      />
       <span class="edition-card__name">{{ editionLabel(edition) }}</span>
     </v-card-title>
     <v-card-subtitle opacity="1" class="edition-card__details">
@@ -42,6 +46,11 @@ const emit = defineEmits(["click"]);
     align-items: center;
     gap: 8px;
     padding-top: 16px;
+  }
+
+  // v-avatar rounds itself with a class: override it for logos and numbers alike
+  &__logo {
+    border-radius: 20px !important;
   }
 
   &__name {
