@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { JSON } from "@overbookd/http";
 import { apiFetch } from "./api-fetch";
 
@@ -12,6 +12,10 @@ vi.mock("../../composable/useOidcUtils", () => ({
 }));
 
 describe("apiFetch error handling", () => {
+  beforeEach(() => {
+    vi.stubGlobal("useEditionStore", () => ({ selectedId: undefined }));
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
     notifyFailure.mockReset();
