@@ -1,3 +1,14 @@
+## [4.11.1](https://gitlab.com/24-heures-insa/overbookd-mono/compare/v4.11.0...v4.11.1) (2026-12-16)
+
+### Bug Fixes
+
+* **festival-event:** use FA & FT authors in filters [#2868](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2868) ([fc875c9](https://gitlab.com/24-heures-insa/overbookd-mono/commit/fc875c91f875bfff0d4f05f963a21c8f5140c1c1))
+* **multi-planning:** arrow shortcuts override horizontal scroll [#2722](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2722) ([a5438bc](https://gitlab.com/24-heures-insa/overbookd-mono/commit/a5438bc58a115bcbc11db83ae34138b29a95e22c))
+
+### Refactor
+
+* **registration:** use v-form and v-model instead of computed in registration form [#2826](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2826) ([585700e](https://gitlab.com/24-heures-insa/overbookd-mono/commit/585700e7f04b9ddf8cedd425ad1fec0f8de531de))
+
 ## [4.11.0](https://gitlab.com/24-heures-insa/overbookd-mono/compare/v4.10.0...v4.11.0) (2026-12-14)
 
 ### Features
