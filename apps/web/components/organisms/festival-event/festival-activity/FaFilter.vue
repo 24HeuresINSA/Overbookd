@@ -15,7 +15,6 @@
           v-model="filters[reviewer.code]"
           color="primary"
           class="review-filter"
-          group
           @update:model-value="updateReviewerParams(reviewer.code, $event)"
         >
           <v-icon size="small" class="review-filter__icon">

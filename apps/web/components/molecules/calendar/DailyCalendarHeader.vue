@@ -137,8 +137,6 @@ const isToday = computed<boolean>(() => {
     height: 20px;
     padding: 0 10px !important;
     margin: 0 !important;
-    background-color: rgb(var(--v-theme-error));
-    color: rgb(var(--v-theme-on-error));
     display: flex;
     align-items: center;
     overflow: hidden;

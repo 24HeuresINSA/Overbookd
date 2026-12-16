@@ -2,9 +2,11 @@
   <v-card class="signage">
     <v-btn
       class="close-btn"
+      variant="flat"
       icon="mdi-close"
       aria-label="Fermer"
       title="Fermer"
+      density="compact"
       @click="close"
     />
     <img :src="image" :alt="`${signage.name} image`" />
@@ -45,15 +47,15 @@ const close = () => emit("close");
 
 <style lang="scss" scoped>
 .signage {
-  padding: 20px;
+  padding: 10px;
   img {
     max-width: 95vw;
     max-height: 90vh;
   }
   .close-btn {
     position: absolute;
-    top: 3px;
-    right: 3px;
+    top: 8px;
+    right: 8px;
   }
 }
 </style>

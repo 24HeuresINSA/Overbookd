@@ -14,7 +14,7 @@
     @update:search="searchCategory"
   >
     <template #item="{ props, item }">
-      <v-list-item v-bind="props" :title="item.name" :subtitle="item.path" />
+      <v-list-item v-bind="props" :subtitle="item.path" />
     </template>
   </v-autocomplete>
 </template>
