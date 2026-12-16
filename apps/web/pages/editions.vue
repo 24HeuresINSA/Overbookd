@@ -76,7 +76,7 @@
 
   <v-dialog
     :model-value="editedEdition !== undefined"
-    max-width="600"
+    max-width="800"
     @update:model-value="close"
   >
     <EditionFormDialogCard

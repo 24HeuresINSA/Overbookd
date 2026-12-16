@@ -1,59 +1,80 @@
 <template>
   <DialogCard @close="close">
-    <template #title>{{ editionOrdinal(edition.id) }} édition</template>
+    <template #title
+      >Modifier la {{ editionOrdinal(edition.id) }} édition</template
+    >
+    <template #subtitle>{{ festivalYearOf(edition) }}</template>
     <template #content>
-      <div class="edition-form__logo">
-        <EditionLogo :edition="edition.id" :size="96" />
-        <div class="edition-form__logo-side">
-          <EditionStatusChips :edition="edition" />
+      <div class="edition-form">
+        <div class="edition-logo-field">
+          <EditionLogo
+            :edition="edition.id"
+            :size="150"
+            class="edition-logo-field__logo"
+          />
+          <EditionStatusChips
+            :edition="edition"
+            class="edition-logo-field__chips"
+          />
           <v-file-input
             :accept="IMAGE_EXTENSIONS"
             label="Changer le logo"
-            prepend-icon="mdi-image-edit"
+            prepend-icon=""
+            prepend-inner-icon="mdi-image-edit"
             density="compact"
             hide-details
+            class="edition-logo-field__input"
             @update:model-value="uploadLogo"
           />
         </div>
+
+        <div class="edition-fields">
+          <v-text-field
+            v-model="name"
+            label="Nom personnalisé"
+            :placeholder="editionLabel({ ...edition, name: null })"
+            persistent-placeholder
+            :maxlength="EDITION_NAME_MAX_LENGTH"
+            counter
+            clearable
+          />
+          <template v-if="isCurrent">
+            <div class="edition-row">
+              <DateField
+                v-model="orgaWeekStart"
+                label="Lundi de la semaine orga"
+              />
+              <DateField v-model="eventStart" label="Vendredi de la manif" />
+            </div>
+            <p v-if="areDatesInvalid" class="text-error">
+              La semaine orga doit commencer avant la manif.
+            </p>
+          </template>
+          <template v-else>
+            <v-switch
+              v-model="isReadOnly"
+              label="Lecture seule"
+              color="primary"
+              hint="Déverrouillée, l'édition peut être corrigée par les admins et ses hards. Ses transactions restent figées."
+              persistent-hint
+            />
+            <v-switch
+              v-model="isHidden"
+              label="Masquée"
+              color="primary"
+              hint="Seul·es les admins et les gestionnaires d'éditions la voient."
+              persistent-hint
+            />
+          </template>
+        </div>
       </div>
-      <v-text-field
-        v-model="name"
-        label="Nom personnalisé"
-        :placeholder="editionLabel({ ...edition, name: null })"
-        :maxlength="EDITION_NAME_MAX_LENGTH"
-        counter
-        clearable
-      />
-      <div v-if="isCurrent" class="edition-form__dates">
-        <DateField v-model="orgaWeekStart" label="Lundi de la semaine orga" />
-        <DateField v-model="eventStart" label="Vendredi de la manif" />
-      </div>
-      <p v-if="areDatesInvalid" class="text-error">
-        La semaine orga doit commencer avant la manif.
-      </p>
-      <template v-if="!isCurrent">
-        <v-switch
-          v-model="isReadOnly"
-          label="Lecture seule"
-          color="primary"
-          hint="Déverrouillée, l'édition peut être corrigée par les admins et ses hards. Ses transactions restent figées."
-          persistent-hint
-        />
-        <v-switch
-          v-model="isHidden"
-          label="Masquée"
-          color="primary"
-          hint="Seul·es les admins et les gestionnaires d'éditions la voient."
-          persistent-hint
-        />
-      </template>
     </template>
     <template #actions>
       <v-btn
-        text="Enregistrer"
-        prepend-icon="mdi-content-save"
+        text="Enregistrer les modifications"
         color="primary"
         size="large"
+        :loading="loading"
         :disabled="areDatesInvalid"
         @click="save"
       />
@@ -65,6 +86,7 @@
 import {
   EDITION_NAME_MAX_LENGTH,
   type EditionSettings,
+  festivalYearOf,
 } from "@overbookd/edition";
 import {
   API_IMAGE_MAX_SIZE,
@@ -115,7 +137,9 @@ const haveDatesChanged = (): boolean =>
   eventStart.value.getTime() !== props.edition.eventStart?.getTime() ||
   orgaWeekStart.value.getTime() !== props.edition.orgaWeekStart?.getTime();
 
+const loading = ref<boolean>(false);
 const save = async () => {
+  loading.value = true;
   const settings = changedSettings();
   if (Object.keys(settings).length > 0) {
     await editionStore.configure(props.edition.id, settings);
@@ -126,6 +150,7 @@ const save = async () => {
       orgaWeekStart: orgaWeekStart.value,
     });
   }
+  loading.value = false;
   close();
 };
 
@@ -141,24 +166,53 @@ const uploadLogo = async (file: File | File[]) => {
 
 <style lang="scss" scoped>
 .edition-form {
-  &__logo {
-    display: flex;
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  @media screen and (max-width: $mobile-max-width) {
+    flex-direction: column;
     align-items: center;
     gap: 16px;
-    margin-bottom: 16px;
   }
+}
 
-  &__logo-side {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+.edition-logo-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 180px;
+  flex-shrink: 0;
+  // v-avatar rounds itself with a class: override it for logos and numbers alike
+  &__logo {
+    border-radius: 20px !important;
+  }
+  &__chips {
+    justify-content: center;
+  }
+  &__input {
+    width: 100%;
+  }
+}
+
+.edition-fields {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.edition-row {
+  display: flex;
+  gap: 20px;
+  > * {
     flex: 1;
   }
-
-  &__dates {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+  @media screen and (max-width: $mobile-max-width) {
+    flex-direction: column;
+    gap: 5px;
   }
 }
 </style>
