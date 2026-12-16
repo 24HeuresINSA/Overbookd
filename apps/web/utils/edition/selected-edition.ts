@@ -1,3 +1,4 @@
+// Per tab: each tab browses its own edition and keeps it on refresh
 const SELECTED_EDITION_KEY = "overbookd-edition";
 
 export function parseEditionId(value: string | null): number | undefined {
@@ -6,10 +7,10 @@ export function parseEditionId(value: string | null): number | undefined {
 }
 
 export function readSelectedEdition(): number | undefined {
-  return parseEditionId(localStorage.getItem(SELECTED_EDITION_KEY));
+  return parseEditionId(sessionStorage.getItem(SELECTED_EDITION_KEY));
 }
 
 export function saveSelectedEdition(id: number | undefined) {
-  if (id === undefined) localStorage.removeItem(SELECTED_EDITION_KEY);
-  else localStorage.setItem(SELECTED_EDITION_KEY, id.toString());
+  if (id === undefined) sessionStorage.removeItem(SELECTED_EDITION_KEY);
+  else sessionStorage.setItem(SELECTED_EDITION_KEY, id.toString());
 }
