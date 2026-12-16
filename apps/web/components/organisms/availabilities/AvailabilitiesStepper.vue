@@ -106,17 +106,6 @@ import {
 import { DayPresenter } from "~/utils/calendar/day.presenter";
 import { useEventListener } from "@vueuse/core";
 
-const BASE_CALENDAR_STEPS: CalendarStep[] = [
-  CalendarEventPeriods.preManif,
-  CalendarEventPeriods.manif,
-  CalendarEventPeriods.postManif,
-];
-const EXTENDED_CALENDAR_STEPS: CalendarStep[] = [
-  ...CalendarEventPeriods.collages,
-  CalendarEventPeriods.prePreManif,
-  ...BASE_CALENDAR_STEPS,
-];
-
 const LEGEND = [
   { label: "Sélectionné", className: "selected" },
   { label: "Sauvegardé", className: "validated" },
@@ -133,8 +122,18 @@ const mobileStepDayIndex = ref<number>(0);
 const isDesktop = computed<boolean>(() => layoutStore.isDesktop);
 
 const calendarSteps = computed<CalendarStep[]>(() => {
+  const baseSteps = [
+    CalendarEventPeriods.preManif,
+    CalendarEventPeriods.manif,
+    CalendarEventPeriods.postManif,
+  ];
   const canViewExtended = myStore.can(ENTER_EXTENDED_AVAILABILITITES);
-  return canViewExtended ? EXTENDED_CALENDAR_STEPS : BASE_CALENDAR_STEPS;
+  if (!canViewExtended) return baseSteps;
+  return [
+    ...CalendarEventPeriods.collages,
+    CalendarEventPeriods.prePreManif,
+    ...baseSteps,
+  ];
 });
 const stepDays = computed<DayPresenter[]>(() => {
   const calendarStep = calendarSteps.value.at(step.value - 1);

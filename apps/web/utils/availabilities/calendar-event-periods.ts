@@ -33,11 +33,10 @@ export class CalendarEventPeriods {
   }
 
   public static get collages(): CalendarStep[] {
-    if (!CalendarEventPeriods.startCollage) return [];
-    const collagePeriod = Period.init({
-      start: CalendarEventPeriods.startCollage.date,
-      end: CalendarEventPeriods.removeDays(12).date,
-    });
+    const start = CalendarEventPeriods.startCollage?.date;
+    const end = CalendarEventPeriods.removeDays(12).date;
+    if (!start || start >= end) return [];
+    const collagePeriod = Period.init({ start, end });
 
     const weeklyPeriods = collagePeriod.splitWithInterval(Duration.ONE_WEEK);
 
