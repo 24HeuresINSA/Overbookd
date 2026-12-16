@@ -17,12 +17,12 @@
         @update:team="updateTeamParam"
       />
       <SearchUser
-        v-model="writer"
-        :list="writers"
+        v-model="author"
+        :list="authors"
         label="Bénévole"
         clearable
         hide-details
-        @update:model-value="updateWriterParam"
+        @update:model-value="updateAuthorParam"
       />
       <v-select
         v-model="status"
@@ -58,7 +58,7 @@ import type { FestivalEventStatus } from "~/utils/festival-event/festival-event.
 import { updateQueryParams } from "~/utils/http/url-params.utils";
 import { useDebouncedModel } from "~/composable/useDebouncedModel";
 import {
-  WRITER_QUERY_PARAM,
+  AUTHOR_QUERY_PARAM,
   SEARCH_QUERY_PARAM,
   STATUS_QUERY_PARAM,
   TEAM_QUERY_PARAM,
@@ -72,7 +72,7 @@ const userStore = useUserStore();
 
 const search = defineModel<string>("search", { required: false });
 const team = defineModel<Team>("team", { required: false });
-const writer = defineModel<User>("writer", { required: false });
+const author = defineModel<User>("author", { required: false });
 const status = defineModel<FestivalEventStatus>("status", { required: false });
 
 const { identifier } = defineProps({
@@ -84,8 +84,8 @@ const { identifier } = defineProps({
 
 const isActivity = computed<boolean>(() => identifier === "FA");
 
-const writers = computed<User[]>(() =>
-  isActivity.value ? userStore.activityWriters : userStore.taskWriters,
+const authors = computed<User[]>(() =>
+  isActivity.value ? userStore.activityAuthors : userStore.taskAuthors,
 );
 
 type StatusLabels = (
@@ -113,8 +113,8 @@ const searchField = useDebouncedModel<string | undefined>(
 const updateTeamParam = (team?: Team) => {
   updateQueryParams(TEAM_QUERY_PARAM, team?.code);
 };
-const updateWriterParam = (writer?: User) => {
-  updateQueryParams(WRITER_QUERY_PARAM, writer?.id);
+const updateAuthorParam = (author?: User) => {
+  updateQueryParams(AUTHOR_QUERY_PARAM, author?.id);
 };
 const updateStatusParam = (status: FestivalEventStatus | null) => {
   updateQueryParams(STATUS_QUERY_PARAM, status);

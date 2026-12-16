@@ -3,7 +3,7 @@
   <div class="quick-filters">
     <v-btn
       text="Mes FTs"
-      :to="`${FT_URL}?${WRITER_QUERY_PARAM}=${me?.id}`"
+      :to="`${FT_URL}?${AUTHOR_QUERY_PARAM}=${me?.id}`"
       variant="outlined"
       color="primary"
     />
@@ -144,7 +144,7 @@ import { DEFAULT_ITEMS_PER_PAGE } from "~/utils/vuetify/component-props";
 import {
   ITEMS_PER_PAGE_QUERY_PARAM,
   TEAM_QUERY_PARAM,
-  WRITER_QUERY_PARAM,
+  AUTHOR_QUERY_PARAM,
 } from "~/utils/festival-event/festival-event.constant";
 import { updateQueryParams } from "~/utils/http/url-params.utils";
 import { useLiveNotification } from "~/composable/useLiveNotification";
@@ -272,7 +272,7 @@ const filteredTasks = computed<PreviewFestivalTask[]>(() => {
     team,
     status,
     search,
-    writer,
+    author,
     reviewer,
     itemsPerPage: _,
     ...reviews
@@ -280,7 +280,7 @@ const filteredTasks = computed<PreviewFestivalTask[]>(() => {
   return searchableTasks.value.filter((task) => {
     return (
       filterTaskByTeam(team)(task) &&
-      filterTaskByAdministrator(writer)(task) &&
+      filterTaskByAdministrator(author)(task) &&
       filterTaskByStatus(status)(task) &&
       filterTaskByNameAndId(search)(task) &&
       filterTaskByReviews(reviews)(task) &&

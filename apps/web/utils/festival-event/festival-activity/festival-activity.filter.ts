@@ -11,7 +11,7 @@ import type { Team } from "@overbookd/team";
 import type { LocationQuery } from "vue-router";
 import { findActivityReviewerStatusByString } from "./festival-activity.utils";
 import {
-  WRITER_QUERY_PARAM,
+  AUTHOR_QUERY_PARAM,
   ITEMS_PER_PAGE_QUERY_PARAM,
   NEED_SUPPLY_QUERY_PARAM,
   SEARCH_QUERY_PARAM,
@@ -41,7 +41,7 @@ export type ActivityReviewsFilter = {
 export type ActivityFilters = ActivityReviewsFilter & {
   search?: string;
   team?: Team;
-  writer?: User;
+  author?: User;
   status?: FestivalActivity["status"];
   needSupply?: boolean;
   itemsPerPage?: number;
@@ -51,7 +51,7 @@ export class ActivityFilterBuilder {
   static getFromRouteQuery(query: LocationQuery): ActivityFilters {
     const search = this.extractQueryParamsValue(query, SEARCH_QUERY_PARAM);
     const team = this.extractQueryParamsValue(query, TEAM_QUERY_PARAM);
-    const writer = this.extractQueryParamsValue(query, WRITER_QUERY_PARAM);
+    const author = this.extractQueryParamsValue(query, AUTHOR_QUERY_PARAM);
     const status = this.extractQueryParamsValue(query, STATUS_QUERY_PARAM);
     const needSupply = this.extractQueryParamsValue(
       query,
@@ -75,7 +75,7 @@ export class ActivityFilterBuilder {
     return {
       ...search,
       ...team,
-      ...writer,
+      ...author,
       ...status,
       ...needSupply,
       ...itemsPerPage,
@@ -105,14 +105,14 @@ export class ActivityFilterBuilder {
         const team = teamStore.getTeamByCode(teamCode);
         return team ? { team } : {};
       }
-      case WRITER_QUERY_PARAM: {
-        const writerId = stringifyQueryParam(params.writer);
-        const defaultId = isNaN(+writerId) ? 0 : +writerId;
+      case AUTHOR_QUERY_PARAM: {
+        const authorId = stringifyQueryParam(params.author);
+        const defaultId = isNaN(+authorId) ? 0 : +authorId;
         const userStore = useUserStore();
-        const writer = userStore.activityWriters.find(
+        const author = userStore.activityAuthors.find(
           ({ id }) => id === defaultId,
         );
-        return writer ? { writer } : {};
+        return author ? { author } : {};
       }
       case STATUS_QUERY_PARAM: {
         const statusString = stringifyQueryParam(params.status);

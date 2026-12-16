@@ -26,7 +26,7 @@
         </v-list-item>
         <v-list-item v-if="myTasks.length > MAX_TASKS">
           <NuxtLink
-            :to="`${FT_URL}?${WRITER_QUERY_PARAM}=${currentAdherent?.id}`"
+            :to="`${FT_URL}?${AUTHOR_QUERY_PARAM}=${currentAdherent?.id}`"
           >
             <v-btn
               text="Voir mes FTs"
@@ -60,7 +60,7 @@ import {
 } from "@overbookd/festival-event-constants";
 import type { User } from "@overbookd/user";
 import { FT_URL } from "@overbookd/web-page";
-import { WRITER_QUERY_PARAM } from "~/utils/festival-event/festival-event.constant";
+import { AUTHOR_QUERY_PARAM } from "~/utils/festival-event/festival-event.constant";
 
 const myStore = useMyStore();
 const ftStore = useFestivalTaskStore();

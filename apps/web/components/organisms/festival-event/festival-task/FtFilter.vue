@@ -2,7 +2,7 @@
   <FestivalEventFilterCard
     v-model:search="filters.search"
     v-model:team="filters.team"
-    v-model:writer="filters.writer"
+    v-model:author="filters.author"
     v-model:status="filters.status"
     identifier="FT"
   >
@@ -68,8 +68,8 @@ const updateFilters = () => {
 onMounted(async () => {
   await Promise.all([
     userStore.fetchVolunteers(),
-    userStore.taskWriters.length === 0
-      ? userStore.fetchTaskWriters()
+    userStore.taskAuthors.length === 0
+      ? userStore.fetchTaskAuthors()
       : undefined,
   ]);
   updateFilters();

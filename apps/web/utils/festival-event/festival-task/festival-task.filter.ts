@@ -12,7 +12,7 @@ import type { Team } from "@overbookd/team";
 import type { LocationQuery } from "vue-router";
 import { findTaskReviewerStatusByString } from "./festival-task.utils";
 import {
-  WRITER_QUERY_PARAM,
+  AUTHOR_QUERY_PARAM,
   ITEMS_PER_PAGE_QUERY_PARAM,
   REVIEWER_QUERY_PARAM,
   SEARCH_QUERY_PARAM,
@@ -30,7 +30,7 @@ export type TaskReviewsFilter = {
 export type TaskFilters = TaskReviewsFilter & {
   search?: string;
   team?: Team;
-  writer?: User;
+  author?: User;
   status?: FestivalTask["status"];
   reviewer?: User;
   itemsPerPage?: number;
@@ -40,7 +40,7 @@ export class TaskFilterBuilder {
   static getFromRouteQuery(query: LocationQuery): TaskFilters {
     const search = this.extractQueryParamsValue(query, SEARCH_QUERY_PARAM);
     const team = this.extractQueryParamsValue(query, TEAM_QUERY_PARAM);
-    const writer = this.extractQueryParamsValue(query, WRITER_QUERY_PARAM);
+    const author = this.extractQueryParamsValue(query, AUTHOR_QUERY_PARAM);
     const status = this.extractQueryParamsValue(query, STATUS_QUERY_PARAM);
     const reviewer = this.extractQueryParamsValue(query, REVIEWER_QUERY_PARAM);
     const itemsPerPage = this.extractQueryParamsValue(
@@ -54,7 +54,7 @@ export class TaskFilterBuilder {
     return {
       ...search,
       ...team,
-      ...writer,
+      ...author,
       ...status,
       ...reviewer,
       ...itemsPerPage,
@@ -80,12 +80,12 @@ export class TaskFilterBuilder {
         const team = teamStore.getTeamByCode(teamCode);
         return team ? { team } : {};
       }
-      case WRITER_QUERY_PARAM: {
-        const writerId = stringifyQueryParam(params.writer);
-        const defaultId = isNaN(+writerId) ? 0 : +writerId;
+      case AUTHOR_QUERY_PARAM: {
+        const authorId = stringifyQueryParam(params.author);
+        const defaultId = isNaN(+authorId) ? 0 : +authorId;
         const userStore = useUserStore();
-        const writer = userStore.taskWriters.find(({ id }) => id === defaultId);
-        return writer ? { writer } : {};
+        const author = userStore.taskAuthors.find(({ id }) => id === defaultId);
+        return author ? { author } : {};
       }
       case STATUS_QUERY_PARAM: {
         const statusString = stringifyQueryParam(params.status);

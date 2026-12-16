@@ -3,16 +3,44 @@ import {
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common";
-import { PrismaService } from "../prisma.service";
-import { retrievePermissions } from "../team/utils/permissions";
+import { AssignmentEvent } from "@overbookd/assignment";
+import { Charisma } from "@overbookd/charisma";
+import { OverbookdOidcRole, oidcRoles } from "@overbookd/oidc";
+import {
+  BE_AFFECTED,
+  HAVE_PERSONAL_ACCOUNT,
+  MANAGE_ADMINS,
+  MANAGE_USERS,
+  Permission,
+} from "@overbookd/permission";
+import { Balance } from "@overbookd/personal-account";
+import { ForgetMember } from "@overbookd/registration";
+import { ADMIN, INVITE, PERSONNE } from "@overbookd/team-code";
+import { Edition, OverDate } from "@overbookd/time";
 import {
   MyUserInformation,
   Profile,
   User,
   UserPersonalData,
-  UserWithAccountStatus,
   UserUpdateForm,
+  UserWithAccountStatus,
 } from "@overbookd/user";
+import { toPlanningEventFromAssignment } from "../assignment/common/repository/planning.prisma";
+import { selectPlanningEventFor } from "../assignment/common/repository/planning.query";
+import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
+import {
+  MinimalCharismaPeriod,
+  SELECT_CHARISMA_PERIOD,
+} from "../common/query/charisma.query";
+import { IS_NOT_DELETED } from "../common/query/not-deleted.query";
+import { SELECT_TRANSACTIONS_FOR_BALANCE } from "../common/query/transaction.query";
+import {
+  SELECT_TEAM_CODES,
+  SELECT_USER_IDENTIFIER,
+} from "../common/query/user.query";
+import { PrismaService } from "../prisma.service";
+import { extractTeamCodes } from "../team/team.utils";
+import { retrievePermissions } from "../team/utils/permissions";
 import {
   Consumer,
   DatabaseConsumer,
@@ -25,36 +53,7 @@ import {
   SELECT_USER_PERSONAL_DATA_FOR_USER_MANAGER,
   hasPermission,
 } from "./user.query";
-import {
-  BE_AFFECTED,
-  HAVE_PERSONAL_ACCOUNT,
-  MANAGE_ADMINS,
-  MANAGE_USERS,
-  PAY_CONTRIBUTION,
-  Permission,
-} from "@overbookd/permission";
-import { AssignmentEvent } from "@overbookd/assignment";
-import { selectPlanningEventFor } from "../assignment/common/repository/planning.query";
-import { toPlanningEventFromAssignment } from "../assignment/common/repository/planning.prisma";
-import { SELECT_TRANSACTIONS_FOR_BALANCE } from "../common/query/transaction.query";
-import { Balance } from "@overbookd/personal-account";
-import {
-  SELECT_TEAM_CODES,
-  SELECT_USER_IDENTIFIER,
-} from "../common/query/user.query";
-import { IS_NOT_DELETED } from "../common/query/not-deleted.query";
-import {
-  MinimalCharismaPeriod,
-  SELECT_CHARISMA_PERIOD,
-} from "../common/query/charisma.query";
-import { extractTeamCodes } from "../team/team.utils";
-import { Charisma } from "@overbookd/charisma";
-import { ADMIN, INVITE, PERSONNE } from "@overbookd/team-code";
-import { OverbookdOidcRole, oidcRoles } from "@overbookd/oidc";
-import { Edition, OverDate } from "@overbookd/time";
 import { ZitadelService } from "./zitadel.service";
-import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
-import { ForgetMember } from "@overbookd/registration";
 
 @Injectable()
 export class UserService {
@@ -267,10 +266,6 @@ export class UserService {
       teams: teams.map(({ teamCode }) => teamCode),
       hasMembershipApplication: _count.membershipApplications > 0,
     }));
-  }
-
-  getAdherents(): Promise<User[]> {
-    return this.getUsersWithPermission(PAY_CONTRIBUTION);
   }
 
   getUsersWithPermission(permission: Permission): Promise<User[]> {

@@ -5,54 +5,50 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseEnumPipe,
   ParseIntPipe,
   Patch,
   Post,
   Put,
   UseFilters,
 } from "@nestjs/common";
+import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from "@nestjs/swagger";
 import {
-  ApiBearerAuth,
-  ApiBody,
-  ApiParam,
-  ApiResponse,
-  ApiTags,
-} from "@nestjs/swagger";
-import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
-import { UpdateUserRequestDto } from "./dto/update-user.request.dto";
+  AFFECT_TEAM,
+  HAVE_PERSONAL_ACCOUNT,
+  MANAGE_CONFIG,
+  MANAGE_USERS,
+  PAY_CONTRIBUTION,
+  READ_FA,
+  READ_FT,
+  VIEW_PLANNING,
+  VIEW_VOLUNTEER,
+  WRITE_FA,
+  WRITE_FT,
+} from "@overbookd/permission";
 import {
   MyUserInformation,
   User,
   UserPersonalData,
   UserWithAccountStatus,
 } from "@overbookd/user";
-import { UserService } from "./user.service";
-import { UserPersonalDataResponseDto } from "./dto/user-personal-data.response.dto";
-import { MyUserInformationResponseDto } from "./dto/my-user-information.response.dto";
-import {
-  AFFECT_TEAM,
-  HAVE_PERSONAL_ACCOUNT,
-  MANAGE_CONFIG,
-  MANAGE_USERS,
-  Permission,
-  permissions,
-  VIEW_PLANNING,
-  VIEW_VOLUNTEER,
-} from "@overbookd/permission";
-import { TeamService } from "../team/team.service";
-import { UpdateProfileRequestDto } from "./dto/update-profile.request.dto";
-import { Consumer } from "./user.model";
-import { ConsumerResponseDto } from "./dto/consumer.response.dto";
-import { ForgetMemberErrorFilter } from "../registration/index/registration-error.filter";
+import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
+import { AssignmentEventResponseDto } from "../assignment/common/dto/assignment-event.response.dto";
+import { AuthenticatedUser } from "../authentication-zitadel/decorators/authenticated-user.decorator";
+import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
+import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
 import { UserIdentifierResponseDto } from "../common/dto/user-identifier.response.dto";
+import { ForgetMemberErrorFilter } from "../registration/index/registration-error.filter";
+import { TeamService } from "../team/team.service";
+import { ConsumerResponseDto } from "./dto/consumer.response.dto";
+import { MyUserInformationResponseDto } from "./dto/my-user-information.response.dto";
+import { UpdateProfileRequestDto } from "./dto/update-profile.request.dto";
+import { UpdateUserRequestDto } from "./dto/update-user.request.dto";
+import { UserPersonalDataResponseDto } from "./dto/user-personal-data.response.dto";
 import { UserWithAccountStatusResponseDto } from "./dto/user-with-account-status.response.dto";
 import { PlanningTaskResponseDto } from "./planning/dto/planning-task.response.dto";
 import { PlanningService } from "./planning/planning.service";
-import { AssignmentEventResponseDto } from "../assignment/common/dto/assignment-event.response.dto";
-import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
-import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
-import { AuthenticatedUser } from "../authentication-zitadel/decorators/authenticated-user.decorator";
+import { Consumer } from "./user.model";
+import { UserService } from "./user.service";
 
 @Controller("users")
 @ApiTags("users")
@@ -110,26 +106,31 @@ export class UserController {
     isArray: true,
   })
   getAdherents(): Promise<User[]> {
-    return this.userService.getAdherents();
+    return this.userService.getUsersWithPermission(PAY_CONTRIBUTION);
   }
 
-  @Get("with-permission/:permission")
-  @Permissions(VIEW_VOLUNTEER)
+  @Get("activity-authors")
+  @Permissions(READ_FA)
   @ApiResponse({
     status: 200,
-    description: "Get all users with the given permission",
+    description: "Get all users who can write festival activities",
     type: UserIdentifierResponseDto,
     isArray: true,
   })
-  @ApiParam({
-    name: "permission",
-    description: "Permission the users must have",
-    enum: permissions,
+  getActivityAuthors(): Promise<User[]> {
+    return this.userService.getUsersWithPermission(WRITE_FA);
+  }
+
+  @Get("task-authors")
+  @Permissions(READ_FT)
+  @ApiResponse({
+    status: 200,
+    description: "Get all users who can write festival tasks",
+    type: UserIdentifierResponseDto,
+    isArray: true,
   })
-  getUsersWithPermission(
-    @Param("permission", new ParseEnumPipe(permissions)) permission: Permission,
-  ): Promise<User[]> {
-    return this.userService.getUsersWithPermission(permission);
+  getTaskAuthors(): Promise<User[]> {
+    return this.userService.getUsersWithPermission(WRITE_FT);
   }
 
   @Get("all")
