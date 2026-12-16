@@ -19,7 +19,7 @@
       <SearchUser
         v-model="author"
         :list="authors"
-        label="Bénévole"
+        :label="authorLabel"
         clearable
         hide-details
         @update:model-value="updateAuthorParam"
@@ -86,6 +86,9 @@ const isActivity = computed<boolean>(() => identifier === "FA");
 
 const authors = computed<User[]>(() =>
   isActivity.value ? userStore.activityAuthors : userStore.taskAuthors,
+);
+const authorLabel = computed<string>(() =>
+  isActivity.value ? "Responsable" : "Gestionnaire",
 );
 
 type StatusLabels = (
