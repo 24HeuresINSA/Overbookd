@@ -50,22 +50,31 @@
               La semaine orga doit commencer avant la manif.
             </p>
           </template>
-          <template v-else>
-            <v-switch
-              v-model="isReadOnly"
-              label="Lecture seule"
-              color="primary"
-              hint="Déverrouillée, l'édition peut être corrigée par les admins et ses hards. Ses transactions restent figées."
-              persistent-hint
-            />
-            <v-switch
-              v-model="isHidden"
-              label="Masquée"
-              color="primary"
-              hint="Seul·es les admins et les gestionnaires d'éditions la voient."
-              persistent-hint
-            />
-          </template>
+          <div v-else class="edition-row">
+            <v-sheet border rounded="lg" class="edition-option">
+              <v-switch
+                v-model="isReadOnly"
+                label="Lecture seule"
+                color="primary"
+                hide-details
+              />
+              <p class="edition-option__hint">
+                Déverrouillée, l'édition peut être corrigée par les admins et
+                ses hards. Ses transactions restent figées.
+              </p>
+            </v-sheet>
+            <v-sheet border rounded="lg" class="edition-option">
+              <v-switch
+                v-model="isHidden"
+                label="Masquée"
+                color="primary"
+                hide-details
+              />
+              <p class="edition-option__hint">
+                Seul·es les admins et les gestionnaires d'éditions la voient.
+              </p>
+            </v-sheet>
+          </div>
         </div>
       </div>
     </template>
@@ -202,6 +211,14 @@ const uploadLogo = async (file: File | File[]) => {
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+
+.edition-option {
+  padding: 4px 16px 12px;
+  &__hint {
+    font-size: 0.85rem;
+    opacity: 0.7;
+  }
 }
 
 .edition-row {
