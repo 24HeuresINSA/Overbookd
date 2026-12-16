@@ -23,6 +23,8 @@ export const opacityVariables = {
   "high-emphasis-opacity": 0.98,
   "medium-emphasis-opacity": 0.95,
   "theme-overlay-multiplier": 0.1, // For SideNav selected item background
+  "shadow-key-opacity": 0.2,
+  "shadow-ambient-opacity": 0.1,
 };
 
 export const statusColors = {

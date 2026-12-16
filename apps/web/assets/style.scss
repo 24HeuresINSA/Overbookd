@@ -1,6 +1,102 @@
 @use "sass:color";
 @use "~/assets/variables.scss" as *;
 
+// Same order as Vuetify, in case this file is loaded before Vuetify styles
+@layer vuetify-core, vuetify-components, vuetify-overrides, vuetify-utilities,
+vuetify-final;
+
+// Vuetify 3 global reset, removed in Vuetify 4 (snippet from the upgrade guide)
+@layer vuetify-core.reset {
+  * {
+    padding: 0;
+    margin: 0;
+  }
+
+  a:active,
+  a:hover {
+    outline-width: 0;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: monospace;
+  }
+
+  pre {
+    font-size: 1em;
+  }
+
+  small {
+    font-size: 80%;
+  }
+
+  sub,
+  sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+
+  sub {
+    bottom: -0.25em;
+  }
+
+  sup {
+    top: -0.5em;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    background-color: transparent;
+    border-style: none;
+  }
+
+  select {
+    -moz-appearance: none;
+    -webkit-appearance: none;
+  }
+
+  legend {
+    display: table;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+@layer vuetify-overrides {
+  .v-btn {
+    text-transform: uppercase;
+  }
+
+  .v-card {
+    border-radius: $main-page-border-radius;
+    margin: $card-margin;
+    padding: 5px;
+  }
+
+  .v-alert {
+    border-radius: $main-page-border-radius;
+    margin: $card-margin;
+  }
+
+  .v-btn,
+  .v-btn-toggle,
+  .v-field,
+  .v-stepper,
+  .v-stepper-header {
+    border-radius: $field-border-radius;
+  }
+}
+
 .desktop-only {
   @media screen and (max-width: $mobile-max-width) {
     display: none !important;
@@ -79,7 +175,6 @@
     }
   }
 
-  &.ready,
   &.ready_to_assign {
     background-color: $ready-color;
     color: white;
@@ -165,7 +260,7 @@
         color: white;
       }
 
-      &.v-chip--clickable:hover {
+      &.v-chip--link:hover {
         background-color: color.adjust($color: $conflict-also-requested-by-ft-color,
             $lightness: -5%);
       }
@@ -179,7 +274,7 @@
         color: black;
       }
 
-      &.v-chip--clickable:hover {
+      &.v-chip--link:hover {
         background-color: color.adjust($color: $conflict-not-available-for-ft-color,
             $lightness: -5%);
       }
@@ -193,41 +288,11 @@
         color: white;
       }
 
-      &.v-chip--clickable:hover {
+      &.v-chip--link:hover {
         background-color: color.adjust($color: $conflict-already-assigned,
             $lightness: -5%);
       }
     }
-  }
-}
-
-.stats-card {
-  @include background-color-by-status();
-}
-
-.shift {
-  height: 5px;
-  position: absolute;
-  left: -1px;
-  right: 0;
-  pointer-events: none;
-
-  &.theme--dark {
-    &.shift-night {
-      background-color: beige;
-    }
-  }
-
-  &-party {
-    background-color: purple;
-  }
-
-  &-night {
-    background-color: black;
-  }
-
-  &-day {
-    background-color: darksalmon;
   }
 }
 

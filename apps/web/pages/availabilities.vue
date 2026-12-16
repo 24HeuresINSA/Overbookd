@@ -7,7 +7,7 @@
       rounded="xl"
     >
       <v-expansion-panel value="informations">
-        <v-expansion-panel-title class="text-h6">
+        <v-expansion-panel-title class="text-title-large">
           <v-icon icon="mdi-information-outline" class="mr-2" />
           Comment remplir mes dispos ?
         </v-expansion-panel-title>

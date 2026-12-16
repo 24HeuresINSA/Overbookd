@@ -79,7 +79,7 @@ const max = computed<number>(() => {
 });
 
 const options = computed(() => {
-  const textColor = theme.current.value.colors["on-surface"];
+  const textColor = theme.current.value.colors["on-surface"] as string;
   const gridColor = `${textColor}1A`;
 
   return {
