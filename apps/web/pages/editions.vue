@@ -58,22 +58,12 @@
     </v-card>
 
     <div v-else class="editions__cards">
-      <v-card
+      <EditionCard
         v-for="edition in editionStore.editions"
         :key="edition.id"
-        class="edition-card"
+        :edition="edition"
         @click="open(edition)"
-      >
-        <EditionLogo :edition="edition.id" :size="72" />
-        <div class="edition-card__details">
-          <h3>{{ editionLabel(edition) }}</h3>
-          <p>
-            {{ editionOrdinal(edition.id) }} · {{ festivalYearOf(edition) }}
-          </p>
-          <p class="text-medium-emphasis">{{ formatEventStart(edition) }}</p>
-          <EditionStatusChips :edition="edition" />
-        </div>
-      </v-card>
+      />
     </div>
   </div>
 
@@ -165,21 +155,9 @@ const isStartDialogOpen = ref<boolean>(false);
 
   &__cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(250px, 320px));
     gap: $card-gap;
-  }
-}
-
-.edition-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px;
-
-  &__details {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    justify-content: center;
   }
 }
 </style>

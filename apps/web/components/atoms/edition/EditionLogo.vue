@@ -7,7 +7,11 @@
     class="edition-logo"
   />
   <v-avatar v-else :size="size" color="primary" class="edition-logo">
-    <span class="edition-logo__number">{{ edition }}</span>
+    <span
+      class="edition-logo__number"
+      :style="{ fontSize: `${size * 0.4}px` }"
+      >{{ edition }}</span
+    >
   </v-avatar>
 </template>
 
@@ -31,7 +35,6 @@ const logo = computed<string | undefined>(
 
 <style scoped>
 .edition-logo__number {
-  font-size: 0.75rem;
   font-weight: 700;
 }
 </style>
