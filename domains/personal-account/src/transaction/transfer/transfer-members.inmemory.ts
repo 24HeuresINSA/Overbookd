@@ -1,5 +1,5 @@
 import { HAVE_PERSONAL_ACCOUNT, Permission } from "@overbookd/permission";
-import { Member, TransferMembers } from "./transfer.js";
+import { Member, TransferMembers } from "./transfer";
 
 type StoredMember = {
   id: number;

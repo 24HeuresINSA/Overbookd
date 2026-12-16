@@ -1,8 +1,8 @@
 import { IProvidePeriod } from "@overbookd/time";
-import { BreakPeriod } from "../../break-periods/break-periods.js";
-import { AssignableVolunteer } from "../assignable-volunteer.js";
-import { AssignmentIdentifier } from "../assignment.js";
-import { TaskCategorizedForPlanning } from "../task.js";
+import { BreakPeriod } from "../../break-periods/break-periods";
+import { AssignableVolunteer } from "../assignable-volunteer";
+import { AssignmentIdentifier } from "../assignment";
+import { TaskCategorizedForPlanning } from "../task";
 
 export type PlanningEventTask = Omit<
   TaskCategorizedForPlanning,

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { AssignVolunteerToTask } from "./assign-volunteer-to-task.js";
+import { AssignVolunteerToTask } from "./assign-volunteer-to-task";
 import {
   leaAssignee,
   leaExpected,
   noelAssignee,
   noelExpected,
-} from "./assign-volunteer-to-task.test-utils.js";
-import { InMemoryVolunteers } from "./volunteers.inmemory.js";
+} from "./assign-volunteer-to-task.test-utils";
+import { InMemoryVolunteers } from "./volunteers.inmemory";
 
 describe("Assign volunteer to task", () => {
   const volunteers = new InMemoryVolunteers([leaAssignee, noelAssignee]);

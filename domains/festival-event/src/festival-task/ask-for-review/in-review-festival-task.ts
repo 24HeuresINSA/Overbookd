@@ -4,20 +4,20 @@ import {
   REJECTED,
   REVIEWING,
 } from "@overbookd/festival-event-constants";
-import { Adherent } from "../../common/adherent.js";
-import { FestivalTaskKeyEvents } from "../festival-task.event.js";
+import { Adherent } from "../../common/adherent";
 import {
   Draft,
   FestivalActivity,
   FestivalTask,
   InReview,
   Refused,
-} from "../festival-task.js";
-import { AskForReviewError } from "./ask-for-review.error.js";
+} from "../festival-task";
+import { FestivalTaskKeyEvents } from "../festival-task.event";
+import { AskForReviewError } from "./ask-for-review.error";
 import {
   InReviewSpecification,
   WithoutStatus,
-} from "./in-review-specification.js";
+} from "./in-review-specification";
 
 const NO_SUPPLY_REQUEST_TASK_REVIEWS = {
   elec: NOT_ASKING_TO_REVIEW,

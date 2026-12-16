@@ -1,4 +1,4 @@
-import { SignageType } from "./signage.js";
+import { SignageType } from "./signage";
 
 export type SignageForm = {
   name: string;

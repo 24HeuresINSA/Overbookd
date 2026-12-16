@@ -1,6 +1,6 @@
 import { Period } from "@overbookd/time";
-import { Assignee, Assignment, TeamDemanded } from "../../assignment.js";
-import { AssignmentSummaryFactory } from "./assignment-summary.factory.js";
+import { Assignee, Assignment, TeamDemanded } from "../../assignment";
+import { AssignmentSummaryFactory } from "./assignment-summary.factory";
 
 type InitAssignment = {
   assignmentPeriod: Period;

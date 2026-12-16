@@ -1,7 +1,7 @@
 import { Category } from "@overbookd/festival-event-constants";
 import { IProvidePeriod, Period } from "@overbookd/time";
-import { FriendCount } from "../friends.js";
-import { Volunteer } from "../volunteer.js";
+import { FriendCount } from "../friends";
+import { Volunteer } from "../volunteer";
 
 export type AssignableVolunteer = Volunteer & {
   totalAssignmentDuration: number;

@@ -1,1 +1,1 @@
-export { Money } from "./money.js";
+export { Money } from "./money";

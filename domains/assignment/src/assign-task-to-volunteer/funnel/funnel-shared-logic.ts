@@ -1,17 +1,17 @@
-import { AssignableVolunteer } from "../assignable-volunteer.js";
-import { Assignment, TeamDemanded, isMemberOf } from "../assignment.js";
+import { AssignableVolunteer } from "../assignable-volunteer";
+import { Assignment, TeamDemanded, isMemberOf } from "../assignment";
 import {
   Candidate,
   CandidateFulfillingDemand,
   IDefineCandidate,
   isFulfillingDemand,
-} from "./candidate.js";
+} from "./candidate";
 import {
   FulfillDemand,
   FunnelRepositories,
   IActAsFunnel,
   IStartupFunnel,
-} from "./funnel.js";
+} from "./funnel";
 
 export abstract class CommonFunnel implements IActAsFunnel {
   protected constructor(

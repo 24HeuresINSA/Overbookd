@@ -3,29 +3,29 @@ import {
   REJECTED,
   REVIEWING,
 } from "@overbookd/festival-event-constants";
-import { Adherent } from "../../common/adherent.js";
-import { ReadyForReviewError } from "../../common/ready-for-review.error.js";
+import { Adherent } from "../../common/adherent";
+import { ReadyForReviewError } from "../../common/ready-for-review.error";
 import {
   ActivityReviewer,
   InReviewReviews,
   RefusedReviews,
   Reviewer,
-} from "../../common/review.js";
-import { FestivalActivityKeyEvents } from "../festival-activity.event.js";
+} from "../../common/review";
 import {
   FestivalActivity,
   InReview,
   Refused,
   Reviewable,
-} from "../festival-activity.js";
+} from "../festival-activity";
+import { FestivalActivityKeyEvents } from "../festival-activity.event";
 import {
   ActivityGeneralSpecification,
   PublicActivityGeneralSpecification,
   PublicGeneral,
-} from "./specifications/general-section-specification.js";
-import { ActivityInChargeSpecification } from "./specifications/in-charge-section-specification.js";
-import { ActivityInquirySpecification } from "./specifications/inquiry-section-specification.js";
-import { ActivitySignaSpecification } from "./specifications/signa-section-specification.js";
+} from "./specifications/general-section-specification";
+import { ActivityInChargeSpecification } from "./specifications/in-charge-section-specification";
+import { ActivityInquirySpecification } from "./specifications/inquiry-section-specification";
+import { ActivitySignaSpecification } from "./specifications/signa-section-specification";
 
 type MandatoryReviews<T extends Reviewer<"FA">> = Record<T, typeof REVIEWING>;
 

@@ -1,8 +1,8 @@
 import { DRAFT } from "@overbookd/festival-event-constants";
 import { numberGenerator } from "@overbookd/list";
-import { Adherent } from "../../common/adherent.js";
-import { FestivalActivityKeyEvents } from "../festival-activity.event.js";
-import { Draft, FestivalActivity } from "../festival-activity.js";
+import { Adherent } from "../../common/adherent";
+import { Draft, FestivalActivity } from "../festival-activity";
+import { FestivalActivityKeyEvents } from "../festival-activity.event";
 
 export type FestivalActivityCreationForm = {
   name: string;

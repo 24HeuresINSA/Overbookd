@@ -1,6 +1,6 @@
-import { TaskNotFoundError } from "../../assignment.error.js";
-import { Tasks } from "../assign-task-to-volunteer.js";
-import { Task } from "../task.js";
+import { TaskNotFoundError } from "../../assignment.error";
+import { Tasks } from "../assign-task-to-volunteer";
+import { Task } from "../task";
 
 export class InMemoryTasks implements Tasks {
   constructor(private tasks: Task[] = []) {}

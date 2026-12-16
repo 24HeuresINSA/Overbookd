@@ -1,4 +1,4 @@
-import { Membership, STAFF } from "../newcomer.js";
+import { Membership, STAFF } from "../newcomer";
 
 function readableMembership(membership: Membership): string {
   return membership === STAFF ? "orga" : "bénévole";

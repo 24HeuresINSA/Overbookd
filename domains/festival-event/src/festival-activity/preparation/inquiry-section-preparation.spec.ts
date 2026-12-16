@@ -15,11 +15,11 @@ import {
   AssignDriveInDraft,
   InquiryAlreadyExists,
   InquiryNotFound,
-} from "../../common/inquiry-request.error.js";
-import { AlreadyApprovedBy } from "../../common/review.error.js";
-import { readablePeriodFrom } from "../../common/time-window.js";
-import { isDraft } from "../../festival-event.js";
-import { TimeWindowAlreadyExists } from "../festival-activity.error.js";
+} from "../../common/inquiry-request.error";
+import { AlreadyApprovedBy } from "../../common/review.error";
+import { readablePeriodFrom } from "../../common/time-window";
+import { isDraft } from "../../festival-event";
+import { TimeWindowAlreadyExists } from "../festival-activity.error";
 import {
   cinqGuirlandeLED,
   deuxMarteaux,
@@ -32,9 +32,9 @@ import {
   sunday14hToSunday18h,
   troisTables,
   uneMultiprise3Prises,
-} from "../festival-activity.fake.js";
-import { WithInquiries } from "../sections/inquiry.js";
-import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory.js";
+} from "../festival-activity.fake";
+import { WithInquiries } from "../sections/inquiry";
+import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory";
 import {
   approvedByAllInquiryOwners,
   approvedByAllInquiryOwnersWithoutRequest,
@@ -56,18 +56,18 @@ import {
   refusedByBarrieresWithMatosApproved,
   refusedByCommunicationWithMatosApproved,
   refusedByElecWithoutInquiryApproval,
-} from "./preparation.test-utils.js";
-import { PrepareFestivalActivity } from "./prepare-festival-activity.js";
+} from "./preparation.test-utils";
+import { PrepareFestivalActivity } from "./prepare-festival-activity";
 import {
   PrepareError,
   findInquiryApproversToResetOnTimeWindowsUpdate,
-} from "./prepare-in-review-festival-activity.js";
+} from "./prepare-in-review-festival-activity";
 import {
   AlreadyInitialized,
   CantRemoveLastRequest,
   CantRemoveLastTimeWindow,
   NotYetInitialized,
-} from "./section-aggregates/inquiries.js";
+} from "./section-aggregates/inquiries";
 
 const branleCanisse = {
   slug: "branle-canisse",

@@ -6,7 +6,7 @@ import {
 } from "@overbookd/festival-event-constants";
 import { HUMAIN, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
 import { beforeEach, describe, expect, it } from "vitest";
-import { ReadyForReviewError } from "../../common/ready-for-review.error.js";
+import { ReadyForReviewError } from "../../common/ready-for-review.error";
 import {
   approvedByElecRejectedByMatos,
   flashMobOnJustDance,
@@ -24,13 +24,13 @@ import {
   withNoTeamTask,
   withoutAnyMobilization,
   withSomeMobilizationsWithoutRequest,
-} from "../festival-task.fake.js";
-import { george, lea, noel } from "../festival-task.test-util.js";
-import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory.js";
-import { FestivalTaskTranslator } from "../volunteer-conflicts.js";
-import { InMemoryAskForReviewTasks } from "./ask-for-review-tasks.inmemory.js";
-import { AskForReview, isReviewer } from "./ask-for-review.js";
-import { InMemoryReviewers } from "./reviewers.inmemory.js";
+} from "../festival-task.fake";
+import { george, lea, noel } from "../festival-task.test-util";
+import { FestivalTaskTranslator } from "../volunteer-conflicts";
+import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory";
+import { AskForReview, isReviewer } from "./ask-for-review";
+import { InMemoryAskForReviewTasks } from "./ask-for-review-tasks.inmemory";
+import { InMemoryReviewers } from "./reviewers.inmemory";
 
 describe("Festival Task - ask for review", () => {
   let askForReview: AskForReview;

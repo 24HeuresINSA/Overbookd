@@ -1,17 +1,16 @@
 import { CULTURE, HUMAIN, PLAIZIR, SPORTS, VIEUX } from "@overbookd/team-code";
 import { beforeEach, describe, expect, it } from "vitest";
-import { ContractorNotFound } from "../festival-activity.error.js";
-import { lea } from "../festival-activity.fake";
-import { george, lafarge } from "../festival-activity.fake.js";
-import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory.js";
+import { ContractorNotFound } from "../festival-activity.error";
+import { george, lafarge, lea } from "../festival-activity.fake";
+import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory";
 import {
   approvedByHumain,
   escapeGame,
   justDance,
   pcSecurite,
-} from "./preparation.test-utils.js";
-import { PrepareFestivalActivity } from "./prepare-festival-activity.js";
-import { PrepareError } from "./prepare-in-review-festival-activity.js";
+} from "./preparation.test-utils";
+import { PrepareFestivalActivity } from "./prepare-festival-activity";
+import { PrepareError } from "./prepare-in-review-festival-activity";
 
 describe("In Charge section of festival activity preparation", () => {
   let prepareFestivalActivity: PrepareFestivalActivity;

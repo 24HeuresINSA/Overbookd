@@ -1,4 +1,4 @@
-import { CatalogGear, GearSearchOptions } from "../catalog/gear/gear.js";
+import { CatalogGear, GearSearchOptions } from "../catalog/gear/gear";
 
 export type InventoryRecordSearchOptions = GearSearchOptions & {
   storage?: string;

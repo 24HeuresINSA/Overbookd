@@ -5,7 +5,7 @@ import {
   OverDate,
   Period,
 } from "@overbookd/time";
-import { SHIFT_HOURS } from "./shift.constant.js";
+import { SHIFT_HOURS } from "./shift.constant";
 
 export class AvailabilityDate extends OverDate {
   static fromOverDate(date: OverDate): AvailabilityDate {

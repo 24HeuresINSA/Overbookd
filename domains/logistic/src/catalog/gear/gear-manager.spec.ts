@@ -14,13 +14,13 @@ import {
   PERCEUSE_WITH_CODE,
   TIREUSE,
   TIREUSE_WITH_CODE,
-} from "../catalog.test-utils.js";
-import { CatalogGearManager } from "./gear-manager.js";
-import { CatalogGear, GearLinkedItems, SavedCatalogGear } from "./gear.js";
+} from "../catalog.test-utils";
+import { CatalogGear, GearLinkedItems, SavedCatalogGear } from "./gear";
+import { CatalogGearManager } from "./gear-manager";
 import {
   EMPTY_GEAR_LINKED_ITEMS,
   InMemoryCatalogGears,
-} from "./gears.inmemory.js";
+} from "./gears.inmemory";
 
 const PERCEUSE_LINKED_ITEMS: GearLinkedItems = {
   ...EMPTY_GEAR_LINKED_ITEMS,

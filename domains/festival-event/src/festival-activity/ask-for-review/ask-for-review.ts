@@ -7,18 +7,18 @@ import {
   SECU,
   SIGNA,
 } from "@overbookd/team-code";
-import { Adherent } from "../../common/adherent.js";
-import { CantAskForReview } from "../../common/review.error.js";
-import { Reviewer } from "../../common/review.js";
-import { isDraft, isRefused } from "../../festival-event.js";
-import { FestivalActivityNotFound } from "../festival-activity.error.js";
+import { Adherent } from "../../common/adherent";
+import { Reviewer } from "../../common/review";
+import { CantAskForReview } from "../../common/review.error";
+import { isDraft, isRefused } from "../../festival-event";
 import {
   Draft,
   FestivalActivity,
   Refused,
   Reviewable,
-} from "../festival-activity.js";
-import { InReviewFestivalActivity } from "./in-review-festival-activity.js";
+} from "../festival-activity";
+import { FestivalActivityNotFound } from "../festival-activity.error";
+import { InReviewFestivalActivity } from "./in-review-festival-activity";
 
 export type AskForReviewFestivalActivityRepository = {
   findById(id: FestivalActivity["id"]): Promise<FestivalActivity | null>;

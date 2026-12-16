@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { lea, noel } from "../festival-activity.fake.js";
-import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory.js";
-import { escapeGame, justDance } from "./preparation.test-utils.js";
-import { PrepareFestivalActivity } from "./prepare-festival-activity.js";
+import { lea, noel } from "../festival-activity.fake";
+import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory";
+import { escapeGame, justDance } from "./preparation.test-utils";
+import { PrepareFestivalActivity } from "./prepare-festival-activity";
 
 describe("Feedbacks section of festival activity preparation", () => {
   let prepareFestivalActivity: PrepareFestivalActivity;

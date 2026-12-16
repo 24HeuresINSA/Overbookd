@@ -1,8 +1,8 @@
 import { APPROVED, REVIEWING } from "@overbookd/festival-event-constants";
 import { HUMAIN, PLAIZIR, SPORTS } from "@overbookd/team-code";
 import { beforeEach, describe, expect, it } from "vitest";
-import { isDraft } from "../../festival-event.js";
-import { FestivalTaskNotFound } from "../festival-task.error.js";
+import { isDraft } from "../../festival-event";
+import { FestivalTaskNotFound } from "../festival-task.error";
 import {
   guardJustDance,
   installBarbecue,
@@ -11,12 +11,12 @@ import {
   onlyApprovedByMatos,
   presentEscapeGame,
   uninstallEscapeGame,
-} from "../festival-task.fake.js";
-import { lea } from "../festival-task.test-util.js";
-import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory.js";
-import { FestivalTaskTranslator } from "../volunteer-conflicts.js";
-import { InMemoryFestivalTasks } from "./festival-tasks.inmemory.js";
-import { PrepareFestivalTask } from "./prepare.js";
+} from "../festival-task.fake";
+import { lea } from "../festival-task.test-util";
+import { FestivalTaskTranslator } from "../volunteer-conflicts";
+import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory";
+import { InMemoryFestivalTasks } from "./festival-tasks.inmemory";
+import { PrepareFestivalTask } from "./prepare";
 
 describe("Prepare festival task general section", () => {
   let prepare: PrepareFestivalTask;

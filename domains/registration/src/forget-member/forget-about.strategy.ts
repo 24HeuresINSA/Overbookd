@@ -3,8 +3,8 @@ import {
   ANONYMOUS_BIRTH_DATE,
   ANONYMOUS_MOBILE_PHONE,
   AnonymousMember,
-} from "./anonymous-member.js";
-import { MemberRepository } from "./forget-member.js";
+} from "./anonymous-member";
+import { MemberRepository } from "./forget-member";
 
 type ForgetAboutMember = {
   forget(): Promise<void | AnonymousMember>;

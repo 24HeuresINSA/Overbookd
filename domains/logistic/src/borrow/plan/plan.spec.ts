@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { NotEnoughQuantity } from "../../logistic.error.js";
-import { BorrowNotFound, NoDuration } from "../borrow.error.js";
-import { karnaBorrow } from "../borrow.fake.js";
+import { NotEnoughQuantity } from "../../logistic.error";
+import { BorrowNotFound, NoDuration } from "../borrow.error";
+import { karnaBorrow } from "../borrow.fake";
 import {
   chaise,
   monday21At10,
   saturday19At16,
   table,
-} from "../borrow.test-utils.js";
-import { InMemoryBorrows } from "./borrow.inmemory.js";
-import { PlanBorrow } from "./plan.js";
+} from "../borrow.test-utils";
+import { InMemoryBorrows } from "./borrow.inmemory";
+import { PlanBorrow } from "./plan";
 
 describe("Plan borrow", () => {
   let borrows: InMemoryBorrows;

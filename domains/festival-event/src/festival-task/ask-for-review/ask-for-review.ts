@@ -1,21 +1,21 @@
 import { HUMAIN, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
-import { Adherent } from "../../common/adherent.js";
-import { CantAskForReview } from "../../common/review.error.js";
-import { Reviewer } from "../../common/review.js";
-import { isDraft, isRefused } from "../../festival-event.js";
+import { Adherent } from "../../common/adherent";
+import { Reviewer } from "../../common/review";
+import { CantAskForReview } from "../../common/review.error";
+import { isDraft, isRefused } from "../../festival-event";
+import { Draft, FestivalTask, InReview, Refused } from "../festival-task";
 import {
   FestivalTaskError,
   FestivalTaskNotFound,
-} from "../festival-task.error.js";
-import { Draft, FestivalTask, InReview, Refused } from "../festival-task.js";
+} from "../festival-task.error";
 import {
   DraftWithoutConflicts,
   FestivalTaskTranslator,
   InReviewWithConflicts,
   InReviewWithoutConflicts,
   RefusedWithoutConflicts,
-} from "../volunteer-conflicts.js";
-import { InReviewFestivalTask } from "./in-review-festival-task.js";
+} from "../volunteer-conflicts";
+import { InReviewFestivalTask } from "./in-review-festival-task";
 
 export type AskForReviewTasks = {
   findById(

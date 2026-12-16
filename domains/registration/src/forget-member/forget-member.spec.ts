@@ -4,18 +4,18 @@ import {
   ANONYMOUS,
   ANONYMOUS_BIRTH_DATE,
   ANONYMOUS_MOBILE_PHONE,
-} from "./anonymous-member.js";
+} from "./anonymous-member";
+import { ForgetMember } from "./forget-member";
 import {
   DEFAULT_ERROR_MESSAGE,
   HAS_FUTURE_ASSIGNMENT_ERROR_MESSAGE,
   HAS_MONEY_ERROR_MESSAGE,
   IN_DEBT_ERROR_MESSAGE,
-} from "./forget-member.error.js";
-import { ForgetMember } from "./forget-member.js";
+} from "./forget-member.error";
 import {
   InMemoryMemberRepository,
   StoredMember,
-} from "./member-repository.inmemory.js";
+} from "./member-repository.inmemory";
 
 const defaultData: Omit<StoredMember, "id" | "email"> = {
   birthDate: new Date("1990-01-01"),

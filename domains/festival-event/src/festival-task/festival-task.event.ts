@@ -8,8 +8,8 @@ import {
   REJECTED,
   RESET_REVIEW,
 } from "@overbookd/festival-event-constants";
-import { Adherent } from "../common/adherent.js";
-import { getNameFromReviewer, Reviewer } from "../common/review.js";
+import { Adherent } from "../common/adherent";
+import { getNameFromReviewer, Reviewer } from "../common/review";
 
 export type KeyEvent = {
   action: FestivalTaskAction;

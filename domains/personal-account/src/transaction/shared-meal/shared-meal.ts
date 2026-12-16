@@ -1,5 +1,5 @@
-import { PastSharedMeal } from "../../meal-sharing/meals.model.js";
-import { SHARED_MEAL } from "../transaction.js";
+import { PastSharedMeal } from "../../meal-sharing/meals.model";
+import { SHARED_MEAL } from "../transaction";
 
 export type SharedMealTransaction = {
   amount: number;

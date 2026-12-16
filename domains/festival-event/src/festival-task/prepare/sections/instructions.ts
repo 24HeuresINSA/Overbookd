@@ -1,10 +1,10 @@
-import { FestivalTask, ReadyToAssign } from "../../festival-task.js";
+import { FestivalTask, ReadyToAssign } from "../../festival-task";
 import {
   Contact,
   Volunteer,
   hasInChargeInstructions,
-} from "../../sections/instructions.js";
-import { UpdateInstructions } from "../prepare.js";
+} from "../../sections/instructions";
+import { UpdateInstructions } from "../prepare";
 
 export type InitInCharge = {
   volunteers: Volunteer[];

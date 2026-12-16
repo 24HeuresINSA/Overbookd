@@ -2,37 +2,37 @@ import {
   ALL_TEAM_MEMBERS,
   READY_TO_ASSIGN,
 } from "@overbookd/festival-event-constants";
-import { Adherent } from "../../common/adherent.js";
-import {
-  FestivalTaskError,
-  FestivalTaskNotFound,
-  FestivalTaskNotValidated,
-  ReadyToAssignError,
-} from "../festival-task.error.js";
-import { FestivalTaskKeyEvents } from "../festival-task.event.js";
+import { Adherent } from "../../common/adherent";
 import {
   Categorize,
   FestivalTask,
   ReadyToAssign,
   isReadyToAssign,
-} from "../festival-task.js";
+} from "../festival-task";
+import {
+  FestivalTaskError,
+  FestivalTaskNotFound,
+  FestivalTaskNotValidated,
+  ReadyToAssignError,
+} from "../festival-task.error";
+import { FestivalTaskKeyEvents } from "../festival-task.event";
 import {
   FestivalTaskTranslator,
   ReadyToAssignWithConflicts,
   ReadyToAssignWithoutConflicts,
   WithoutConflicts,
-} from "../volunteer-conflicts.js";
+} from "../volunteer-conflicts";
 
 import { Item } from "@overbookd/list";
 import { Duration, Period } from "@overbookd/time";
-import { isValidated } from "../../festival-event.js";
-import { ValidatedWithConflicts } from "../festival-task.factory.js";
-import { Volunteer } from "../sections/instructions.js";
+import { isValidated } from "../../festival-event";
+import { ValidatedWithConflicts } from "../festival-task.factory";
+import { Volunteer } from "../sections/instructions";
 import {
   Assignee,
   Assignment,
   ReviewableMobilization,
-} from "../sections/mobilizations.js";
+} from "../sections/mobilizations";
 
 export type FestivalTasksForEnableAssignment = {
   findById(id: FestivalTask["id"]): Promise<WithoutConflicts | null>;

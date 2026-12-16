@@ -14,9 +14,9 @@ import {
   TECKOS,
   VIEUX,
 } from "@overbookd/team-code";
-import { TimeWindow } from "../../common/time-window.js";
-import { FestivalTask } from "../festival-task.js";
-import { Volunteer } from "./instructions.js";
+import { TimeWindow } from "../../common/time-window";
+import { FestivalTask } from "../festival-task";
+import { Volunteer } from "./instructions";
 
 export const requirableTeams = [
   PERSONNE,

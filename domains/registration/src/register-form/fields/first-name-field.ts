@@ -1,4 +1,4 @@
-import { Field } from "./field.js";
+import { Field } from "./field";
 
 export class FirstNameField implements Field<string> {
   private constructor(private readonly firstName: string) {}

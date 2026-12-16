@@ -1,6 +1,5 @@
-export { Line } from "./line.js";
-export { LocationFactory } from "./location.factory.js";
-export { AREA, POINT, ROAD } from "./location.js";
+export { Line } from "./line";
+export { AREA, POINT, ROAD } from "./location";
 export type {
   AreaLocation,
   Coordinate,
@@ -8,6 +7,7 @@ export type {
   ManageLocation,
   PointLocation,
   RoadLocation,
-} from "./location.js";
-export { Point } from "./point.js";
-export { Polygon } from "./polygon.js";
+} from "./location";
+export { LocationFactory } from "./location.factory";
+export { Point } from "./point";
+export { Polygon } from "./polygon";

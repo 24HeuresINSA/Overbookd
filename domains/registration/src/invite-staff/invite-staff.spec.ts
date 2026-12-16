@@ -6,7 +6,7 @@ import {
   LINK_EXPIRED,
   TOKEN,
   WithExpiration,
-} from "./invite-staff.js";
+} from "./invite-staff";
 
 function createToken(expirationInMs: number) {
   const header = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }));

@@ -1,6 +1,6 @@
 import { Duration } from "@overbookd/time";
-import { FestivalEventError } from "../festival-event.js";
-import { FestivalTask } from "./festival-task.js";
+import { FestivalEventError } from "../festival-event";
+import { FestivalTask } from "./festival-task";
 
 export class FestivalTaskError extends FestivalEventError {}
 

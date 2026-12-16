@@ -14,10 +14,10 @@ import {
   SIGNA,
 } from "@overbookd/team-code";
 import { beforeEach, describe, expect, it } from "vitest";
-import { CANT_MOVE_TO_IN_REVIEW_ERROR_MESSAGE } from "../../common/ready-for-review.error.js";
-import { CantAskForReview } from "../../common/review.error.js";
-import { george, lea } from "../festival-activity.fake.js";
-import { AskForReview, isReviewer } from "./ask-for-review.js";
+import { CANT_MOVE_TO_IN_REVIEW_ERROR_MESSAGE } from "../../common/ready-for-review.error";
+import { CantAskForReview } from "../../common/review.error";
+import { george, lea } from "../festival-activity.fake";
+import { AskForReview, isReviewer } from "./ask-for-review";
 import {
   bubbleFoot,
   escapeGame,
@@ -32,9 +32,9 @@ import {
   publicWithoutCategory,
   publicWithoutPhoto,
   publicWithoutTimeWindows,
-} from "./ask-for-review.test-utils.js";
-import { InMemoryAskForReviewFestivalActivityRepository } from "./festival-activities.inmemory.js";
-import { InReviewFestivalActivity } from "./in-review-festival-activity.js";
+} from "./ask-for-review.test-utils";
+import { InMemoryAskForReviewFestivalActivityRepository } from "./festival-activities.inmemory";
+import { InReviewFestivalActivity } from "./in-review-festival-activity";
 
 describe("Festival Activity - ask for review", () => {
   let askForReview: AskForReview;

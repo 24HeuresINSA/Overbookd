@@ -19,12 +19,10 @@ import {
   SIGNA,
 } from "@overbookd/team-code";
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  AlreadyApproved,
-  ShouldAssignDrive,
-} from "../../common/review.error.js";
-import { getNameFromReviewer } from "../../common/review.js";
-import { getFactory } from "../festival-activity.factory.js";
+import { getNameFromReviewer } from "../../common/review";
+import { AlreadyApproved, ShouldAssignDrive } from "../../common/review.error";
+import { Reviewable } from "../festival-activity";
+import { getFactory } from "../festival-activity.factory";
 import {
   afficheJustDanceA2,
   bacheBienvenue10m,
@@ -39,11 +37,10 @@ import {
   uneBouilloire,
   uneMultiprise,
   uneMultiprise3Prises,
-} from "../festival-activity.fake.js";
-import { Reviewable } from "../festival-activity.js";
-import { InMemoryReviewingFestivalActivities } from "./reviewing-festival-activities.inmemory.js";
-import { AlreadyRejected, ShouldLinkCatalogItem } from "./reviewing.error.js";
-import { Reviewing } from "./reviewing.js";
+} from "../festival-activity.fake";
+import { Reviewing } from "./reviewing";
+import { InMemoryReviewingFestivalActivities } from "./reviewing-festival-activities.inmemory";
+import { AlreadyRejected, ShouldLinkCatalogItem } from "./reviewing.error";
 
 const factory = getFactory();
 

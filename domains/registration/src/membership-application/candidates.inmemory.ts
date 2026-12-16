@@ -1,5 +1,5 @@
-import { Membership, STAFF, VOLUNTEER } from "../newcomer.js";
-import { Candidate, Candidates } from "./candidates.js";
+import { Membership, STAFF, VOLUNTEER } from "../newcomer";
+import { Candidate, Candidates } from "./candidates";
 
 export class InMemoryCandidates implements Candidates {
   constructor(private candidates: Candidate[]) {}

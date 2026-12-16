@@ -1,4 +1,4 @@
-import { LogisticError } from "../logistic.error.js";
+import { LogisticError } from "../logistic.error";
 
 export class GearAlreadyExists extends LogisticError {
   constructor(gearName: string) {

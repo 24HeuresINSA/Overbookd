@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STAFF, VOLUNTEER } from "../newcomer.js";
+import { STAFF, VOLUNTEER } from "../newcomer";
 import {
   lea,
   leaStaffCandidate,
@@ -7,11 +7,11 @@ import {
   olop,
   rejectedOlopStaffCandidate,
   rejectedOlopVolunteerCandidate,
-} from "./candidate.test-utils.js";
-import { InMemoryCandidates } from "./candidates.inmemory.js";
-import type { Candidate } from "./candidates.js";
-import { AlreadyCandidateForMembership } from "./candidature.error.js";
-import { SwitchMembershipApplication } from "./switch.js";
+} from "./candidate.test-utils";
+import type { Candidate } from "./candidates";
+import { InMemoryCandidates } from "./candidates.inmemory";
+import { AlreadyCandidateForMembership } from "./candidature.error";
+import { SwitchMembershipApplication } from "./switch";
 
 describe("Switch a membership application", () => {
   describe("when a candidate has applied for volunteer membership for the current edition", () => {

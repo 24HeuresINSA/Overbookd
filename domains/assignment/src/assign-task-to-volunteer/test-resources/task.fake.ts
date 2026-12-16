@@ -17,8 +17,8 @@ import {
   missingOneHardAndOneBenevoleAssignment,
   missingOnePlaizirAssignment,
   missingTwoVieuxAssignment,
-} from "./assign-task-to-volunteer.test.utils.js";
-import { getTaskFactory } from "./factory/task.factory.js";
+} from "./assign-task-to-volunteer.test.utils";
+import { getTaskFactory } from "./factory/task.factory";
 
 const factory = getTaskFactory();
 

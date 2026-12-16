@@ -6,25 +6,25 @@ import {
   REFUSED,
   VALIDATED,
 } from "@overbookd/festival-event-constants";
-import { Adherent } from "../common/adherent.js";
-import { Feedback } from "../common/feedback.js";
-import { InquiryRequest } from "../common/inquiry-request.js";
-import { Location } from "../common/location.js";
+import { Adherent } from "../common/adherent";
+import { Feedback } from "../common/feedback";
+import { InquiryRequest } from "../common/inquiry-request";
+import { Location } from "../common/location";
 import {
   InReviewReviews,
   RefusedReviews,
   ValidatedReviews,
-} from "../common/review.js";
-import { TimeWindow } from "../common/time-window.js";
-import { Preview as PreviewFestivalActivity } from "../festival-activity/festival-activity.js";
-import { KeyEvent } from "./festival-task.event.js";
-import { DraftGeneral, General } from "./sections/general.js";
-import { DraftInstructions, Instructions } from "./sections/instructions.js";
+} from "../common/review";
+import { TimeWindow } from "../common/time-window";
+import { Preview as PreviewFestivalActivity } from "../festival-activity/festival-activity";
+import { KeyEvent } from "./festival-task.event";
+import { DraftGeneral, General } from "./sections/general";
+import { DraftInstructions, Instructions } from "./sections/instructions";
 import {
   Mobilization,
   MobilizationOptions,
   ReviewableMobilization,
-} from "./sections/mobilizations.js";
+} from "./sections/mobilizations";
 
 export type FestivalActivity = {
   id: PreviewFestivalActivity["id"];

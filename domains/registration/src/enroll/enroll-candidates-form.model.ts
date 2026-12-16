@@ -1,5 +1,5 @@
 import { Candidate } from "./enroll-candidates";
-import { JoinableTeam } from "./joinable-team.js";
+import { JoinableTeam } from "./joinable-team";
 
 export type EnrollCandidatesForm = {
   candidates: Candidate[];

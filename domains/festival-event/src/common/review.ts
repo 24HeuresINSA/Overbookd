@@ -14,8 +14,8 @@ import {
   SECU,
   SIGNA,
 } from "@overbookd/team-code";
-import { Adherent } from "./adherent.js";
-import { FA, FestivalEventIdentifier } from "./festival-event.js";
+import { Adherent } from "./adherent";
+import { FA, FestivalEventIdentifier } from "./festival-event";
 
 export type ActivityReviewer =
   | typeof HUMAIN

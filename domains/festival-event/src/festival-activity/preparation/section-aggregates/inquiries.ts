@@ -1,24 +1,21 @@
 import { WithAtLeastOneItem, updateItemToList } from "@overbookd/list";
 import { BARRIERES, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
 import { IProvidePeriod } from "@overbookd/time";
+import { AssignDrive, InquiryRequest } from "../../../common/inquiry-request";
 import {
   InquiryAlreadyExists,
   InquiryNotFound,
-} from "../../../common/inquiry-request.error.js";
-import {
-  AssignDrive,
-  InquiryRequest,
-} from "../../../common/inquiry-request.js";
-import { TimeWindow } from "../../../common/time-window.js";
-import { FestivalTaskError } from "../../../festival-task/festival-task.error.js";
-import { FestivalActivityError } from "../../festival-activity.error.js";
-import { FestivalActivity } from "../../festival-activity.js";
+} from "../../../common/inquiry-request.error";
+import { TimeWindow } from "../../../common/time-window";
+import { FestivalTaskError } from "../../../festival-task/festival-task.error";
+import { FestivalActivity } from "../../festival-activity";
+import { FestivalActivityError } from "../../festival-activity.error";
 import {
   LinkInquiryDrive,
   PrepareInquiryRequestCreation,
   PrepareInquiryRequestUpdating,
-} from "../prepare-festival-activity.model.js";
-import { TimeWindows } from "./time-windows.js";
+} from "../prepare-festival-activity.model";
+import { TimeWindows } from "./time-windows";
 
 export class AlreadyInitialized extends FestivalActivityError {
   constructor() {

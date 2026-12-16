@@ -16,17 +16,8 @@ import {
   SECU,
   SIGNA,
 } from "@overbookd/team-code";
-import { isDraft } from "../festival-event.js";
-import { isKeyOf } from "../is-key-of.js";
-import { FestivalActivityKeyEvents } from "./festival-activity.event.js";
-import {
-  friday18hToMonday00h,
-  george,
-  lea,
-  local24h,
-  noel,
-  saturday11hToSaturday18h,
-} from "./festival-activity.fake.js";
+import { isDraft } from "../festival-event";
+import { isKeyOf } from "../is-key-of";
 import {
   Draft,
   FestivalActivity,
@@ -34,8 +25,17 @@ import {
   Refused,
   Reviewable,
   Validated,
-} from "./festival-activity.js";
-import { Public } from "./sections/general.js";
+} from "./festival-activity";
+import { FestivalActivityKeyEvents } from "./festival-activity.event";
+import {
+  friday18hToMonday00h,
+  george,
+  lea,
+  local24h,
+  noel,
+  saturday11hToSaturday18h,
+} from "./festival-activity.fake";
+import { Public } from "./sections/general";
 
 type FestivalActivitySections =
   | FestivalActivity["general"]

@@ -4,9 +4,9 @@ import {
   HasBreak,
   Unavailable,
   WrongTeam,
-} from "../assignment.error.js";
-import { retrieveImplicitTeams } from "../candidate-teams.js";
-import { TeamMember } from "./assignment.js";
+} from "../assignment.error";
+import { retrieveImplicitTeams } from "../candidate-teams";
+import { TeamMember } from "./assignment";
 
 type AssignableOnPeriodCheck = {
   teams: string[];

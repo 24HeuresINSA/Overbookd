@@ -1,7 +1,7 @@
 import { updateItemToList } from "@overbookd/list";
 import { IProvidePeriod } from "@overbookd/time";
-import { AvailabilityError } from "./volunteer-availability.error.js";
-import { Availability } from "./volunteer-availability.js";
+import { Availability } from "./volunteer-availability";
+import { AvailabilityError } from "./volunteer-availability.error";
 
 export class AvailabilityRegistry {
   private _availabilities: Availability[] = [];

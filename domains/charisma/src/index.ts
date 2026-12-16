@@ -1,4 +1,3 @@
-export { CharismaEventError } from "./charisma-event/charisma-event.error.js";
 export {
   CharismaEvent,
   type CharismaEventDefinition,
@@ -7,6 +6,7 @@ export {
   type CreateParticipation as CreateCharismaEventParticipation,
   type EditParticipation as EditCharismaEventParticipation,
   type ParticipantTakingPart as ParticipantTakingPartInCharismaEvent,
-} from "./charisma-event/charisma-event.js";
+} from "./charisma-event/charisma-event";
+export { CharismaEventError } from "./charisma-event/charisma-event.error";
 
-export { Charisma } from "./calculate/charisma.js";
+export { Charisma } from "./calculate/charisma";

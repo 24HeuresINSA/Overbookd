@@ -16,14 +16,14 @@ import {
 } from "@overbookd/team-code";
 import { EndBeforeStart } from "@overbookd/time";
 import { beforeEach, describe, expect, it } from "vitest";
-import { AlreadyApprovedBy } from "../../common/review.error.js";
-import { isDraft } from "../../festival-event.js";
+import { AlreadyApprovedBy } from "../../common/review.error";
+import { isDraft } from "../../festival-event";
 import {
   MobilizationAlreadyExist,
   MobilizationInvalidTeamCount,
   MobilizationNotFound,
   SplitDurationIsNotPeriodDivider,
-} from "../festival-task.error.js";
+} from "../festival-task.error";
 import {
   approvedByElecRejectedByMatos,
   approvedByHumainAndElecRejectedByMatos,
@@ -41,7 +41,7 @@ import {
   uninstallBarbecue,
   uninstallEscapeGame,
   vieuxBriefing,
-} from "../festival-task.fake.js";
+} from "../festival-task.fake";
 import {
   friday10hfriday11hMobilization,
   friday10hfriday18hMobilization,
@@ -75,11 +75,11 @@ import {
   sunday12h,
   sunday14h,
   sunday18h,
-} from "../festival-task.test-util.js";
-import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory.js";
-import { FestivalTaskTranslator } from "../volunteer-conflicts.js";
-import { InMemoryFestivalTasks } from "./festival-tasks.inmemory.js";
-import { PrepareFestivalTask } from "./prepare.js";
+} from "../festival-task.test-util";
+import { FestivalTaskTranslator } from "../volunteer-conflicts";
+import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory";
+import { InMemoryFestivalTasks } from "./festival-tasks.inmemory";
+import { PrepareFestivalTask } from "./prepare";
 
 describe("Prepare festival task mobilizations list", () => {
   let prepare: PrepareFestivalTask;

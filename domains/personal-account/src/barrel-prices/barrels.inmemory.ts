@@ -1,6 +1,6 @@
 import { updateItemToList } from "@overbookd/list";
 import { SlugifyService as Slugify } from "@overbookd/slugify";
-import { Barrels, ConfiguredBarrel, NewBarrel } from "./define-barrel-price.js";
+import { Barrels, ConfiguredBarrel, NewBarrel } from "./define-barrel-price";
 
 export class InMemoryBarrels implements Barrels {
   private barrels: ConfiguredBarrel[];

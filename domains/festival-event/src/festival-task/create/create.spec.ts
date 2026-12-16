@@ -1,10 +1,10 @@
 import { CREATED, DRAFT } from "@overbookd/festival-event-constants";
 import { describe, expect, it } from "vitest";
-import { escapeGame, noel } from "../festival-task.test-util.js";
-import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory.js";
-import { FestivalTaskTranslator } from "../volunteer-conflicts.js";
-import { CreateFestivalTask } from "./create.js";
-import { InMemoryFestivalTasks } from "./festival-tasks.inmemory.js";
+import { escapeGame, noel } from "../festival-task.test-util";
+import { FestivalTaskTranslator } from "../volunteer-conflicts";
+import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory";
+import { CreateFestivalTask } from "./create";
+import { InMemoryFestivalTasks } from "./festival-tasks.inmemory";
 
 describe("Create festival task", () => {
   describe(`when ${noel.firstName} create Install escape game task`, async () => {

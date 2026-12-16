@@ -1,7 +1,7 @@
 import { Edition } from "@overbookd/time";
 import { describe, expect, it } from "vitest";
-import { STAFF, VOLUNTEER } from "../newcomer.js";
-import { ApplyFor } from "./apply-for.js";
+import { STAFF, VOLUNTEER } from "../newcomer";
+import { ApplyFor } from "./apply-for";
 import {
   cul,
   culCandidate,
@@ -15,10 +15,10 @@ import {
   olop,
   rejectedDnamraCandidate,
   rejectedOlopStaffCandidate,
-} from "./candidate.test-utils.js";
-import { InMemoryCandidates } from "./candidates.inmemory.js";
-import type { Candidate } from "./candidates.js";
-import { AlreadyCandidate } from "./candidature.error.js";
+} from "./candidate.test-utils";
+import type { Candidate } from "./candidates";
+import { InMemoryCandidates } from "./candidates.inmemory";
+import { AlreadyCandidate } from "./candidature.error";
 
 describe("Apply for staff membership", () => {
   describe("when someone is applying for staff membership", () => {

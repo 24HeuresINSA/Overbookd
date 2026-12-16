@@ -1,8 +1,8 @@
 import { Period } from "@overbookd/time";
-import { assertCanBeAssignedOn } from "./assignable-on-period.js";
-import { Assignment, TeamMember } from "./assignment.js";
-import { Assignments } from "./repositories/assignments.js";
-import { VolunteersForAssignmentRepository } from "./repositories/volunteers-for-assignment.js";
+import { assertCanBeAssignedOn } from "./assignable-on-period";
+import { Assignment, TeamMember } from "./assignment";
+import { Assignments } from "./repositories/assignments";
+import { VolunteersForAssignmentRepository } from "./repositories/volunteers-for-assignment";
 
 export class Assign {
   constructor(

@@ -1,6 +1,6 @@
 import { updateItemToList } from "@overbookd/list";
-import { AnonymousMember } from "./anonymous-member.js";
-import { MemberRepository } from "./forget-member.js";
+import { AnonymousMember } from "./anonymous-member";
+import { MemberRepository } from "./forget-member";
 
 type Assignment = { end: Date };
 type Activity = { id: number };

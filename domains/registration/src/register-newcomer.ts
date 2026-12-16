@@ -1,10 +1,10 @@
-import { Membership, NewcomerRegistered, Registree } from "./newcomer.js";
+import { Membership, NewcomerRegistered, Registree } from "./newcomer";
 import {
   BaseFulfilledRegistration,
   FulfilledRegistration,
   isNewAccountRegistration,
-} from "./register-form/fulfilled-registration.js";
-import { RegisterForm } from "./register-form/register-form.js";
+} from "./register-form/fulfilled-registration";
+import { RegisterForm } from "./register-form/register-form";
 
 export type NewcomerRepository = {
   save: (fulfilledForm: BaseFulfilledRegistration) => Promise<Registree>;

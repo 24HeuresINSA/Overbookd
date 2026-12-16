@@ -1,17 +1,17 @@
 import { Period } from "@overbookd/time";
-import { countAssigneesInTeam } from "../count-assignees-in-team.js";
-import { FormatVolunteer } from "../volunteer.js";
+import { countAssigneesInTeam } from "../count-assignees-in-team";
+import { FormatVolunteer } from "../volunteer";
 import {
   AssignableVolunteer,
   StoredAssignableVolunteer,
-} from "./assignable-volunteer.js";
-import { Assignment, AssignmentIdentifier } from "./assignment.js";
+} from "./assignable-volunteer";
+import { Assignment, AssignmentIdentifier } from "./assignment";
 import {
   Task,
   TaskForAssignment,
   TaskIdentifier,
   TaskWithAssignmentsSummary,
-} from "./task.js";
+} from "./task";
 
 export type Tasks = {
   findAll(): Promise<Task[]>;

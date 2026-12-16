@@ -4,7 +4,8 @@ import {
   REVIEWING,
 } from "@overbookd/festival-event-constants";
 import { PLAIZIR } from "@overbookd/team-code";
-import { getFactory } from "../festival-activity.factory.js";
+import { Draft } from "../festival-activity";
+import { getFactory } from "../festival-activity.factory";
 import {
   agora,
   dixCadenasPompier,
@@ -16,8 +17,7 @@ import {
   saturday19hToSunday01h,
   uneBouilloire,
   uneMultiprise,
-} from "../festival-activity.fake.js";
-import { Draft } from "../festival-activity.js";
+} from "../festival-activity.fake";
 
 const factory = getFactory();
 

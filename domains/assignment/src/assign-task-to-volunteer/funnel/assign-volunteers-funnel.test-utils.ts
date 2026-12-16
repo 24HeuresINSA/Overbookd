@@ -8,11 +8,11 @@ import {
   VIEUX,
 } from "@overbookd/team-code";
 import { IProvidePeriod, Period } from "@overbookd/time";
-import { BreakPeriod } from "../../break-periods/break-periods.js";
-import { defaultFriendCount } from "../../friends.js";
-import { AssignableVolunteer } from "../assignable-volunteer.js";
-import { Assignment } from "../assignment.js";
-import { friday19hto21h } from "../test-resources/assign-task-to-volunteer.test.utils.js";
+import { BreakPeriod } from "../../break-periods/break-periods";
+import { defaultFriendCount } from "../../friends";
+import { AssignableVolunteer } from "../assignable-volunteer";
+import { Assignment } from "../assignment";
+import { friday19hto21h } from "../test-resources/assign-task-to-volunteer.test.utils";
 import { PlanningEvent } from "./planning";
 
 const friday06h = new Date("2024-05-17T06:00+02:00");

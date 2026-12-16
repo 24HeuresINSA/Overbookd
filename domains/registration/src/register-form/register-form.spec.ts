@@ -6,9 +6,9 @@ import {
   TECKOS,
 } from "@overbookd/team-code";
 import { describe, expect, it } from "vitest";
-import { STAFF, VOLUNTEER } from "../newcomer.js";
-import { accountStatuses, Teams } from "./fulfilled-registration.js";
-import { RegisterForm } from "./register-form.js";
+import { STAFF, VOLUNTEER } from "../newcomer";
+import { accountStatuses, Teams } from "./fulfilled-registration";
+import { RegisterForm } from "./register-form";
 
 const AT_LEAST_12_CHAR_IN_PASSWORD =
   "Il faut au moins 12 caractères dans le mot de passe.";

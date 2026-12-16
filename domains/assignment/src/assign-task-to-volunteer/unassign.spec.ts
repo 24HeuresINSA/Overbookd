@@ -3,9 +3,9 @@ import {
   gererLaCaisse,
   lea,
   rendreKangoo,
-} from "./funnel/assign-volunteers-funnel.test-utils.js";
-import { InMemoryAssignments } from "./repositories/assignments.inmemory.js";
-import { Unassign } from "./unassign.js";
+} from "./funnel/assign-volunteers-funnel.test-utils";
+import { InMemoryAssignments } from "./repositories/assignments.inmemory";
+import { Unassign } from "./unassign";
 
 describe("Unassign volunteer", () => {
   const assignments = new InMemoryAssignments([rendreKangoo, gererLaCaisse]);

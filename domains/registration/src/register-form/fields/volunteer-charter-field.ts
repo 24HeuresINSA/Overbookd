@@ -1,6 +1,6 @@
-import { Membership } from "../../newcomer.js";
-import { shouldSignVolunteerCharter } from "../register-form.js";
-import { Field } from "./field.js";
+import { Membership } from "../../newcomer";
+import { shouldSignVolunteerCharter } from "../register-form";
+import { Field } from "./field";
 
 export class VolunteerCharterField implements Field<boolean> {
   private constructor(

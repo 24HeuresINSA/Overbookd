@@ -1,8 +1,8 @@
 import { updateItemToList } from "@overbookd/list";
-import { isDraft, isRefused } from "../../festival-event.js";
-import { FestivalTaskNotFound } from "../festival-task.error.js";
-import { Draft, FestivalTask, InReview, Refused } from "../festival-task.js";
-import { AskForReviewTasks } from "./ask-for-review.js";
+import { isDraft, isRefused } from "../../festival-event";
+import { Draft, FestivalTask, InReview, Refused } from "../festival-task";
+import { FestivalTaskNotFound } from "../festival-task.error";
+import { AskForReviewTasks } from "./ask-for-review";
 
 export class InMemoryAskForReviewTasks implements AskForReviewTasks {
   constructor(private tasks: FestivalTask[]) {}

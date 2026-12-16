@@ -1,17 +1,17 @@
 import { ALL_TEAM_MEMBERS } from "@overbookd/festival-event-constants";
 import { IProvidePeriod, Period } from "@overbookd/time";
-import { FestivalTask, isReadyToAssign } from "./festival-task.js";
-import { Volunteer, VolunteerWithTeams } from "./sections/instructions.js";
+import { FestivalTask, isReadyToAssign } from "./festival-task";
+import { Volunteer, VolunteerWithTeams } from "./sections/instructions";
 import {
   Conflicts,
   FestivalTaskLink,
   Mobilization,
-} from "./sections/mobilizations.js";
+} from "./sections/mobilizations";
 import {
   VolunteerAvailabilities,
   VolunteerConflicts,
   WithConflicts,
-} from "./volunteer-conflicts.js";
+} from "./volunteer-conflicts";
 
 export class InMemoryVolunteerConflicts implements VolunteerConflicts {
   constructor(

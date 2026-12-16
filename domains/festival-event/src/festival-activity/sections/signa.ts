@@ -1,4 +1,4 @@
-import { Location } from "../../common/location.js";
+import { Location } from "../../common/location";
 
 export const BACHE = "BACHE";
 export const PANNEAU = "PANNEAU";

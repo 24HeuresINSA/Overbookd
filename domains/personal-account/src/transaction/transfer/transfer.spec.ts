@@ -1,7 +1,8 @@
 import { HAVE_PERSONAL_ACCOUNT, Permission } from "@overbookd/permission";
 import { beforeEach, describe, expect, it } from "vitest";
-import { Payor } from "./payor.js";
-import { InMemoryTransferMembers } from "./transfer-members.inmemory.js";
+import { Payor } from "./payor";
+import { Transfer } from "./transfer";
+import { InMemoryTransferMembers } from "./transfer-members.inmemory";
 import {
   AmountTooHigh,
   INSUFFICIENT_AMOUNT_ERROR_MESSAGE,
@@ -10,9 +11,8 @@ import {
   PAYEE_NOT_HAVE_PERSONAL_ACCOUNT_ERROR_MESSAGE,
   PAYOR_NOT_HAVE_PERSONAL_ACCOUNT_ERROR_MESSAGE,
   TRANSFER_TO_YOURSELF_ERROR_MESSAGE,
-} from "./transfer.error.js";
-import { Transfer } from "./transfer.js";
-import { InMemoryTransfers } from "./transfers.inmemory.js";
+} from "./transfer.error";
+import { InMemoryTransfers } from "./transfers.inmemory";
 
 const lea = {
   id: 1,

@@ -4,7 +4,7 @@ export {
   isJoinableTeams,
   isStaffRegistered,
   isVolunteerRegistered,
-} from "./newcomer.js";
+} from "./newcomer";
 export type {
   MemberRegistered,
   Membership,
@@ -12,13 +12,13 @@ export type {
   Registree,
   StaffRegistered,
   VolunteerRegistered,
-} from "./newcomer.js";
-export { RegisterNewcomer } from "./register-newcomer.js";
-export type { NewcomerRepository } from "./register-newcomer.js";
+} from "./newcomer";
+export { RegisterNewcomer } from "./register-newcomer";
+export type { NewcomerRepository } from "./register-newcomer";
 export {
   defaultStaffCommitmentPresentation,
   defaultVolunteerCommitmentPresentation,
-} from "./registration.constant.js";
+} from "./registration.constant";
 
 // Enroll
 export {
@@ -31,35 +31,35 @@ export type {
   JoinedTeam,
   Memberships,
 } from "./enroll/enroll-candidates";
-export type { EnrollCandidatesForm } from "./enroll/enroll-candidates-form.model.js";
-export { joinableTeams } from "./enroll/joinable-team.js";
-export type { JoinableTeam } from "./enroll/joinable-team.js";
+export type { EnrollCandidatesForm } from "./enroll/enroll-candidates-form.model";
+export { joinableTeams } from "./enroll/joinable-team";
+export type { JoinableTeam } from "./enroll/joinable-team";
 
 // Forget Member
 export {
   ANONYMOUS,
   ANONYMOUS_MOBILE_PHONE,
-} from "./forget-member/anonymous-member.js";
-export type { AnonymousMember } from "./forget-member/anonymous-member.js";
-export { ForgetMemberError } from "./forget-member/forget-member.error.js";
-export { ForgetMember } from "./forget-member/forget-member.js";
-export type { MemberRepository } from "./forget-member/forget-member.js";
+} from "./forget-member/anonymous-member";
+export type { AnonymousMember } from "./forget-member/anonymous-member";
+export { ForgetMember } from "./forget-member/forget-member";
+export type { MemberRepository } from "./forget-member/forget-member";
+export { ForgetMemberError } from "./forget-member/forget-member.error";
 
 // Invite Staff
 export {
   InviteStaff,
   JWT_EXPIRES_IN,
   LINK_EXPIRED,
-} from "./invite-staff/invite-staff.js";
+} from "./invite-staff/invite-staff";
 
 // Register Form
-export { SPECIAL_CHARS_REGEX_PATTERN } from "./register-form/fields/password-field.js";
+export { SPECIAL_CHARS_REGEX_PATTERN } from "./register-form/fields/password-field";
 export {
   TEAM_CODES as REGISTRATION_TEAM_CODES,
   isNewAccountRegistration,
   isTeamCode as isRegistrationTeamCode,
   accountStatuses as registrationAccountStatuses,
-} from "./register-form/fulfilled-registration.js";
+} from "./register-form/fulfilled-registration";
 export type {
   BaseFulfilledRegistration,
   ExistingAccountFulfilledRegistration,
@@ -68,12 +68,12 @@ export type {
   AccountStatus as RegistrationAccountStatus,
   TeamCode as RegistrationTeamCode,
   Teams as RegistrationTeams,
-} from "./register-form/fulfilled-registration.js";
+} from "./register-form/fulfilled-registration";
 export {
   RegisterForm,
   shouldSignVolunteerCharter,
-} from "./register-form/register-form.js";
-export { RegistrationError } from "./register-form/registration.error.js";
+} from "./register-form/register-form";
+export { RegistrationError } from "./register-form/registration.error";
 
 // Phone Number
 export {
@@ -83,17 +83,17 @@ export {
   formatPhoneNumberToInternational,
   isMobilePhoneNumberValid,
   isPhoneNumberValid,
-} from "./phone-number/phone-number.js";
+} from "./phone-number/phone-number";
 
 // Membership Application
-export { ApplyFor } from "./membership-application/apply-for.js";
+export { ApplyFor } from "./membership-application/apply-for";
 export type {
   Candidate,
   Candidates,
-} from "./membership-application/candidates.js";
+} from "./membership-application/candidates";
 export {
   AlreadyCandidate,
   MembershipApplicationError,
-} from "./membership-application/candidature.error.js";
-export { RejectMembershipApplication } from "./membership-application/reject.js";
-export { SwitchMembershipApplication } from "./membership-application/switch.js";
+} from "./membership-application/candidature.error";
+export { RejectMembershipApplication } from "./membership-application/reject";
+export { SwitchMembershipApplication } from "./membership-application/switch";

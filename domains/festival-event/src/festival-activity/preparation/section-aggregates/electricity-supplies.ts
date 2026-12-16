@@ -4,12 +4,12 @@ import { SlugifyService } from "@overbookd/slugify";
 import {
   ElectricitySupplyAlreadyExists,
   ElectricitySupplyNotFound,
-} from "../../festival-activity.error.js";
-import { ElectricitySupply } from "../../sections/supply.js";
+} from "../../festival-activity.error";
+import { ElectricitySupply } from "../../sections/supply";
 import {
   PrepareElectricitySupplyCreation,
   PrepareElectricitySupplyUpdate,
-} from "../prepare-festival-activity.model.js";
+} from "../prepare-festival-activity.model";
 
 export class ElectricitySupplies {
   private constructor(

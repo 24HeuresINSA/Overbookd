@@ -1,5 +1,5 @@
-import { Field } from "./field.js";
-import { Rule } from "./rule.js";
+import { Field } from "./field";
+import { Rule } from "./rule";
 
 export class BirthDateField implements Field<Date> {
   private readonly minimumBirthDate = new Date("1950-01-01");

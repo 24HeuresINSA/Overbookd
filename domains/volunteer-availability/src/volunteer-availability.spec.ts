@@ -1,7 +1,7 @@
 import { Period } from "@overbookd/time";
 import { describe, expect, it } from "vitest";
-import { AVAILABILITY_ERROR_MESSAGES } from "./volunteer-availability.error.js";
-import { Availability } from "./volunteer-availability.js";
+import { Availability } from "./volunteer-availability";
+import { AVAILABILITY_ERROR_MESSAGES } from "./volunteer-availability.error";
 
 function formatDateWithMinutes(date: string | Date): string {
   const displayOptions: Intl.DateTimeFormatOptions = {

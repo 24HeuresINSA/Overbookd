@@ -1,8 +1,5 @@
-import { AnonymousMember } from "./anonymous-member.js";
-import {
-  WithoutTransactions,
-  WithTransactions,
-} from "./forget-about.strategy.js";
+import { AnonymousMember } from "./anonymous-member";
+import { WithoutTransactions, WithTransactions } from "./forget-about.strategy";
 import {
   HasActivity,
   HasFutureAssignment,
@@ -10,7 +7,7 @@ import {
   HasOpenSharedMeal,
   HasTask,
   InDebt,
-} from "./forget-member.error.js";
+} from "./forget-member.error";
 
 export type MemberRepository = {
   hasFutureAssignments(id: number): Promise<boolean>;

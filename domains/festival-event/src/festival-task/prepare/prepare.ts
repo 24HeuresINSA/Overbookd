@@ -7,32 +7,26 @@ import {
   WILL_NOT_REVIEW,
 } from "@overbookd/festival-event-constants";
 import { HUMAIN, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
-import { Adherent } from "../../common/adherent.js";
-import { AssignDriveInDraft } from "../../common/inquiry-request.error.js";
+import { Adherent } from "../../common/adherent";
 import {
   AssignDrive,
   BaseInquiryRequest,
   InquiryRequest,
-} from "../../common/inquiry-request.js";
-import { AlreadyApprovedBy } from "../../common/review.error.js";
-import { RejectionReviewStatus, Reviewer } from "../../common/review.js";
+} from "../../common/inquiry-request";
+import { AssignDriveInDraft } from "../../common/inquiry-request.error";
+import { RejectionReviewStatus, Reviewer } from "../../common/review";
+import { AlreadyApprovedBy } from "../../common/review.error";
 import {
   readablePeriodFrom,
   readablePeriodFromId,
-} from "../../common/time-window.js";
+} from "../../common/time-window";
 import {
   isDraft,
   isInReview,
   isRefused,
   isValidated,
-} from "../../festival-event.js";
-import { InReviewSpecification } from "../ask-for-review/in-review-specification.js";
-import {
-  FestivalTaskError,
-  FestivalTaskNotFound,
-  ForceUpdateError,
-} from "../festival-task.error.js";
-import { FestivalTaskKeyEvents } from "../festival-task.event.js";
+} from "../../festival-event";
+import { InReviewSpecification } from "../ask-for-review/in-review-specification";
 import {
   FestivalTask,
   InReview,
@@ -41,9 +35,15 @@ import {
   Reviewable,
   Validated,
   isReadyToAssign,
-} from "../festival-task.js";
-import { Contact, Volunteer } from "../sections/instructions.js";
-import { Mobilization, TeamMobilization } from "../sections/mobilizations.js";
+} from "../festival-task";
+import {
+  FestivalTaskError,
+  FestivalTaskNotFound,
+  ForceUpdateError,
+} from "../festival-task.error";
+import { FestivalTaskKeyEvents } from "../festival-task.event";
+import { Contact, Volunteer } from "../sections/instructions";
+import { Mobilization, TeamMobilization } from "../sections/mobilizations";
 import {
   DraftWithoutConflicts,
   FestivalTaskTranslator,
@@ -52,14 +52,14 @@ import {
   ReviewableWithoutConflicts,
   WithConflicts,
   WithoutConflicts,
-} from "../volunteer-conflicts.js";
-import { Inquiries } from "./sections/inquiries.js";
+} from "../volunteer-conflicts";
+import { Inquiries } from "./sections/inquiries";
 import {
   ForceInstructions,
   InitInCharge,
   Instructions,
-} from "./sections/instructions.js";
-import { Mobilizations } from "./sections/mobilizations.js";
+} from "./sections/instructions";
+import { Mobilizations } from "./sections/mobilizations";
 
 export type UpdateGeneral = {
   name?: FestivalTask["general"]["name"];

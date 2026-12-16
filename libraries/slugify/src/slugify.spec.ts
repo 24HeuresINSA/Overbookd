@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SlugifyService } from "./slugify.js";
+import { SlugifyService } from "./slugify";
 
 describe("slugify service", () => {
   describe.each`

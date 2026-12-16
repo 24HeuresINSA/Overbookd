@@ -1,7 +1,7 @@
 import { PERSONNE } from "@overbookd/team-code";
 import { Period } from "@overbookd/time";
-import { AssignableVolunteer } from "../../assignable-volunteer.js";
-import { AssignmentSummary, AssignmentTeam } from "../../assignment.js";
+import { AssignableVolunteer } from "../../assignable-volunteer";
+import { AssignmentSummary, AssignmentTeam } from "../../assignment";
 
 export class AssignmentSummaryFactory {
   private constructor(

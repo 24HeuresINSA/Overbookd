@@ -1,14 +1,11 @@
 import { ElectricityConnection } from "@overbookd/festival-event-constants";
-import { Adherent } from "../../common/adherent.js";
-import {
-  AssignDrive,
-  BaseInquiryRequest,
-} from "../../common/inquiry-request.js";
-import { Location } from "../../common/location.js";
-import { Contractor } from "../sections/in-charge.js";
-import { InquiryOwner } from "../sections/inquiry.js";
-import { Signage, SignageCatalogItem, SignageType } from "../sections/signa.js";
-import { ElectricitySupply, Supply } from "../sections/supply.js";
+import { Adherent } from "../../common/adherent";
+import { AssignDrive, BaseInquiryRequest } from "../../common/inquiry-request";
+import { Location } from "../../common/location";
+import { Contractor } from "../sections/in-charge";
+import { InquiryOwner } from "../sections/inquiry";
+import { Signage, SignageCatalogItem, SignageType } from "../sections/signa";
+import { ElectricitySupply, Supply } from "../sections/supply";
 
 export type PrepareGeneralUpdate = {
   name?: string;

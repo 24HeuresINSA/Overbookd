@@ -1,5 +1,5 @@
 import { Permission } from "@overbookd/permission";
-import { Permissions } from "./settle-alerting.js";
+import { Permissions } from "./settle-alerting";
 
 export type Member = {
   id: number;

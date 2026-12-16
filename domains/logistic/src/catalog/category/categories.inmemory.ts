@@ -1,12 +1,12 @@
 import { removeItemAtIndex, updateItemToList } from "@overbookd/list";
 import { SlugifyService } from "@overbookd/slugify";
-import { CategoryAlreadyExists, CategoryNotFound } from "../catalog.error.js";
-import { CatalogCategories } from "./category-manager.js";
+import { CategoryAlreadyExists, CategoryNotFound } from "../catalog.error";
 import {
   CatalogCategory,
   CatalogCategoryTree,
   CategorySearchOptions,
-} from "./category.js";
+} from "./category";
+import { CatalogCategories } from "./category-manager";
 
 class CategorySearchBuilder {
   private ownerCondition = true;

@@ -1,5 +1,5 @@
 import { DateString } from "@overbookd/time";
-import { Adherent, Shotgun, Shotguns } from "./adherent.js";
+import { Adherent, Shotgun, Shotguns } from "./adherent";
 import {
   AmountTooHigh,
   AmountTooLow,
@@ -8,7 +8,7 @@ import {
   MealNotFound,
   OnlyChefCan,
   RecordExpenseOnNoShotgunedMeal,
-} from "./meal-sharing.error.js";
+} from "./meal-sharing.error";
 import {
   AboutMeal,
   Expense,
@@ -17,7 +17,7 @@ import {
   PastSharedMeal,
   RecordExpense,
   SharedMeal,
-} from "./meals.model.js";
+} from "./meals.model";
 
 export const SOIR = "SOIR";
 export const MIDI = "MIDI";

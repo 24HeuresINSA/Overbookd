@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { CatalogCategory } from "../catalog/category/category.js";
-import { CatalogGear } from "../catalog/gear/gear.js";
-import { InventoryManager } from "./inventory-manager.js";
-import { InMemoryInventoryRecords } from "./inventory-records.inmemory.js";
-import { InventoryGroupedRecord, toLiteRecord } from "./inventory.js";
+import { CatalogCategory } from "../catalog/category/category";
+import { CatalogGear } from "../catalog/gear/gear";
+import { InventoryGroupedRecord, toLiteRecord } from "./inventory";
+import { InventoryManager } from "./inventory-manager";
+import { InMemoryInventoryRecords } from "./inventory-records.inmemory";
 
 const teamMatos = { name: "Orga Logistique Matos", code: "matos" };
 

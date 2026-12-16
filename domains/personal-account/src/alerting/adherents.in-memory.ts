@@ -1,4 +1,4 @@
-import { Adherents } from "./adherents.js";
+import { Adherents } from "./adherents";
 
 type Adherent = {
   id: number;

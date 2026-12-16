@@ -1,5 +1,5 @@
 import { formatDateNumberValue } from "@overbookd/time";
-import { SHIFT_HOURS } from "./shift.constant.js";
+import { SHIFT_HOURS } from "./shift.constant";
 
 export const AVAILABILITY_ERROR_MESSAGES = {
   PERIOD_TIMELINE: "start should be before end",

@@ -4,9 +4,8 @@ import {
   VALIDATED,
 } from "@overbookd/festival-event-constants";
 import { updateItemToList } from "@overbookd/list";
-import { isRefusedReviews, isValidatedReviews } from "../../common/review.js";
-import { isDraft } from "../../festival-event.js";
-import { FestivalActivityNotFound } from "../festival-activity.error.js";
+import { isRefusedReviews, isValidatedReviews } from "../../common/review";
+import { isDraft } from "../../festival-event";
 import {
   Draft,
   FestivalActivity,
@@ -14,8 +13,9 @@ import {
   PreviewDraft,
   PreviewReviewable,
   Reviewable,
-} from "../festival-activity.js";
-import { PrepareFestivalActivityRepository } from "./prepare-festival-activity.js";
+} from "../festival-activity";
+import { FestivalActivityNotFound } from "../festival-activity.error";
+import { PrepareFestivalActivityRepository } from "./prepare-festival-activity";
 
 export class InMemoryPrepareFestivalActivityRepository implements PrepareFestivalActivityRepository {
   constructor(private festivalActivities: FestivalActivity[] = []) {}

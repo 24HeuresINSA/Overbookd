@@ -4,8 +4,8 @@ import {
   Contribution,
   ContributionIdentity,
   areSameContributions,
-} from "../contribution.js";
-import { Member, PayContributions } from "./pay-contribution.js";
+} from "../contribution";
+import { Member, PayContributions } from "./pay-contribution";
 
 export class InMemoryPayContributions implements PayContributions {
   constructor(

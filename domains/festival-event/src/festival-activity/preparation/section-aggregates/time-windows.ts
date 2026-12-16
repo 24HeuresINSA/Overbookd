@@ -1,8 +1,8 @@
 import { WithAtLeastOneItem } from "@overbookd/list";
 import { IProvidePeriod, Period } from "@overbookd/time";
-import { TimeWindow } from "../../../common/time-window.js";
-import { TimeWindowAlreadyExists } from "../../festival-activity.error.js";
-import { PrepareError } from "../prepare-in-review-festival-activity.js";
+import { TimeWindow } from "../../../common/time-window";
+import { TimeWindowAlreadyExists } from "../../festival-activity.error";
+import { PrepareError } from "../prepare-in-review-festival-activity";
 
 export class TimeWindows<T extends TimeWindow[]> {
   private constructor(private readonly timeWindows: T) {}

@@ -1,14 +1,14 @@
 import { SECU } from "@overbookd/team-code";
 import { beforeEach, describe, expect, it } from "vitest";
-import { FreePassMustBePositive } from "../festival-activity.error.js";
-import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory.js";
+import { FreePassMustBePositive } from "../festival-activity.error";
+import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory";
 import {
   escapeGame,
   pcSecurite,
   validatedBySecu,
-} from "./preparation.test-utils.js";
-import { PrepareFestivalActivity } from "./prepare-festival-activity.js";
-import { PrepareError } from "./prepare-in-review-festival-activity.js";
+} from "./preparation.test-utils";
+import { PrepareFestivalActivity } from "./prepare-festival-activity";
+import { PrepareError } from "./prepare-in-review-festival-activity";
 
 describe("Security section of festival activity preparation", () => {
   let prepareFestivalActivity: PrepareFestivalActivity;

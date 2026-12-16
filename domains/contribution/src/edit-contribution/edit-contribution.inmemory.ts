@@ -1,7 +1,7 @@
 import { updateItemToList } from "@overbookd/list";
-import { Contribution, areSameContributions } from "../contribution.js";
-import { NotFoundContribution } from "./edit-contribution.error.js";
-import { EditContributions } from "./edit-contribution.js";
+import { Contribution, areSameContributions } from "../contribution";
+import { EditContributions } from "./edit-contribution";
+import { NotFoundContribution } from "./edit-contribution.error";
 
 export class InMemoryEditContributions implements EditContributions {
   constructor(private contributions: Contribution[] = []) {}

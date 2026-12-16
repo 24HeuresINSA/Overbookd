@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DateString, Hour, Minute, OverDate } from "./date.js";
+import { DateString, Hour, Minute, OverDate } from "./date";
 
 const friday: DateString = "2024-05-17";
 const saturday: DateString = "2024-05-18";

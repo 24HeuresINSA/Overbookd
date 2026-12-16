@@ -1,5 +1,5 @@
-import { Draft } from "../festival-activity.js";
-import { CreateFestivalActivityRepository } from "./creation.js";
+import { Draft } from "../festival-activity";
+import { CreateFestivalActivityRepository } from "./creation";
 
 export class InMemoryCreateFestivalActivityRepository implements CreateFestivalActivityRepository {
   constructor(private festivalActivities: Draft[] = []) {}

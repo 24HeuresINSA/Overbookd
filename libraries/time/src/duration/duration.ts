@@ -1,11 +1,11 @@
-import { formatDateNumberValue } from "../date/format-date.utils.js";
+import { formatDateNumberValue } from "../date/format-date.utils";
 import {
   ONE_DAY_IN_MS,
   ONE_HOUR_IN_MS,
   ONE_MINUTE_IN_MS,
   ONE_SECOND_IN_MS,
   ONE_WEEK_IN_MS,
-} from "./duration.constant.js";
+} from "./duration.constant";
 
 export class Duration {
   private constructor(private readonly milliseconds: number) {}

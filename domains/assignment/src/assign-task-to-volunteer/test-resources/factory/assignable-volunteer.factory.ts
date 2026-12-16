@@ -8,13 +8,13 @@ import {
   STATIQUE,
 } from "@overbookd/festival-event-constants";
 import { Period } from "@overbookd/time";
-import { defaultFriendCount } from "../../../friends.js";
-import { FormatVolunteer, Volunteer } from "../../../volunteer.js";
+import { defaultFriendCount } from "../../../friends";
+import { FormatVolunteer, Volunteer } from "../../../volunteer";
 import {
   AssignableVolunteer,
   StoredAssignableVolunteer,
   StoredAssignment,
-} from "../../assignable-volunteer.js";
+} from "../../assignable-volunteer";
 
 export type MaybeCategory = Category | "undefined";
 

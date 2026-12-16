@@ -1,16 +1,16 @@
 import { REVIEWING } from "@overbookd/festival-event-constants";
 import { EndBeforeStart } from "@overbookd/time";
 import { beforeEach, describe, expect, it } from "vitest";
-import { isDraft } from "../../festival-event.js";
+import { isDraft } from "../../festival-event";
 import {
   FestivalActivityError,
   TimeWindowAlreadyExists,
-} from "../festival-activity.error.js";
+} from "../festival-activity.error";
 import {
   friday11hToFriday15h,
   sunday14hToSunday18h,
-} from "../festival-activity.fake.js";
-import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory.js";
+} from "../festival-activity.fake";
+import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory";
 import {
   approvedByHumain,
   baladeEnPoney,
@@ -22,9 +22,9 @@ import {
   publicApprovedByHumain,
   qgOrga,
   validatedBySecu,
-} from "./preparation.test-utils.js";
-import { PrepareFestivalActivity } from "./prepare-festival-activity.js";
-import { PrepareError } from "./prepare-in-review-festival-activity.js";
+} from "./preparation.test-utils";
+import { PrepareFestivalActivity } from "./prepare-festival-activity";
+import { PrepareError } from "./prepare-in-review-festival-activity";
 
 describe("General section of festival activity preparation", () => {
   let prepareFestivalActivity: PrepareFestivalActivity;

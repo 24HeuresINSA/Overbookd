@@ -3,20 +3,15 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   SignageAlreadyExists,
   SignageNotFound,
-} from "../festival-activity.error.js";
+} from "../festival-activity.error";
 import {
   afficheJustDanceA2,
   agora,
   creuxCgu,
   local24h,
-} from "../festival-activity.fake.js";
-import {
-  AFFICHE,
-  BACHE,
-  PANNEAU,
-  SignageCatalogItem,
-} from "../sections/signa.js";
-import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory.js";
+} from "../festival-activity.fake";
+import { AFFICHE, BACHE, PANNEAU, SignageCatalogItem } from "../sections/signa";
+import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory";
 import {
   approvedBySigna,
   baladeEnPoney,
@@ -24,12 +19,12 @@ import {
   justDance,
   pcSecurite,
   qgOrga,
-} from "./preparation.test-utils.js";
-import { AssignCatalogItemInDraftActivity } from "./prepare-draft-festival-activity.js";
-import { PrepareFestivalActivity } from "./prepare-festival-activity.js";
-import { PrepareSignageUpdate } from "./prepare-festival-activity.model.js";
-import { PrepareError } from "./prepare-in-review-festival-activity.js";
-import { LocationIsRequired } from "./section-aggregates/signages.js";
+} from "./preparation.test-utils";
+import { AssignCatalogItemInDraftActivity } from "./prepare-draft-festival-activity";
+import { PrepareFestivalActivity } from "./prepare-festival-activity";
+import { PrepareSignageUpdate } from "./prepare-festival-activity.model";
+import { PrepareError } from "./prepare-in-review-festival-activity";
+import { LocationIsRequired } from "./section-aggregates/signages";
 
 const panneauEscapeGameInCatalog: SignageCatalogItem = {
   id: 1,

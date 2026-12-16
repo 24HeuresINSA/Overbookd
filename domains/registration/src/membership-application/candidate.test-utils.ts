@@ -1,6 +1,6 @@
 import { Edition } from "@overbookd/time";
-import { STAFF, VOLUNTEER } from "../newcomer.js";
-import { Candidate } from "./candidates.js";
+import { STAFF, VOLUNTEER } from "../newcomer";
+import { Candidate } from "./candidates";
 
 export const lea = { id: 1 };
 export const leaStaffCandidate: Candidate = {

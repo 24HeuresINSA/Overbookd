@@ -1,13 +1,13 @@
 import { IProvidePeriod } from "@overbookd/time";
-import { Adherent } from "../../common/adherent.js";
-import { TimeWindow } from "../../common/time-window.js";
-import { isDraft } from "../../festival-event.js";
-import { FestivalActivityNotFound } from "../festival-activity.error.js";
-import { FestivalActivity, Preview } from "../festival-activity.js";
-import { Contractor } from "../sections/in-charge.js";
-import { Signage } from "../sections/signa.js";
-import { ElectricitySupply } from "../sections/supply.js";
-import { PrepareDraftFestivalActivity } from "./prepare-draft-festival-activity.js";
+import { Adherent } from "../../common/adherent";
+import { TimeWindow } from "../../common/time-window";
+import { isDraft } from "../../festival-event";
+import { FestivalActivity, Preview } from "../festival-activity";
+import { FestivalActivityNotFound } from "../festival-activity.error";
+import { Contractor } from "../sections/in-charge";
+import { Signage } from "../sections/signa";
+import { ElectricitySupply } from "../sections/supply";
+import { PrepareDraftFestivalActivity } from "./prepare-draft-festival-activity";
 import {
   LinkInquiryDrive,
   LinkSignageCatalogItem,
@@ -25,8 +25,8 @@ import {
   PrepareSignageCreation,
   PrepareSignageUpdate,
   PrepareSupplyUpdate,
-} from "./prepare-festival-activity.model.js";
-import { PrepareInReviewFestivalActivity } from "./prepare-in-review-festival-activity.js";
+} from "./prepare-festival-activity.model";
+import { PrepareInReviewFestivalActivity } from "./prepare-in-review-festival-activity";
 
 export type PrepareFestivalActivityRepository = {
   findAll(): Promise<Preview[]>;

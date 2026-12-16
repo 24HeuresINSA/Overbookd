@@ -1,6 +1,6 @@
 import { Period } from "@overbookd/time";
-import { AssignableVolunteer } from "../assignable-volunteer.js";
-import { Friends } from "./planning.js";
+import { AssignableVolunteer } from "../assignable-volunteer";
+import { Friends } from "./planning";
 
 export class InMemoryFriends implements Friends {
   constructor(

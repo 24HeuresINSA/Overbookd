@@ -1,4 +1,4 @@
-import { GearRequest } from "./gear-request.js";
+import { GearRequest } from "./gear-request";
 
 export type Borrow = {
   id: number;

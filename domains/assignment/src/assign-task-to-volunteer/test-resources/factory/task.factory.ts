@@ -1,8 +1,8 @@
 import { Category } from "@overbookd/festival-event-constants";
 import { numberGenerator } from "@overbookd/list";
 import { HARD } from "@overbookd/team-code";
-import { Task } from "../../task.js";
-import { AssignmentBuilder } from "./assignment.builder.js";
+import { Task } from "../../task";
+import { AssignmentBuilder } from "./assignment.builder";
 
 class TaskFactory {
   constructor(private readonly idGenerator: Generator<number>) {}

@@ -17,11 +17,10 @@ import {
   PERSONNE,
   PLAIZIR,
 } from "@overbookd/team-code";
-import { Adherent } from "../common/adherent.js";
-import { isDraft } from "../festival-event.js";
-import { isKeyOf } from "../is-key-of.js";
-import { Assignments } from "./enable-assignment/enable-assignment.js";
-import { FestivalTaskKeyEvents } from "./festival-task.event.js";
+import { Adherent } from "../common/adherent";
+import { isDraft } from "../festival-event";
+import { isKeyOf } from "../is-key-of";
+import { Assignments } from "./enable-assignment/enable-assignment";
 import {
   Draft,
   FestivalActivity,
@@ -30,7 +29,8 @@ import {
   Refused,
   Reviewable,
   Validated,
-} from "./festival-task.js";
+} from "./festival-task";
+import { FestivalTaskKeyEvents } from "./festival-task.event";
 import {
   MobilizationBuilder,
   deuxTables,
@@ -43,11 +43,11 @@ import {
   lea,
   noel,
   noelContact,
-} from "./festival-task.test-util.js";
+} from "./festival-task.test-util";
 import {
   ReadyToAssignWithConflicts,
   WithConflicts,
-} from "./volunteer-conflicts.js";
+} from "./volunteer-conflicts";
 
 type FestivalTaskSection =
   | WithConflicts["general"]

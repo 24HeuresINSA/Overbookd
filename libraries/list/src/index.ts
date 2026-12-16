@@ -1,3 +1,3 @@
-export { numberGenerator } from "./generator.js";
-export * from "./list.js";
-export type { Item, WithAtLeastOneItem } from "./list.js";
+export { numberGenerator } from "./generator";
+export * from "./list";
+export type { Item, WithAtLeastOneItem } from "./list";

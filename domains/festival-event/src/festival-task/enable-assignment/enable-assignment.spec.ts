@@ -13,7 +13,7 @@ import {
   FestivalTaskNotFound,
   FestivalTaskNotValidated,
   ReadyToAssignError,
-} from "../festival-task.error.js";
+} from "../festival-task.error";
 import {
   barCashier,
   cleanPressConference,
@@ -26,7 +26,7 @@ import {
   leadPressConference,
   preparePressConference,
   uninstallPreventionVillage,
-} from "../festival-task.fake.js";
+} from "../festival-task.fake";
 import {
   friday18hfriday20h,
   friday20hfriday22h,
@@ -63,12 +63,12 @@ import {
   sunday22hmonday00h,
   valery,
   valeryWithTeams,
-} from "../festival-task.test-util.js";
-import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory.js";
-import { FestivalTaskTranslator } from "../volunteer-conflicts.js";
-import { EnableAssignment } from "./enable-assignment.js";
-import { InMemoryFestivalTasksForEnableAssignment } from "./festival-tasks-for-enable-assignment.inmemory.js";
-import { InMemoryVolunteersForEnableAssignment } from "./volunteers-for-enable-assignment.inmemory.js";
+} from "../festival-task.test-util";
+import { FestivalTaskTranslator } from "../volunteer-conflicts";
+import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory";
+import { EnableAssignment } from "./enable-assignment";
+import { InMemoryFestivalTasksForEnableAssignment } from "./festival-tasks-for-enable-assignment.inmemory";
+import { InMemoryVolunteersForEnableAssignment } from "./volunteers-for-enable-assignment.inmemory";
 
 const expectedGuardPsAssignments = [
   { ...friday18hfriday20h, assignees: [] },

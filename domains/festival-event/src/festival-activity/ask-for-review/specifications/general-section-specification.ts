@@ -1,4 +1,4 @@
-import { FestivalActivity } from "../../festival-activity.js";
+import { FestivalActivity } from "../../festival-activity";
 
 const REQUIRED_DESCRIPTION = "Une description est nécessaire";
 const REQUIRED_PHOTO_ON_PUBLIC_ACTIVITY =

@@ -1,4 +1,4 @@
-import { Assignment, AssignmentIdentifier, TeamMember } from "../assignment.js";
+import { Assignment, AssignmentIdentifier, TeamMember } from "../assignment";
 
 export type VolunteersForAssignment = {
   assignment: AssignmentIdentifier;

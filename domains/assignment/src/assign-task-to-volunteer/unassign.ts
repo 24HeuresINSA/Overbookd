@@ -1,5 +1,5 @@
-import { AssignmentIdentifier } from "./assignment.js";
-import { Assignments } from "./repositories/assignments.js";
+import { AssignmentIdentifier } from "./assignment";
+import { Assignments } from "./repositories/assignments";
 
 export class Unassign {
   constructor(private assignments: Assignments) {}

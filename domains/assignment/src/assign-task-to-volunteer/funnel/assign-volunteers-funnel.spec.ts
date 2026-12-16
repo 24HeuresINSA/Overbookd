@@ -6,10 +6,10 @@ import {
   VIEUX,
 } from "@overbookd/team-code";
 import { beforeAll, describe, expect, it } from "vitest";
-import { Unavailable } from "../../assignment.error.js";
-import { BreakPeriod } from "../../break-periods/break-periods.js";
-import { Volunteer } from "../../volunteer.js";
-import { InMemoryAssignments } from "../repositories/assignments.inmemory.js";
+import { Unavailable } from "../../assignment.error";
+import { BreakPeriod } from "../../break-periods/break-periods";
+import { Volunteer } from "../../volunteer";
+import { InMemoryAssignments } from "../repositories/assignments.inmemory";
 import {
   amanda,
   barmanBarDeLambiance,
@@ -31,14 +31,14 @@ import {
   rendreKangoo,
   scannerLesBillets,
   tatouin,
-} from "./assign-volunteers-funnel.test-utils.js";
-import { InMemoryAvailabilities } from "./availabilities.inmemory.js";
-import { CandidateFactory } from "./candidate.js";
-import { InMemoryFriends } from "./friends.inmemory.js";
-import { IActAsFunnel } from "./funnel.js";
-import { InMemoryPlanning } from "./planning.inmemory.js";
-import { BreakPeriods } from "./planning.js";
-import { WaitingForVolunteer } from "./startup-funnel.js";
+} from "./assign-volunteers-funnel.test-utils";
+import { InMemoryAvailabilities } from "./availabilities.inmemory";
+import { CandidateFactory } from "./candidate";
+import { InMemoryFriends } from "./friends.inmemory";
+import { IActAsFunnel } from "./funnel";
+import { BreakPeriods } from "./planning";
+import { InMemoryPlanning } from "./planning.inmemory";
+import { WaitingForVolunteer } from "./startup-funnel";
 
 class InMemoryBreakPeriods implements BreakPeriods {
   constructor(private breakPeriods: Map<Volunteer["id"], BreakPeriod[]>) {}

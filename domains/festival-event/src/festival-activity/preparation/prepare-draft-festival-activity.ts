@@ -1,14 +1,14 @@
 import { IProvidePeriod } from "@overbookd/time";
-import { AssignDriveInDraft } from "../../common/inquiry-request.error.js";
-import { TimeWindow } from "../../common/time-window.js";
+import { AssignDriveInDraft } from "../../common/inquiry-request.error";
+import { TimeWindow } from "../../common/time-window";
+import { Draft } from "../festival-activity";
 import {
   FestivalActivityError,
   FreePassMustBePositive,
-} from "../festival-activity.error.js";
-import { Draft } from "../festival-activity.js";
-import { Contractor } from "../sections/in-charge.js";
-import { Signage } from "../sections/signa.js";
-import { ElectricitySupply } from "../sections/supply.js";
+} from "../festival-activity.error";
+import { Contractor } from "../sections/in-charge";
+import { Signage } from "../sections/signa";
+import { ElectricitySupply } from "../sections/supply";
 import { InitInquiry, Prepare } from "./prepare-festival-activity";
 import {
   PrepareContractorCreation,
@@ -24,15 +24,12 @@ import {
   PrepareSignageUpdate,
   PrepareSignaUpdate,
   PrepareSupplyUpdate,
-} from "./prepare-festival-activity.model.js";
-import { Contractors } from "./section-aggregates/contractors.js";
-import { ElectricitySupplies } from "./section-aggregates/electricity-supplies.js";
-import {
-  AlreadyInitialized,
-  Inquiries,
-} from "./section-aggregates/inquiries.js";
-import { Signages } from "./section-aggregates/signages.js";
-import { TimeWindows } from "./section-aggregates/time-windows.js";
+} from "./prepare-festival-activity.model";
+import { Contractors } from "./section-aggregates/contractors";
+import { ElectricitySupplies } from "./section-aggregates/electricity-supplies";
+import { AlreadyInitialized, Inquiries } from "./section-aggregates/inquiries";
+import { Signages } from "./section-aggregates/signages";
+import { TimeWindows } from "./section-aggregates/time-windows";
 
 export class AssignCatalogItemInDraftActivity extends FestivalActivityError {
   constructor() {

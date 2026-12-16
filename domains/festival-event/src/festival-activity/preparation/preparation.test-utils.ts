@@ -4,7 +4,8 @@ import {
   REVIEWING,
 } from "@overbookd/festival-event-constants";
 import { CULTURE, PLAIZIR } from "@overbookd/team-code";
-import { getFactory } from "../festival-activity.factory.js";
+import { Reviewable } from "../festival-activity";
+import { getFactory } from "../festival-activity.factory";
 import {
   afficheJustDance10x3,
   afficheJustDanceA2,
@@ -35,8 +36,7 @@ import {
   uneNintendoSwitch,
   unePriseMurale,
   videoGameCollectif,
-} from "../festival-activity.fake.js";
-import { Reviewable } from "../festival-activity.js";
+} from "../festival-activity.fake";
 
 const factory = getFactory();
 

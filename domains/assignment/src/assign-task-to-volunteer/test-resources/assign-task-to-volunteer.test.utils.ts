@@ -1,16 +1,16 @@
 import { ALL_TEAM_MEMBERS, BAR } from "@overbookd/festival-event-constants";
 import { HARD, PERSONNE, PLAIZIR, VIEUX } from "@overbookd/team-code";
 import { ONE_HOUR_IN_MS, Period } from "@overbookd/time";
-import { Volunteer } from "../../volunteer.js";
+import { Volunteer } from "../../volunteer";
 import {
   AssignableVolunteerFactory,
   MaybeCategory,
-} from "./factory/assignable-volunteer.factory.js";
+} from "./factory/assignable-volunteer.factory";
 import {
   AssignmentSummaryFactory,
   AssignmentTeamFactory,
-} from "./factory/assignment-summary.factory.js";
-import { AssignmentBuilder } from "./factory/assignment.builder.js";
+} from "./factory/assignment-summary.factory";
+import { AssignmentBuilder } from "./factory/assignment.builder";
 
 const friday08hto09h = Period.init({
   start: new Date("2024-05-17T08:00+02:00"),

@@ -1,9 +1,9 @@
-import { AssignableVolunteer } from "../assignable-volunteer.js";
-import { Assignment } from "../assignment.js";
-import { Assignments } from "../repositories/assignments.js";
-import { AssignVolunteerFunnel } from "./assign-volunteer-funnel.js";
-import { CandidateFactory, IDefineCandidate } from "./candidate.js";
-import { FunnelError, FunnelRepositories, IActAsFunnel } from "./funnel.js";
+import { AssignableVolunteer } from "../assignable-volunteer";
+import { Assignment } from "../assignment";
+import { Assignments } from "../repositories/assignments";
+import { AssignVolunteerFunnel } from "./assign-volunteer-funnel";
+import { CandidateFactory, IDefineCandidate } from "./candidate";
+import { FunnelError, FunnelRepositories, IActAsFunnel } from "./funnel";
 
 abstract class InactiveFunnel implements IActAsFunnel {
   candidates: IDefineCandidate[] = [];

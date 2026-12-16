@@ -1,14 +1,11 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { FestivalTaskNotFound } from "../festival-task.error.js";
-import {
-  installEscapeGame,
-  uninstallEscapeGame,
-} from "../festival-task.fake.js";
-import { Preview, PreviewDraft } from "../festival-task.js";
-import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory.js";
-import { FestivalTaskTranslator } from "../volunteer-conflicts.js";
-import { InMemoryFestivalTasks } from "./festival-tasks.inmemory.js";
-import { ViewFestivalTask } from "./view.js";
+import { Preview, PreviewDraft } from "../festival-task";
+import { FestivalTaskNotFound } from "../festival-task.error";
+import { installEscapeGame, uninstallEscapeGame } from "../festival-task.fake";
+import { FestivalTaskTranslator } from "../volunteer-conflicts";
+import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory";
+import { InMemoryFestivalTasks } from "./festival-tasks.inmemory";
+import { ViewFestivalTask } from "./view";
 
 const installEscapeGamePreview: PreviewDraft = {
   id: installEscapeGame.id,

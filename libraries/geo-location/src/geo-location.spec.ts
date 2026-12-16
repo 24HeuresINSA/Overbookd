@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { Line } from "./line.js";
-import { AREA, POINT, ROAD } from "./location.js";
-import { Point } from "./point.js";
-import { Polygon } from "./polygon.js";
+import { Line } from "./line";
+import { AREA, POINT, ROAD } from "./location";
+import { Point } from "./point";
+import { Polygon } from "./polygon";
 
 const pointA = { lat: 0, lng: 0 };
 const pointB = { lat: 1, lng: 2 };

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { InMemoryAdherents } from "./adherents.inmemory.js";
+import { InMemoryAdherents } from "./adherents.inmemory";
+import { Meal } from "./meal";
+import { Adherents, MealSharing, MIDI, SOIR } from "./meal-sharing";
 import {
   AmountTooHigh,
   AmountTooLow,
@@ -15,10 +17,8 @@ import {
   ShotgunsAlreadyOpened,
   ShotgunsClosed,
   TooManyPortions,
-} from "./meal-sharing.error.js";
-import { Adherents, MealSharing, MIDI, SOIR } from "./meal-sharing.js";
-import { Meal } from "./meal.js";
-import { OnGoingSharedMeal, PastSharedMeal } from "./meals.model.js";
+} from "./meal-sharing.error";
+import { OnGoingSharedMeal, PastSharedMeal } from "./meals.model";
 import { OnGoingSharedMealBuilder } from "./on-going-shared-meal.builder";
 import {
   ADD_PORTION_PAST_MEAL_ERROR,
@@ -31,8 +31,8 @@ import {
   PastSharedMealBuilder,
   REMOVE_PORTION_PAST_MEAL_ERROR,
   UPDATE_MENU_PAST_MEAL_ERROR,
-} from "./past-shared-meal.builder.js";
-import { InMemorySharedMeals } from "./shared-meals.inmemory.js";
+} from "./past-shared-meal.builder";
+import { InMemorySharedMeals } from "./shared-meals.inmemory";
 
 const julie = { id: 1, name: "Julie Reiffocex" };
 const lea = { id: 2, name: "Lea Mauyno" };

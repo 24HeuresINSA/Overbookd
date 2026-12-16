@@ -8,8 +8,8 @@ import {
   AssignDriveInDraft,
   InquiryAlreadyExists,
   InquiryNotFound,
-} from "../../common/inquiry-request.error.js";
-import { isDraft } from "../../festival-event.js";
+} from "../../common/inquiry-request.error";
+import { isDraft } from "../../festival-event";
 import {
   guardJustDance,
   installBarbecue,
@@ -18,12 +18,12 @@ import {
   onlyApprovedByMatos,
   presentEscapeGame,
   uninstallEscapeGame,
-} from "../festival-task.fake.js";
-import { chaise, ficelle, sacPoubelle } from "../festival-task.test-util.js";
-import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory.js";
-import { FestivalTaskTranslator } from "../volunteer-conflicts.js";
-import { InMemoryFestivalTasks } from "./festival-tasks.inmemory.js";
-import { PrepareFestivalTask } from "./prepare.js";
+} from "../festival-task.fake";
+import { chaise, ficelle, sacPoubelle } from "../festival-task.test-util";
+import { FestivalTaskTranslator } from "../volunteer-conflicts";
+import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory";
+import { InMemoryFestivalTasks } from "./festival-tasks.inmemory";
+import { PrepareFestivalTask } from "./prepare";
 
 describe("Prepare festival task inquiries list", () => {
   let prepare: PrepareFestivalTask;

@@ -4,13 +4,13 @@ import {
   FestivalActivityError,
   SignageAlreadyExists,
   SignageNotFound,
-} from "../../festival-activity.error.js";
-import { Signage } from "../../sections/signa.js";
+} from "../../festival-activity.error";
+import { Signage } from "../../sections/signa";
 import {
   LinkSignageCatalogItem,
   PrepareSignageCreation,
   PrepareSignageUpdate,
-} from "../prepare-festival-activity.model.js";
+} from "../prepare-festival-activity.model";
 
 export class LocationIsRequired extends FestivalActivityError {
   constructor() {

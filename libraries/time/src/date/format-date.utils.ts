@@ -3,7 +3,7 @@ import {
   DISPLAY_DATE_TIME,
   DISPLAY_TIME,
   PARIS_TIMEZONE,
-} from "./date.js";
+} from "./date";
 
 type DateSeed = Date | string | number;
 

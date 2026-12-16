@@ -6,13 +6,10 @@ import {
   MobilizationInvalidTeamCount,
   MobilizationNotFound,
   SplitDurationIsNotPeriodDivider,
-} from "../../festival-task.error.js";
-import { Volunteer } from "../../sections/instructions.js";
-import {
-  Mobilization,
-  TeamMobilization,
-} from "../../sections/mobilizations.js";
-import { AddMobilization, UpdateMobilization } from "../prepare.js";
+} from "../../festival-task.error";
+import { Volunteer } from "../../sections/instructions";
+import { Mobilization, TeamMobilization } from "../../sections/mobilizations";
+import { AddMobilization, UpdateMobilization } from "../prepare";
 
 type ListItem<T> = {
   index: number;

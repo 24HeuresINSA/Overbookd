@@ -1,9 +1,4 @@
-import {
-  isDraft,
-  isInReview,
-  isRefused,
-  isValidated,
-} from "../festival-event.js";
+import { isDraft, isInReview, isRefused, isValidated } from "../festival-event";
 import {
   Preview,
   PreviewDraft,
@@ -11,7 +6,7 @@ import {
   PreviewReadyToAssign,
   PreviewRefused,
   PreviewValidated,
-} from "./festival-task.js";
+} from "./festival-task";
 import {
   DraftWithoutConflicts,
   InReviewWithoutConflicts,
@@ -19,7 +14,7 @@ import {
   RefusedWithoutConflicts,
   ValidatedWithoutConflicts,
   WithoutConflicts,
-} from "./volunteer-conflicts.js";
+} from "./volunteer-conflicts";
 
 export class FestivalTaskBuilder {
   private constructor(private readonly task: WithoutConflicts) {}

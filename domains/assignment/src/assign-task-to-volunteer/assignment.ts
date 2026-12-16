@@ -1,5 +1,5 @@
 import { IProvidePeriod } from "@overbookd/time";
-import { Volunteer } from "../volunteer.js";
+import { Volunteer } from "../volunteer";
 
 type NamelyDemanded = { id: Volunteer["id"] };
 export type TeamMember = { id: Volunteer["id"]; as: string };

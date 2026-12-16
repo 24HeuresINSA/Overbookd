@@ -1,6 +1,6 @@
-import { FestivalEventError } from "../festival-event.js";
-import { FA, FestivalEventIdentifier } from "./festival-event.js";
-import { getNameFromReviewer, Reviewer } from "./review.js";
+import { FestivalEventError } from "../festival-event";
+import { FA, FestivalEventIdentifier } from "./festival-event";
+import { getNameFromReviewer, Reviewer } from "./review";
 
 export class NotAskingToReview<
   T extends FestivalEventIdentifier,

@@ -1,5 +1,5 @@
 import { BASE_EDITION_STARTS, Edition } from "@overbookd/time";
-import { Contribution, ContributionType } from "../contribution.js";
+import { Contribution, ContributionType } from "../contribution";
 
 const AUGUST = 7;
 

@@ -3,12 +3,12 @@ import {
   installEscapeGame,
   presentEscapeGame,
   uninstallEscapeGame,
-} from "../festival-task.fake.js";
-import { lea, noel } from "../festival-task.test-util.js";
-import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory.js";
-import { FestivalTaskTranslator } from "../volunteer-conflicts.js";
-import { InMemoryFestivalTasks } from "./festival-tasks.inmemory.js";
-import { PrepareFestivalTask } from "./prepare.js";
+} from "../festival-task.fake";
+import { lea, noel } from "../festival-task.test-util";
+import { FestivalTaskTranslator } from "../volunteer-conflicts";
+import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory";
+import { InMemoryFestivalTasks } from "./festival-tasks.inmemory";
+import { PrepareFestivalTask } from "./prepare";
 
 describe("Prepare festival task feedbacks section", () => {
   let prepare: PrepareFestivalTask;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   groupAssigneesByPeriod,
   splitOverlappingPeriods,
-} from "./assignees-by-period.js";
+} from "./assignees-by-period";
 
 const at = (hour: number) =>
   new Date(`2024-05-10T${hour.toString().padStart(2, "0")}:00:00`);

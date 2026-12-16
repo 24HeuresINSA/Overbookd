@@ -1,5 +1,5 @@
-import { ONE_EURO_IN_CENTS } from "../transaction/transaction.js";
-import { Adherent, Shotgun } from "./adherent.js";
+import { ONE_EURO_IN_CENTS } from "../transaction/transaction";
+import { Adherent, Shotgun } from "./adherent";
 
 export type Expense = {
   amount: number;

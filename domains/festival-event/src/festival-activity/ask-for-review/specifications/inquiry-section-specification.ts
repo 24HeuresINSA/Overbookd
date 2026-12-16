@@ -2,7 +2,7 @@ import {
   InquiryWithPotentialRequests,
   WithInquiries,
   WithTimeWindows,
-} from "../../sections/inquiry.js";
+} from "../../sections/inquiry";
 
 const REQUIRED_INQUIRY_WITH_TIMEWINDOWS =
   "Au moins une demande de matos est nécessaire pour un créneau matos";

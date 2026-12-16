@@ -20,7 +20,7 @@ import {
   InReviewWithConflicts,
   ValidatedWithConflicts,
   getFactory,
-} from "./festival-task.factory.js";
+} from "./festival-task.factory";
 import {
   MobilizationBuilder,
   barManege,
@@ -69,7 +69,7 @@ import {
   sunday18h,
   troisMarteaux,
   valery,
-} from "./festival-task.test-util.js";
+} from "./festival-task.test-util";
 
 const factory = getFactory();
 

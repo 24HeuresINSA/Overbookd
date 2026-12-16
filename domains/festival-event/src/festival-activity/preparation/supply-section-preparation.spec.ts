@@ -9,17 +9,17 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   ElectricitySupplyAlreadyExists,
   ElectricitySupplyNotFound,
-} from "../festival-activity.error.js";
-import { nintendoSwitchSupply } from "../festival-activity.fake.js";
-import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory.js";
+} from "../festival-activity.error";
+import { nintendoSwitchSupply } from "../festival-activity.fake";
+import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory";
 import {
   approvedByElec,
   escapeGame,
   justDance,
-} from "./preparation.test-utils.js";
-import { PrepareFestivalActivity } from "./prepare-festival-activity.js";
-import { PrepareElectricitySupplyUpdate } from "./prepare-festival-activity.model.js";
-import { PrepareError } from "./prepare-in-review-festival-activity.js";
+} from "./preparation.test-utils";
+import { PrepareFestivalActivity } from "./prepare-festival-activity";
+import { PrepareElectricitySupplyUpdate } from "./prepare-festival-activity.model";
+import { PrepareError } from "./prepare-in-review-festival-activity";
 
 describe("Supply section of festival activity preparation", () => {
   let prepareFestivalActivity: PrepareFestivalActivity;

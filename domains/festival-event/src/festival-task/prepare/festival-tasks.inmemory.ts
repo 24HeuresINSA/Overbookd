@@ -1,5 +1,5 @@
-import { WithoutConflicts } from "../volunteer-conflicts.js";
-import { FestivalTasksForPrepare } from "./prepare.js";
+import { WithoutConflicts } from "../volunteer-conflicts";
+import { FestivalTasksForPrepare } from "./prepare";
 
 export class InMemoryFestivalTasks implements FestivalTasksForPrepare {
   constructor(private tasks: WithoutConflicts[]) {}

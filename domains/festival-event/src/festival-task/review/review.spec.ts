@@ -12,22 +12,18 @@ import {
 } from "@overbookd/festival-event-constants";
 import { HUMAIN, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
 import { beforeEach, describe, expect, it } from "vitest";
+import { Approval, Reviewer, getNameFromReviewer } from "../../common/review";
 import {
   AlreadyApproved,
   NotAskingToReview,
   ShouldAssignDrive,
-} from "../../common/review.error.js";
-import {
-  Approval,
-  Reviewer,
-  getNameFromReviewer,
-} from "../../common/review.js";
-import { isDraft } from "../../festival-event.js";
+} from "../../common/review.error";
+import { isDraft } from "../../festival-event";
 import {
   CannotIgnoreFestivalTask,
   CannotIgnoreFestivalTaskWithInquiryRequests,
-} from "../festival-task.error.js";
-import { getFactory } from "../festival-task.factory.js";
+} from "../festival-task.error";
+import { getFactory } from "../festival-task.factory";
 import {
   approvedByHumainAndElecRejectedByMatos,
   approvedByHumainAndMatos,
@@ -38,19 +34,19 @@ import {
   rejectedByElec,
   serveWaterOnJustDance,
   uninstallPreventionVillage,
-} from "../festival-task.fake.js";
+} from "../festival-task.fake";
 import {
   deuxTables,
   george,
   lea,
   noel,
   troisMarteaux,
-} from "../festival-task.test-util.js";
-import { PrepareFestivalTask } from "../prepare/prepare.js";
-import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory.js";
-import { FestivalTaskTranslator } from "../volunteer-conflicts.js";
-import { InMemoryFestivalTasksForReview } from "./festival-tasks-for-review.inmemory.js";
-import { Review } from "./review.js";
+} from "../festival-task.test-util";
+import { PrepareFestivalTask } from "../prepare/prepare";
+import { FestivalTaskTranslator } from "../volunteer-conflicts";
+import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory";
+import { InMemoryFestivalTasksForReview } from "./festival-tasks-for-review.inmemory";
+import { Review } from "./review";
 
 const factory = getFactory();
 

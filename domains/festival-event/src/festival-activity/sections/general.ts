@@ -1,5 +1,5 @@
 import { WithAtLeastOneItem } from "@overbookd/list";
-import { TimeWindow } from "../../common/time-window.js";
+import { TimeWindow } from "../../common/time-window";
 
 export type DraftGeneral = {
   name: string;

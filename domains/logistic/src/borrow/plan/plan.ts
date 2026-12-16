@@ -1,8 +1,8 @@
 import { Period } from "@overbookd/time";
-import { NotEnoughQuantity } from "../../logistic.error.js";
-import { BorrowNotFound, NoDuration } from "../borrow.error.js";
-import { Borrow } from "../borrow.js";
-import { GearRequest, GearRequests } from "../gear-request.js";
+import { NotEnoughQuantity } from "../../logistic.error";
+import { Borrow } from "../borrow";
+import { BorrowNotFound, NoDuration } from "../borrow.error";
+import { GearRequest, GearRequests } from "../gear-request";
 
 export type PlanBorrowForm = {
   lender?: Borrow["lender"];

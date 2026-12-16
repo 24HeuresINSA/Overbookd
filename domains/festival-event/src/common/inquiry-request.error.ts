@@ -1,5 +1,5 @@
-import { FestivalEventError } from "../festival-event.js";
-import { FestivalEventIdentifier } from "./festival-event.js";
+import { FestivalEventError } from "../festival-event";
+import { FestivalEventIdentifier } from "./festival-event";
 
 export class AssignDriveInDraft<
   T extends FestivalEventIdentifier,

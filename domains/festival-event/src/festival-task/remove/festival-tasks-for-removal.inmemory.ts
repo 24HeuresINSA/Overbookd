@@ -1,6 +1,6 @@
-import { FestivalTask } from "../festival-task.js";
-import { WithConflicts } from "../volunteer-conflicts.js";
-import { FestivalTasksForRemoval } from "./remove.js";
+import { FestivalTask } from "../festival-task";
+import { WithConflicts } from "../volunteer-conflicts";
+import { FestivalTasksForRemoval } from "./remove";
 
 export class InMemoryFestivalTasksForRemoval implements FestivalTasksForRemoval {
   constructor(private tasks: WithConflicts[]) {}
