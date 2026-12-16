@@ -53,11 +53,11 @@ const edition = computed<EditionWithLogo | undefined>(
   padding: 0 !important;
 }
 
-// v-avatar sets its size inline: fill the item box like the other items backgrounds
+// v-avatar sets its size inline: a square centered in the item box
 .edition-logo {
-  width: 44px !important;
+  width: 40px !important;
   height: 40px !important;
   border-radius: 10px !important;
-  margin-right: 2px;
+  margin: 0 4px 0 2px;
 }
 </style>
