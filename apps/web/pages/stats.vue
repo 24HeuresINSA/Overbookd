@@ -202,7 +202,7 @@ const maxTotal = computed<number>(() =>
   ),
 );
 const options = computed<ChartOptions<"bar">>(() => {
-  const textColor = theme.current.value.colors["on-surface"];
+  const textColor = theme.current.value.colors["on-surface"] as string;
   const gridColor = `${textColor}1A`;
 
   return {

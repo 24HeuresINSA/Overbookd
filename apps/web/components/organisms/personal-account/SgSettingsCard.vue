@@ -218,7 +218,6 @@ const negativeBalanceMailLink = computed<string>(() => {
 .settings {
   display: flex;
   flex-direction: column;
-  padding: 0 5px;
   height: fit-content;
 
   &__field {

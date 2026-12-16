@@ -236,8 +236,7 @@ article {
 
   .sidebar {
     position: relative;
-    width: 100%;
-    margin: unset;
+    width: auto;
     margin-bottom: 20px;
   }
 

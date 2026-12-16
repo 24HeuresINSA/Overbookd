@@ -17,12 +17,13 @@ const commonFieldDefaultSettings = {
   variant: "outlined",
   density: "comfortable",
 };
-const commonFieldBorderRadiusStyle = { borderRadius: "12px" };
-const CARD_RADIUS = "25px";
 
 export default defineNuxtPlugin((nuxtApp) => {
   const vuetify = createVuetify({
     ssr: false,
+    display: {
+      thresholds: { md: 960, lg: 1280, xl: 1920, xxl: 2560 },
+    },
     locale: {
       locale: "fr",
       messages: { fr },
@@ -46,11 +47,6 @@ export default defineNuxtPlugin((nuxtApp) => {
         loadingText: "Chargement des données ...",
       },
       VCard: {
-        style: {
-          borderRadius: CARD_RADIUS,
-          margin: "5px",
-          padding: "5px",
-        },
         VCardSubtitle: {
           style: {
             whiteSpace: "normal",
@@ -63,19 +59,6 @@ export default defineNuxtPlugin((nuxtApp) => {
           },
         },
       },
-      VStepper: {
-        style: commonFieldBorderRadiusStyle,
-        VStepperHeader: { style: commonFieldBorderRadiusStyle },
-      },
-      VAlert: {
-        style: {
-          borderRadius: CARD_RADIUS,
-          margin: "5px",
-        },
-      },
-      VField: { style: commonFieldBorderRadiusStyle },
-      VBtn: { style: commonFieldBorderRadiusStyle },
-      VBtnToggle: { style: commonFieldBorderRadiusStyle },
       VTextField: commonFieldDefaultSettings,
       VSelect: commonFieldDefaultSettings,
       VAutocomplete: commonFieldDefaultSettings,

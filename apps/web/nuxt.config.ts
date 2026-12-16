@@ -42,7 +42,7 @@ export default defineNuxtConfig({
     },
   },
   css: [
-    "vuetify/lib/styles/main.sass",
+    "vuetify/styles",
     "@mdi/font/css/materialdesignicons.min.css",
     "~/assets/style.scss",
     "~/assets/font.scss",

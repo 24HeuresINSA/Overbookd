@@ -1,5 +1,9 @@
 <template>
-  <Line :data="chartData" :options="options" class="vuetify-card chart" />
+  <v-card>
+    <v-card-text>
+      <Line :data="chartData" :options="options" />
+    </v-card-text>
+  </v-card>
 </template>
 
 <script lang="ts" setup>
@@ -79,7 +83,7 @@ const max = computed<number>(() => {
 });
 
 const options = computed(() => {
-  const textColor = theme.current.value.colors["on-surface"];
+  const textColor = theme.current.value.colors["on-surface"] as string;
   const gridColor = `${textColor}1A`;
 
   return {
@@ -134,9 +138,3 @@ const options = computed(() => {
   } as const;
 });
 </script>
-
-<style scoped>
-.chart {
-  padding: 15px;
-}
-</style>

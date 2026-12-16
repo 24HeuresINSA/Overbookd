@@ -1,6 +1,101 @@
 @use "sass:color";
 @use "~/assets/variables.scss" as *;
 
+// Vuetify 3 global reset, removed in Vuetify 4 (snippet from the upgrade guide)
+@layer vuetify-core.reset {
+  * {
+    padding: 0;
+    margin: 0;
+  }
+
+  a:active,
+  a:hover {
+    outline-width: 0;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: monospace;
+  }
+
+  pre {
+    font-size: 1em;
+  }
+
+  small {
+    font-size: 80%;
+  }
+
+  sub,
+  sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+
+  sub {
+    bottom: -0.25em;
+  }
+
+  sup {
+    top: -0.5em;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    background-color: transparent;
+    border-style: none;
+  }
+
+  select {
+    -moz-appearance: none;
+    -webkit-appearance: none;
+  }
+
+  legend {
+    display: table;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+@layer vuetify-overrides {
+  .v-btn {
+    $letter-spacing: 0.05em;
+    text-transform: uppercase;
+    letter-spacing: $letter-spacing;
+    text-indent: $letter-spacing;
+  }
+
+  .v-card {
+    border-radius: $main-page-border-radius;
+    margin: $card-margin;
+    padding: 5px;
+  }
+
+  .v-alert {
+    border-radius: $main-page-border-radius;
+    margin: $card-margin;
+  }
+
+  .v-btn,
+  .v-btn-toggle,
+  .v-field,
+  .v-stepper,
+  .v-stepper-header {
+    border-radius: $field-border-radius;
+  }
+}
+
 .desktop-only {
   @media screen and (max-width: $mobile-max-width) {
     display: none !important;
@@ -23,17 +118,6 @@
 
 .capitalize {
   text-transform: capitalize;
-}
-
-.vuetify-card {
-  background-color: rgb(var(--v-theme-surface));
-  border-radius: 25px;
-  margin: 5px;
-  padding: 5px;
-  box-shadow:
-    0px 2px 1px -1px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
-    0px 1px 1px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
-    0px 1px 3px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12));
 }
 
 @mixin background-color-by-status() {
@@ -79,7 +163,6 @@
     }
   }
 
-  &.ready,
   &.ready_to_assign {
     background-color: $ready-color;
     color: white;
@@ -165,7 +248,7 @@
         color: white;
       }
 
-      &.v-chip--clickable:hover {
+      &.v-chip--link:hover {
         background-color: color.adjust($color: $conflict-also-requested-by-ft-color,
             $lightness: -5%);
       }
@@ -179,7 +262,7 @@
         color: black;
       }
 
-      &.v-chip--clickable:hover {
+      &.v-chip--link:hover {
         background-color: color.adjust($color: $conflict-not-available-for-ft-color,
             $lightness: -5%);
       }
@@ -193,41 +276,11 @@
         color: white;
       }
 
-      &.v-chip--clickable:hover {
+      &.v-chip--link:hover {
         background-color: color.adjust($color: $conflict-already-assigned,
             $lightness: -5%);
       }
     }
-  }
-}
-
-.stats-card {
-  @include background-color-by-status();
-}
-
-.shift {
-  height: 5px;
-  position: absolute;
-  left: -1px;
-  right: 0;
-  pointer-events: none;
-
-  &.theme--dark {
-    &.shift-night {
-      background-color: beige;
-    }
-  }
-
-  &-party {
-    background-color: purple;
-  }
-
-  &-night {
-    background-color: black;
-  }
-
-  &-day {
-    background-color: darksalmon;
   }
 }
 

@@ -81,7 +81,6 @@
           <v-btn-toggle
             :model-value="preferences?.paperPlanning"
             color="primary"
-            group
             :mandatory="hasFilledPreferences"
             @update:model-value="updatePaperPlanningPreference"
           >
@@ -328,7 +327,7 @@ const save = async () => {
     flex-shrink: 0;
     display: flex;
     gap: 5px;
-    .v-btn {
+    .v-btn:not(.v-btn--active) {
       background-color: rgba(var(--v-theme-primary), 0.2);
     }
   }

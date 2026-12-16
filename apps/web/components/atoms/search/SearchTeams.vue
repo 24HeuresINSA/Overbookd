@@ -21,7 +21,7 @@
   >
     <template #selection="{ item }">
       <TeamChip
-        :team="item.raw.code"
+        :team="item.code"
         :closable="closableChips"
         with-name
         show-hidden
