@@ -41,7 +41,7 @@
       >
         <template #item.id="{ item }">
           <div class="editions__identity">
-            <EditionLogo :edition="item.id" :size="32" />
+            <EditionLogo :edition="item.id" :size="32" class="editions__logo" />
             <span class="font-weight-bold">{{ editionLabel(item) }}</span>
           </div>
         </template>
@@ -151,6 +151,11 @@ const isStartDialogOpen = ref<boolean>(false);
     display: flex;
     align-items: center;
     gap: 10px;
+  }
+
+  // v-avatar rounds itself with a class: override it for logos and numbers alike
+  &__logo {
+    border-radius: 8px !important;
   }
 
   &__cards {
