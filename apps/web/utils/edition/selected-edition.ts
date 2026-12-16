@@ -1,5 +1,6 @@
 // Per tab: each tab browses its own edition and keeps it on refresh
 const SELECTED_EDITION_KEY = "overbookd-edition";
+export const EDITION_QUERY_PARAM = "edition";
 
 export function parseEditionId(value: string | null): number | undefined {
   const id = Number.parseInt(value ?? "");

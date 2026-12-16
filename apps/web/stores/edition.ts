@@ -5,6 +5,7 @@ import { EditionRepository } from "~/repositories/edition.repository";
 import { isHttpError } from "~/utils/http/http-error.utils";
 import { editionOrdinal } from "~/utils/edition/edition-label";
 import {
+  EDITION_QUERY_PARAM,
   readSelectedEdition,
   saveSelectedEdition,
 } from "~/utils/edition/selected-edition";
@@ -54,7 +55,7 @@ export const useEditionStore = defineStore("edition", {
       );
       if (this.selectedId !== undefined && !isSelectedVisible) {
         this.unselect();
-        reloadWithoutEditionInUrl();
+        reloadInEdition(undefined);
         return;
       }
       await this.fetchLogos();
@@ -91,9 +92,9 @@ export const useEditionStore = defineStore("edition", {
     },
 
     select(id: number) {
-      const isCurrent = id === this.current?.id;
-      saveSelectedEdition(isCurrent ? undefined : id);
-      reloadWithoutEditionInUrl();
+      const selected = id === this.current?.id ? undefined : id;
+      saveSelectedEdition(selected);
+      reloadInEdition(selected);
     },
 
     async startNext(dates: EditionDates) {
@@ -130,9 +131,10 @@ export const useEditionStore = defineStore("edition", {
   },
 });
 
-function reloadWithoutEditionInUrl() {
+function reloadInEdition(edition: number | undefined) {
   const url = new URL(window.location.href);
-  url.searchParams.delete("edition");
+  if (edition === undefined) url.searchParams.delete(EDITION_QUERY_PARAM);
+  else url.searchParams.set(EDITION_QUERY_PARAM, edition.toString());
   window.location.replace(url);
 }
 
