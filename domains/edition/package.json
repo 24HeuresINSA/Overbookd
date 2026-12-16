@@ -1,6 +1,6 @@
 {
   "name": "@overbookd/edition",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Gestion des éditions du festival pour overbookd",
   "author": "Club des 24 heures de l'INSA (https://www.24heures.org/)",
   "homepage": "https://gitlab.com/24-heures-insa/overbookd-mono",
