@@ -18,6 +18,7 @@ import { PrismaPrepareFestivalActivities } from "./repository/prepare-festival-a
 import { PrismaPreviews } from "./repository/previews.prisma";
 import { PrismaRemoveFestivalActivities } from "./repository/remove-festival-activities.prisma";
 import { PrismaReviewingFestivalActivities } from "./repository/reviewing-festival-activities.prisma";
+import { nextIdAfter } from "../../../edition/edition-numbering";
 
 @Module({
   providers: [
@@ -71,14 +72,24 @@ import { PrismaReviewingFestivalActivities } from "./repository/reviewing-festiv
     },
     {
       provide: CreateFestivalActivity,
-      useFactory: async (
+      useFactory: (
         festivalActivities: PrismaCreateFestivalActivities,
         prisma: PrismaService,
       ) => {
-        const {
-          _max: { id: maxId },
-        } = await prisma.festivalActivity.aggregate({ _max: { id: true } });
-        return new CreateFestivalActivity(festivalActivities, maxId + 1);
+        // The domain gets its first id at construction, but numbering restarts
+        // with each edition: read it in the requested edition at each creation
+        const creation: Pick<CreateFestivalActivity, "create"> = {
+          create: async (form) => {
+            const startId = await nextIdAfter(
+              prisma.festivalActivity.aggregate({ _max: { id: true } }),
+            );
+            return new CreateFestivalActivity(
+              festivalActivities,
+              startId,
+            ).create(form);
+          },
+        };
+        return creation;
       },
       inject: [PrismaCreateFestivalActivities, PrismaService],
     },

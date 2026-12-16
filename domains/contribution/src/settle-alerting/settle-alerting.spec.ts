@@ -54,7 +54,11 @@ const testingContributions = testingMembers.flatMap(({ id, contributions }) =>
 describe("Settle alerting", () => {
   const permissions = new InMemoryPermissions(testingMembers);
   const contributions = new InMemoryContributions(testingContributions);
-  const settleAlert = new SettleAlerting(permissions, contributions);
+  const settleAlert = new SettleAlerting(
+    permissions,
+    contributions,
+    () => CURRENT_EDITION,
+  );
   describe("When volunteer is not adherent", () => {
     it("shouldn't generate alert", async () => {
       const alert = await settleAlert.for(nonAdherent.id);

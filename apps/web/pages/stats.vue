@@ -78,7 +78,6 @@ import {
 } from "~/utils/festival-event/stats.display";
 import { updateQueryParams } from "~/utils/http/url-params.utils";
 import { LAST_EDITION_FESTIVAL_EVENT_STATS_KEY } from "@overbookd/configuration";
-import { Edition } from "@overbookd/time";
 
 useHead({ title: "Statistiques des FA" });
 
@@ -88,6 +87,11 @@ const theme = useTheme();
 const myStore = useMyStore();
 const statsStore = useFestivalEventStatsStore();
 const teamStore = useTeamStore();
+
+const editionStore = useEditionStore();
+const previousEditionId = computed<number>(
+  () => (editionStore.current?.id ?? 0) - 1,
+);
 
 const configurationStore = useConfigurationStore();
 configurationStore.fetch(LAST_EDITION_FESTIVAL_EVENT_STATS_KEY);
@@ -293,7 +297,7 @@ const additionalTaskDataset = computed(() => ({
 }));
 const pastYearDataset = computed(() => ({
   type: "line" as never,
-  label: `Validée à la ${Edition.current - 1}ème`,
+  label: `Validée à la ${previousEditionId.value}ème`,
   data: sortedOldEvents.value,
   borderColor: "blue",
   backgroundColor: "rgba(0, 0, 255, 0.6)",
@@ -303,15 +307,19 @@ const pastYearDataset = computed(() => ({
   showLine: false,
   hitRadius: 10,
 }));
+// the stored past year stats only compare with the current edition
+const pastYearDatasets = computed(() =>
+  editionStore.isBrowsingPastEdition ? [] : [pastYearDataset.value],
+);
 const datasets = computed(() => {
   if (isDisplayTasksMode.value)
     return [
       ...commonDatasets.value,
       additionalTaskDataset.value,
-      pastYearDataset.value,
+      ...pastYearDatasets.value,
     ];
 
-  return [...commonDatasets.value, pastYearDataset.value];
+  return [...commonDatasets.value, ...pastYearDatasets.value];
 });
 
 const data = computed<ChartData<"bar">>(() => ({

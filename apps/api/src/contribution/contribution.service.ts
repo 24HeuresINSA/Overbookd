@@ -7,7 +7,7 @@ import {
   PayContributionForm,
   AdherentWithContribution,
 } from "@overbookd/contribution";
-import { Edition } from "@overbookd/time";
+import { EditionContext } from "../edition/edition.context";
 
 @Injectable()
 export class ContributionService {
@@ -23,7 +23,7 @@ export class ContributionService {
   async findAdherentsWithValidContribution(): Promise<
     AdherentWithContribution[]
   > {
-    const edition = Edition.current;
+    const edition = EditionContext.id;
     return this.editContribution.findAdherentsWithValidContribution(edition);
   }
 

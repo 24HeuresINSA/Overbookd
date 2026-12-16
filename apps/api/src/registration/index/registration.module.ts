@@ -11,6 +11,7 @@ import { ZitadelService } from "../../user/zitadel.service";
 import { PrismaUserForRegistrationRepository } from "./repository/user-repository.prisma";
 import { PrismaMembershipApplicationForRegistrationRepository } from "./repository/membership-application-repository.prisma";
 import { PrismaCandidates } from "../membership-application/common/repository/candidates.prisma";
+import { EditionContext } from "../../edition/edition.context";
 
 @Module({
   controllers: [RegistrationController],
@@ -46,7 +47,8 @@ import { PrismaCandidates } from "../membership-application/common/repository/ca
     },
     {
       provide: ApplyFor,
-      useFactory: (candidates: PrismaCandidates) => new ApplyFor(candidates),
+      useFactory: (candidates: PrismaCandidates) =>
+        new ApplyFor(candidates, () => EditionContext.id),
       inject: [PrismaCandidates],
     },
     ZitadelService,

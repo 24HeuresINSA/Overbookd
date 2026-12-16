@@ -29,8 +29,10 @@ import {
   BE_AFFECTED,
   HAVE_PERSONAL_ACCOUNT,
   MANAGE_ADMINS,
+  MANAGE_EDITIONS,
   MANAGE_USERS,
   PAY_CONTRIBUTION,
+  type Permission,
 } from "@overbookd/permission";
 import { AssignmentEvent } from "@overbookd/assignment";
 import { selectPlanningEventFor } from "../assignment/common/repository/planning.query";
@@ -50,10 +52,11 @@ import { extractTeamCodes } from "../team/team.utils";
 import { Charisma } from "@overbookd/charisma";
 import { ADMIN, INVITE, PERSONNE } from "@overbookd/team-code";
 import { OverbookdOidcRole, oidcRoles } from "@overbookd/oidc";
-import { Edition, OverDate } from "@overbookd/time";
+import { OverDate } from "@overbookd/time";
 import { ZitadelService } from "./zitadel.service";
 import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
 import { ForgetMember } from "@overbookd/registration";
+import { EditionContext } from "../edition/edition.context";
 
 @Injectable()
 export class UserService {
@@ -125,7 +128,13 @@ export class UserService {
     }
     if (!hasZitadelRole && hasTeam) {
       await this.prisma.userTeam.delete({
-        where: { userId_teamCode: { userId, teamCode: team } },
+        where: {
+          userId_teamCode_editionId: {
+            userId,
+            teamCode: team,
+            editionId: EditionContext.id,
+          },
+        },
       });
     }
   }
@@ -171,17 +180,22 @@ export class UserService {
     return UserService.formatToPersonalData(user, charismaPeriods);
   }
 
-  async getMyInformation({
-    id,
-  }: RequestHydratedUser): Promise<MyUserInformation> {
+  async getMyInformation(
+    author: RequestHydratedUser,
+  ): Promise<MyUserInformation> {
     const [user, charismaPeriods] = await Promise.all([
       this.prisma.user.findUnique({
-        where: { id },
+        where: { id: author.id },
         select: SELECT_MY_USER_INFORMATION,
       }),
       this.selectCharismaPeriods(),
     ]);
-    return UserService.formatToMyInformation(user, charismaPeriods);
+    const information = UserService.formatToMyInformation(
+      user,
+      charismaPeriods,
+    );
+    if (EditionContext.isCurrent) return information;
+    return pastEditionInformation(information, author);
   }
 
   async updateMyInformation(
@@ -214,14 +228,14 @@ export class UserService {
   }: RequestHydratedUser): Promise<void> {
     await this.prisma.user.update({
       where: { id },
-      data: { hasApprovedEULA: true },
+      data: { eulaApprovedEdition: EditionContext.id },
     });
   }
 
   async signVolunteerCharter({ id }: RequestHydratedUser): Promise<void> {
     await this.prisma.user.update({
       where: { id },
-      data: { hasSignedVolunteerCharter: true },
+      data: { volunteerCharterSignedEdition: EditionContext.id },
     });
   }
 
@@ -256,7 +270,7 @@ export class UserService {
         lastLoginAt: true,
         _count: {
           select: {
-            membershipApplications: { where: { edition: Edition.current } },
+            membershipApplications: true,
           },
         },
       },
@@ -418,16 +432,17 @@ export class UserService {
       _count,
       transactionsFrom,
       transactionsTo,
-      hasApprovedEULA,
-      hasSignedVolunteerCharter,
+      eulaApprovedEdition,
+      volunteerCharterSignedEdition,
       membershipApplications,
       ...personalData
     } = user;
 
     return {
       ...this.formatToPersonalData(personalData, charismaPeriods),
-      hasApprovedEULA,
-      hasSignedVolunteerCharter,
+      hasApprovedEULA: eulaApprovedEdition === EditionContext.id,
+      hasSignedVolunteerCharter:
+        volunteerCharterSignedEdition === EditionContext.id,
       permissions: retrievePermissions(user.teams),
       tasksCount: _count.assigned,
       balance: Balance.calculate({ transactionsFrom, transactionsTo }),
@@ -441,4 +456,22 @@ export class UserService {
   ): boolean {
     return author.can(MANAGE_USERS) || author.id === targetUserId;
   }
+}
+
+// Admins come from Zitadel and editions are managed from the current one,
+// whichever edition is browsed: show the same rights as the API enforces
+function pastEditionInformation(
+  information: MyUserInformation,
+  author: RequestHydratedUser,
+): MyUserInformation {
+  const pastTeams = information.teams.filter((team) => team !== ADMIN);
+  const teams = author.isAdmin ? [...pastTeams, ADMIN] : pastTeams;
+  const permissions: Permission[] = author.permissions ?? [];
+  return {
+    ...information,
+    teams,
+    permissions: author.canSeeHiddenEditions
+      ? [...new Set<Permission>([...permissions, MANAGE_EDITIONS])]
+      : permissions,
+  };
 }

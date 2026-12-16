@@ -37,3 +37,5 @@ export type Candidates = {
     newMembership: Membership,
   ): Promise<void>;
 };
+
+export type CurrentEdition = () => number;

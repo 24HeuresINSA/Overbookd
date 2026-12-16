@@ -220,8 +220,6 @@
 
 <script lang="ts" setup>
 import {
-  EVENT_DATE_KEY,
-  ORGA_WEEK_DATE_KEY,
   REGISTRATION_FORM_KEY,
   USEFUL_LINKS_KEY,
   LAST_EDITION_FESTIVAL_EVENT_STATS_KEY,
@@ -231,6 +229,7 @@ import {
   type FestivalEventStatConfigValue,
 } from "@overbookd/configuration";
 import { updateItemToList } from "@overbookd/list";
+import { OverDate } from "@overbookd/time";
 import {
   defaultVolunteerCommitmentPresentation,
   defaultStaffCommitmentPresentation,
@@ -288,9 +287,13 @@ const saveRegistrationFormConfig = async () => {
   });
 };
 
-const dateEventStart = ref<Date>(configurationStore.eventStartDate);
+const editionStore = useEditionStore();
+const { eventStart, orgaWeekStart } = editionStore.current ?? {};
+const dateEventStart = ref<Date>(
+  eventStart ? OverDate.fromLocal(eventStart).date : new Date(),
+);
 const dateOrgaWeekStart = ref<Date>(
-  configurationStore.orgaWeekStartDate ?? new Date(),
+  orgaWeekStart ? OverDate.fromLocal(orgaWeekStart).date : new Date(),
 );
 const isEventStartDateInvalid = computed<boolean>(
   () => dateOrgaWeekStart.value >= dateEventStart.value,
@@ -298,16 +301,10 @@ const isEventStartDateInvalid = computed<boolean>(
 const saveEventStartDate = async () => {
   if (isEventStartDateInvalid.value) return;
 
-  await Promise.all([
-    configurationStore.save({
-      key: EVENT_DATE_KEY,
-      value: { start: dateEventStart.value },
-    }),
-    configurationStore.save({
-      key: ORGA_WEEK_DATE_KEY,
-      value: { start: dateOrgaWeekStart.value },
-    }),
-  ]);
+  await editionStore.reschedule({
+    eventStart: dateEventStart.value,
+    orgaWeekStart: dateOrgaWeekStart.value,
+  });
 };
 
 const usefulLinks = ref<UsefulLinksConfigValue>(configurationStore.usefulLinks);

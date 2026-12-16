@@ -1,4 +1,5 @@
 import {
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -11,6 +12,7 @@ import { SlugifyService } from "@overbookd/slugify";
 import { Team } from "@overbookd/team";
 import { toStandAloneUser } from "@overbookd/user";
 import { PrismaService } from "../../src/prisma.service";
+import { EditionContext } from "../edition/edition.context";
 import {
   SELECT_TEAM_CODES,
   SELECT_USER_IDENTIFIER,
@@ -66,7 +68,27 @@ export class TeamService {
     if (code === ADMIN) {
       throw new UnauthorizedException("Touche pas à l'équipe admin !");
     }
+    if (await this.isUsedInAnotherEdition(code)) {
+      throw new ForbiddenException(
+        "L'équipe est utilisée dans une autre édition, elle ne peut pas être supprimée",
+      );
+    }
     await this.prisma.team.delete({ where: { code } });
+  }
+
+  // Teams are shared by every edition: deleting one cascades to all of them
+  private async isUsedInAnotherEdition(code: string): Promise<boolean> {
+    const editionId = { not: EditionContext.id };
+    const where = { teamCode: code, editionId };
+    const uses = await EditionContext.runAcrossEditions(() =>
+      Promise.all([
+        this.prisma.userTeam.count({ where }),
+        this.prisma.teamPermission.count({ where }),
+        this.prisma.festivalActivity.count({ where }),
+        this.prisma.festivalTask.count({ where }),
+      ]),
+    );
+    return uses.some((count) => count > 0);
   }
 
   user(userId: number) {

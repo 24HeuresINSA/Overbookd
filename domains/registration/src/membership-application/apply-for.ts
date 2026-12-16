@@ -1,13 +1,15 @@
-import { Edition } from "@overbookd/time";
 import { STAFF, VOLUNTEER } from "../newcomer.js";
 import { AlreadyCandidate } from "./candidature.error.js";
-import { Candidate, Candidates } from "./candidates.js";
+import { Candidate, Candidates, CurrentEdition } from "./candidates.js";
 
 export class ApplyFor {
-  constructor(private readonly candidates: Candidates) {}
+  constructor(
+    private readonly candidates: Candidates,
+    private readonly currentEdition: CurrentEdition,
+  ) {}
 
   async staff(id: Candidate["id"]): Promise<void> {
-    const edition = Edition.current;
+    const edition = this.currentEdition();
 
     const isCandidate = await this.candidates.isCandidate(id, edition, STAFF);
     if (isCandidate) throw new AlreadyCandidate(STAFF);
@@ -23,7 +25,7 @@ export class ApplyFor {
   }
 
   async volunteer(id: Candidate["id"]): Promise<void> {
-    const edition = Edition.current;
+    const edition = this.currentEdition();
 
     const isCandidate = await this.candidates.isCandidate(
       id,

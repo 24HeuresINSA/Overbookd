@@ -42,7 +42,6 @@
 
 <script lang="ts" setup>
 import { USEFUL_LINKS_KEY } from "@overbookd/configuration";
-import { Edition } from "@overbookd/time";
 import {
   CTMA_URL,
   OVERVIEW_URL,
@@ -51,6 +50,7 @@ import {
 } from "~/utils/navigation/url.constant";
 import { ECOUTE_EMAIL } from "~/utils/mail/mail.constant";
 import { copyToClipboard } from "~/utils/clipboard";
+import { editionOrdinal } from "~/utils/edition/edition-label";
 
 type UsefulLinkAction = {
   label: string;
@@ -65,6 +65,7 @@ type UsefulLink = {
 };
 
 const configurationStore = useConfigurationStore();
+const editionStore = useEditionStore();
 
 onMounted(() => {
   if (!configurationStore.get(USEFUL_LINKS_KEY)) {
@@ -121,7 +122,7 @@ const links = computed<UsefulLink[]>(() => {
       ? [
           {
             emoji: "📅",
-            description: `Copie le lien du calendrier de la ${Edition.current}e édition pour ne rater aucun évènement important`,
+            description: `Copie le lien du calendrier de la ${editionOrdinal(editionStore.current?.id ?? 0)} édition pour ne rater aucun évènement important`,
             actions: [
               {
                 label: "Google Calendar",

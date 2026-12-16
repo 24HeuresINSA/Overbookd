@@ -72,7 +72,10 @@ describe("Pay contribution", () => {
         contributions,
         adherents,
       );
-      payContribution = new PayContribution(contributionRepository);
+      payContribution = new PayContribution(
+        contributionRepository,
+        () => Edition.current,
+      );
     });
 
     describe("when adherent has not already payed his contribution", () => {
@@ -160,7 +163,10 @@ describe("Pay contribution", () => {
         contributions,
         adherents,
       );
-      payContribution = new PayContribution(contributionRepository);
+      payContribution = new PayContribution(
+        contributionRepository,
+        () => Edition.current,
+      );
     });
 
     it("should return adherents with contribution out-to-date", async () => {

@@ -28,6 +28,7 @@ export const LOCATION_URL = "/signa/location";
 export const SIGNAGE_CATALOG_URL = "/signa/catalog";
 
 export const CONFIGURATION_URL = "/configuration";
+export const EDITIONS_URL = "/editions";
 export const REGISTRATIONS_STAFF_URL = "/registrations/staff";
 export const REGISTRATIONS_VOLUNTEER_URL = "/registrations/volunteer";
 export const CONTRIBUTIONS_URL = "/contributions";
@@ -65,6 +66,7 @@ export const pagesURL = [
   LOCATION_URL,
   SIGNAGE_CATALOG_URL,
   CONFIGURATION_URL,
+  EDITIONS_URL,
   REGISTRATIONS_STAFF_URL,
   REGISTRATIONS_VOLUNTEER_URL,
   CONTRIBUTIONS_URL,

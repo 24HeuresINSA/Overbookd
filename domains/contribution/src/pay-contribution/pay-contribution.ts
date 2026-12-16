@@ -1,7 +1,6 @@
 import { Permission } from "@overbookd/permission";
 import { Contribute } from "./contribute.js";
 import { HasAlreadyPayed, NotAllowedToPay } from "./pay-contribution.error.js";
-import { Edition } from "@overbookd/time";
 import { Adherent, Contribution, ContributionType } from "../contribution.js";
 
 type WithPermission = {
@@ -22,11 +21,16 @@ export type PayContributions = {
   isAllowedToPay(memberId: number): Promise<boolean>;
 };
 
+export type CurrentEdition = () => number;
+
 export class PayContribution {
-  constructor(private readonly contributions: PayContributions) {}
+  constructor(
+    private readonly contributions: PayContributions,
+    private readonly currentEdition: CurrentEdition,
+  ) {}
 
   async for({ adherentId, type }: PayContributionForm): Promise<Contribution> {
-    const edition = Edition.current;
+    const edition = this.currentEdition();
 
     const [isAllowedToPay, hasAlreadyPayed] = await Promise.all([
       this.contributions.isAllowedToPay(adherentId),
@@ -35,12 +39,12 @@ export class PayContribution {
     if (!isAllowedToPay) throw new NotAllowedToPay();
     if (hasAlreadyPayed) throw new HasAlreadyPayed();
 
-    const newContribution = Contribute.now(adherentId, type);
+    const newContribution = Contribute.now(adherentId, type, edition);
 
     return this.contributions.pay(newContribution);
   }
 
   async findAdherentsWithContributionOutToDate(): Promise<Adherent[]> {
-    return this.contributions.findAdherentsOutToDate(Edition.current);
+    return this.contributions.findAdherentsOutToDate(this.currentEdition());
   }
 }

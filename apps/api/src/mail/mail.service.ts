@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { MailTestRequestDto } from "./dto/mail-test.request.dto";
 import { DomainEventService } from "../domain-event/domain-event.service";
+import { EditionContext } from "../edition/edition.context";
 import {
   PreviewFestivalActivity,
   PreviewFestivalTask,
@@ -307,7 +308,7 @@ export class MailService implements OnApplicationBootstrap {
             activityName: activity.name,
             rejectorName,
             reason,
-            activityLink: `https://${process.env.DOMAIN}/fa/${activity.id}`,
+            activityLink: `https://${process.env.DOMAIN}/fa/${activity.id}${inRequestedEdition()}`,
           },
         ),
       };
@@ -341,7 +342,7 @@ export class MailService implements OnApplicationBootstrap {
             taskName: task.name,
             rejectorName,
             reason,
-            taskLink: `https://${process.env.DOMAIN}/ft/${task.id}`,
+            taskLink: `https://${process.env.DOMAIN}/ft/${task.id}${inRequestedEdition()}`,
           },
         ),
       };
@@ -384,4 +385,10 @@ export class MailService implements OnApplicationBootstrap {
       this.logger.error(error);
     }
   }
+}
+
+// festival activities and tasks are numbered from 1 again in each edition
+function inRequestedEdition(): string {
+  const edition = EditionContext.edition;
+  return edition ? `?edition=${edition.id}` : "";
 }

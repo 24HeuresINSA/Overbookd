@@ -25,6 +25,8 @@ export type AdditionalOverbookdUserData = {
   id: number;
   permissions: Permission[];
   teams: string[];
+  canBrowsePastEditions: boolean;
+  canSeeHiddenEditions: boolean;
 };
 
 export class RequestHydratedUser {
@@ -40,6 +42,8 @@ export class RequestHydratedUser {
   readonly id?: number;
   readonly teams?: string[];
   readonly permissions?: Permission[];
+  readonly canBrowsePastEditions?: boolean;
+  readonly canSeeHiddenEditions?: boolean;
 
   constructor(payload: ZitadelUserData & Partial<AdditionalOverbookdUserData>) {
     Object.assign(this, payload);

@@ -1,23 +1,21 @@
-import { EVENT_DATE_KEY, ORGA_WEEK_DATE_KEY } from "@overbookd/configuration";
-
 export default defineNuxtRouteMiddleware(async () => {
   const teamStore = useTeamStore();
-  const configurationStore = useConfigurationStore();
+  const editionStore = useEditionStore();
   const oidc = useOidcAuth();
 
   const isLoggedIn = oidc.loggedIn.value;
-
+  if (!isLoggedIn && editionStore.selectedId !== undefined) {
+    editionStore.unselect();
+  }
   const shouldFetchTeams = teamStore.teams.length === 0;
-  const shouldFetchEventDate = !configurationStore.get(EVENT_DATE_KEY);
-  const shouldFetchOrgaWeekDate =
-    !configurationStore.get(ORGA_WEEK_DATE_KEY) && isLoggedIn;
+  const shouldFetchCurrentEdition = !editionStore.current;
+  const shouldFetchVisibleEditions =
+    editionStore.editions.length === 0 && isLoggedIn;
 
   const actions = [
     shouldFetchTeams ? teamStore.fetchTeams() : undefined,
-    shouldFetchEventDate ? configurationStore.fetch(EVENT_DATE_KEY) : undefined,
-    shouldFetchOrgaWeekDate
-      ? configurationStore.fetch(ORGA_WEEK_DATE_KEY)
-      : undefined,
+    shouldFetchCurrentEdition ? editionStore.fetchCurrent() : undefined,
+    shouldFetchVisibleEditions ? editionStore.fetchVisible() : undefined,
   ].filter(Boolean);
   await Promise.all(actions);
 });

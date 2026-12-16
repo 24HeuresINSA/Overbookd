@@ -1,4 +1,4 @@
-@mixin watermark($image) {
+@mixin watermark($background-image) {
   position: relative;
   width: 100%;
   height: 100%;
@@ -8,7 +8,7 @@
     position: absolute;
     inset: 0;
 
-    background-image: url($image);
+    background-image: $background-image;
     background-repeat: repeat;
     background-position: 0 0;
     background-size: 140px 100px;
@@ -21,9 +21,13 @@
 }
 
 .watermark-preprod {
-  @include watermark("/img/watermark/preprod.svg");
+  @include watermark(url("/img/watermark/preprod.svg"));
 }
 
 .watermark-ctma {
-  @include watermark("/img/watermark/ctma.svg");
+  @include watermark(url("/img/watermark/ctma.svg"));
+}
+
+.watermark-edition {
+  @include watermark(var(--edition-watermark));
 }

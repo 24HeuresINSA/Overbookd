@@ -85,6 +85,7 @@ const userStore = useUserStore();
 const layoutStore = useLayoutStore();
 const teamStore = useTeamStore();
 const myStore = useMyStore();
+const editionStore = useEditionStore();
 const availabilityStore = useVolunteerAvailabilityStore();
 
 onMounted(() => userStore.fetchAllUsers());
@@ -139,8 +140,8 @@ const getTeamsInconsistency = (
   return undefined;
 };
 const hasLoggedInThisEdition = (user: UserWithAccountStatus): boolean => {
-  if (!user.lastLoginAt) return false;
-  return Edition.on(user.lastLoginAt) === Edition.current;
+  if (!user.lastLoginAt || editionStore.isBrowsingPastEdition) return false;
+  return Edition.on(user.lastLoginAt) === editionStore.current?.id;
 };
 const getLoginWarning = (user: UserWithAccountStatus): string | undefined => {
   if (

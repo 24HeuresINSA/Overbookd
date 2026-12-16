@@ -1,3 +1,4 @@
+import { Edition } from "@overbookd/time";
 import { describe, expect, it } from "vitest";
 import { InMemoryCandidates } from "./candidates.inmemory.js";
 import {
@@ -13,11 +14,16 @@ import { STAFF, VOLUNTEER } from "../newcomer.js";
 import { SwitchMembershipApplication } from "./switch.js";
 import type { Candidate } from "./candidates.js";
 
+const currentEdition = () => Edition.current;
+
 describe("Switch a membership application", () => {
   describe("when a candidate has applied for volunteer membership for the current edition", () => {
     it("should switch the application membership", async () => {
       const candidates = new InMemoryCandidates([leaVolunteerCandidate]);
-      const switchApplication = new SwitchMembershipApplication(candidates);
+      const switchApplication = new SwitchMembershipApplication(
+        candidates,
+        currentEdition,
+      );
       await switchApplication.applyOne(lea.id, VOLUNTEER, STAFF);
       const expected: Candidate = {
         ...leaVolunteerCandidate,
@@ -31,7 +37,10 @@ describe("Switch a membership application", () => {
   describe("when a candidate has applied for staff membership for the current edition", () => {
     it("should switch the application membership", async () => {
       const candidates = new InMemoryCandidates([leaStaffCandidate]);
-      const switchApplication = new SwitchMembershipApplication(candidates);
+      const switchApplication = new SwitchMembershipApplication(
+        candidates,
+        currentEdition,
+      );
       await switchApplication.applyOne(lea.id, STAFF, VOLUNTEER);
       const expected: Candidate = {
         ...leaStaffCandidate,
@@ -53,7 +62,10 @@ describe("Switch a membership application", () => {
     ({ baseCandidates, id, membership, newMembership }) => {
       it("should indicate that the candidate has already applied for this membership", async () => {
         const candidates = new InMemoryCandidates(baseCandidates);
-        const switchApplication = new SwitchMembershipApplication(candidates);
+        const switchApplication = new SwitchMembershipApplication(
+          candidates,
+          currentEdition,
+        );
         await expect(async () =>
           switchApplication.applyOne(id, membership, newMembership),
         ).rejects.toThrow(new AlreadyCandidateForMembership(newMembership));
@@ -64,7 +76,10 @@ describe("Switch a membership application", () => {
   describe("when a candidate has not applied for membership for the current edition", () => {
     it("should not do anything", async () => {
       const candidates = new InMemoryCandidates([]);
-      const switchApplication = new SwitchMembershipApplication(candidates);
+      const switchApplication = new SwitchMembershipApplication(
+        candidates,
+        currentEdition,
+      );
       await switchApplication.applyOne(lea.id, VOLUNTEER, STAFF);
       expect(candidates.staffs).toHaveLength(0);
       expect(candidates.volunteers).toHaveLength(0);
@@ -76,7 +91,10 @@ describe("Switch a membership application", () => {
       const candidates = new InMemoryCandidates([
         rejectedOlopVolunteerCandidate,
       ]);
-      const switchApplication = new SwitchMembershipApplication(candidates);
+      const switchApplication = new SwitchMembershipApplication(
+        candidates,
+        currentEdition,
+      );
       await switchApplication.applyOne(olop.id, VOLUNTEER, STAFF);
       const expected: Candidate = {
         ...rejectedOlopVolunteerCandidate,
@@ -91,7 +109,10 @@ describe("Switch a membership application", () => {
   describe("when a candidate has been rejected for staff membership for the current edition", () => {
     it("should switch the application membership and cancel the rejection", async () => {
       const candidates = new InMemoryCandidates([rejectedOlopStaffCandidate]);
-      const switchApplication = new SwitchMembershipApplication(candidates);
+      const switchApplication = new SwitchMembershipApplication(
+        candidates,
+        currentEdition,
+      );
       await switchApplication.applyOne(olop.id, STAFF, VOLUNTEER);
       const expected: Candidate = {
         ...rejectedOlopStaffCandidate,

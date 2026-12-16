@@ -11,6 +11,37 @@ datasource db {
   provider = "postgresql"
 }
 
+model Edition {
+  id            Int       @id
+  name          String?   @db.VarChar(30)
+  isReadOnly    Boolean   @default(false) @map("is_read_only")
+  isHidden      Boolean   @default(false) @map("is_hidden")
+  eventStart    DateTime? @map("event_start")
+  orgaWeekStart DateTime? @map("orga_week_start")
+  logo          String?
+
+  festivalActivities          FestivalActivity[]
+  festivalTasks               FestivalTask[]
+  charismaPeriods             CharismaPeriod[]
+  charismaEventParticipations CharismaEventParticipation[]
+  volunteerAvailabilities     VolunteerAvailability[]
+  breakPeriods                BreakPeriod[]
+  borrows                     Borrow[]
+  catalogGears                CatalogGear[]
+  catalogCategories           CatalogCategory[]
+  catalogSignages             CatalogSignage[]
+  barrels                     Barrel[]
+  signaLocations              SignaLocation[]
+  transactions                Transaction[]
+  sharedMeals                 SharedMeal[]
+  userTeams                   UserTeam[]
+  teamPermissions             TeamPermission[]
+  membershipApplications      MembershipApplication[]
+  contributions               Contribution[]
+
+  @@map("edition")
+}
+
 enum TransactionType {
   INITIALIZATION
   DEPOSIT
@@ -31,23 +62,23 @@ enum Membership {
 }
 
 model User {
-  id                        Int       @id @default(autoincrement())
-  zitadelId                 String?   @unique @map("zitadel_id")
-  firstName                 String    @map("first_name") @db.VarChar(30)
-  lastName                  String    @map("last_name") @db.VarChar(30)
-  nickname                  String?   @db.VarChar(30)
-  email                     String    @unique
-  birthDate                 DateTime  @map("birth_date")
-  phoneNumber               String    @map("phone_number") @db.VarChar(30)
-  comment                   String?
-  profilePicture            String?   @map("profile_picture")
-  createdAt                 DateTime  @default(now()) @map("created_at")
-  updatedAt                 DateTime  @updatedAt @map("updated_at")
-  isDeleted                 Boolean   @default(false) @map("is_deleted")
-  note                      String?   @db.Text
-  hasApprovedEULA           Boolean   @default(false) @map("has_approved_eula")
-  hasSignedVolunteerCharter Boolean   @default(false) @map("has_signed_volunteer_charter")
-  lastLoginAt               DateTime? @map("last_login_at")
+  id                            Int       @id @default(autoincrement())
+  zitadelId                     String?   @unique @map("zitadel_id")
+  firstName                     String    @map("first_name") @db.VarChar(30)
+  lastName                      String    @map("last_name") @db.VarChar(30)
+  nickname                      String?   @db.VarChar(30)
+  email                         String    @unique
+  birthDate                     DateTime  @map("birth_date")
+  phoneNumber                   String    @map("phone_number") @db.VarChar(30)
+  comment                       String?
+  profilePicture                String?   @map("profile_picture")
+  createdAt                     DateTime  @default(now()) @map("created_at")
+  updatedAt                     DateTime  @updatedAt @map("updated_at")
+  isDeleted                     Boolean   @default(false) @map("is_deleted")
+  note                          String?   @db.Text
+  eulaApprovedEdition           Int?      @map("eula_approved_edition")
+  volunteerCharterSignedEdition Int?      @map("volunteer_charter_signed_edition")
+  lastLoginAt                   DateTime? @map("last_login_at")
 
   preference Preference?
   teams      UserTeam[]
@@ -119,12 +150,15 @@ model Team {
 }
 
 model UserTeam {
-  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId   Int    @map("user_id")
-  team     Team   @relation(fields: [teamCode], references: [code], onDelete: Cascade)
-  teamCode String @map("team_code") @db.VarChar(20)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int     @map("user_id")
+  team      Team    @relation(fields: [teamCode], references: [code], onDelete: Cascade)
+  teamCode  String  @map("team_code") @db.VarChar(20)
+  editionId Int     @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition   Edition @relation(fields: [editionId], references: [id])
 
-  @@id([userId, teamCode])
+  @@id([userId, teamCode, editionId])
+  @@index([editionId])
   @@map("user_team")
 }
 
@@ -132,6 +166,7 @@ model MembershipApplication {
   user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId       Int        @map("user_id")
   edition      Int
+  editionInfo  Edition    @relation(fields: [edition], references: [id])
   membership   Membership
   isRejected   Boolean    @default(false) @map("is_rejected")
   candidatedAt DateTime   @default(now()) @map("candidated_at")
@@ -154,8 +189,11 @@ model TeamPermission {
   permissionName String     @map("permission_name")
   team           Team       @relation(fields: [teamCode], references: [code], onDelete: Cascade)
   teamCode       String     @map("team_code") @db.VarChar(20)
+  editionId      Int        @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition        Edition    @relation(fields: [editionId], references: [id])
 
-  @@id([permissionName, teamCode])
+  @@id([permissionName, teamCode, editionId])
+  @@index([editionId])
   @@map("team_permission")
 }
 
@@ -170,8 +208,11 @@ model Transaction {
   context   String          @default("") @db.VarChar(255)
   createdAt DateTime        @default(now()) @map("created_at")
   isDeleted Boolean         @default(false) @map("is_deleted")
+  editionId Int             @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition   Edition         @relation(fields: [editionId], references: [id])
 
   @@index([isDeleted])
+  @@index([editionId])
   @@map("transaction")
 }
 
@@ -179,6 +220,7 @@ model Contribution {
   adherentId     Int              @map("adherent_id")
   adherent       User             @relation(fields: [adherentId], references: [id], onDelete: Cascade)
   edition        Int
+  editionInfo    Edition          @relation(fields: [edition], references: [id])
   expirationDate DateTime         @map("expiration_date")
   paymentDate    DateTime         @default(now()) @map("payment_date")
   type           ContributionType @default(MEMBER)
@@ -197,12 +239,15 @@ enum ContributionType {
 model CharismaEventParticipation {
   slug          String
   name          String
-  participantId Int    @map("participant_id")
-  participant   User   @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  participantId Int     @map("participant_id")
+  participant   User    @relation(fields: [participantId], references: [id], onDelete: Cascade)
   charisma      Int
-  eventDate     String @map("event_date") @db.VarChar(20)
+  eventDate     String  @map("event_date") @db.VarChar(20)
+  editionId     Int     @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition       Edition @relation(fields: [editionId], references: [id])
 
   @@id([participantId, slug, eventDate])
+  @@index([editionId])
   @@map("charisma_event_participation")
 }
 
@@ -213,6 +258,10 @@ model SignaLocation {
   festivalActivities FestivalActivity[]
   festivalTasks      FestivalTask[]
 
+  editionId Int     @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition   Edition @relation(fields: [editionId], references: [id])
+
+  @@index([editionId])
   @@map("signa_location")
 }
 
@@ -227,6 +276,10 @@ model CatalogCategory {
   owner          Team?             @relation("owner", fields: [ownerCode], references: [code])
   ownerCode      String?           @map("owner_code") @db.VarChar(20)
 
+  editionId Int     @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition   Edition @relation(fields: [editionId], references: [id])
+
+  @@index([editionId])
   @@map("catalog_category")
 }
 
@@ -242,8 +295,11 @@ model CatalogGear {
   festivalActivityInquiries FestivalActivityInquiryRequest[] @relation("activity-inquiry-request-catalog")
   festivalTaskInquiries     FestivalTaskInquiryRequest[]     @relation("task-inquiry-request-catalog")
   borrows                   BorrowGearRequest[]
+  editionId                 Int                              @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition                   Edition                          @relation(fields: [editionId], references: [id])
 
   @@index([isPonctualUsage])
+  @@index([editionId])
   @@map("catalog_gear")
 }
 
@@ -266,28 +322,34 @@ model InventoryRecord {
 }
 
 model CharismaPeriod {
-  id       Int      @id @default(autoincrement())
-  name     String
-  charisma Int      @default(5)
-  start    DateTime
-  end      DateTime
+  id        Int      @id @default(autoincrement())
+  name      String
+  charisma  Int      @default(5)
+  start     DateTime
+  end       DateTime
+  editionId Int      @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition   Edition  @relation(fields: [editionId], references: [id])
 
   @@index([start(sort: Asc)])
   @@index([end(sort: Asc)])
   @@index([start(sort: Asc), end(sort: Asc)])
+  @@index([editionId])
   @@map("charisma_period")
 }
 
 model VolunteerAvailability {
-  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId Int      @map("user_id")
-  start  DateTime
-  end    DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int      @map("user_id")
+  start     DateTime
+  end       DateTime
+  editionId Int      @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition   Edition  @relation(fields: [editionId], references: [id])
 
   @@unique([userId, start, end])
   @@index([start(sort: Asc)])
   @@index([end(sort: Asc)])
   @@index([start(sort: Asc), end(sort: Asc)])
+  @@index([editionId])
   @@map("volunteer_availability")
 }
 
@@ -306,11 +368,15 @@ model Friend {
 model CatalogSignage {
   id                       Int                       @id @default(autoincrement())
   name                     String                    @db.VarChar(40)
-  slug                     String                    @unique @db.VarChar(40)
+  slug                     String                    @unique @db.VarChar(50)
   type                     SignageType
   image                    String?
   festivalActivityRequests FestivalActivitySignage[]
 
+  editionId Int     @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition   Edition @relation(fields: [editionId], references: [id])
+
+  @@index([editionId])
   @@map("catalog_signage")
 }
 
@@ -320,6 +386,10 @@ model Barrel {
   price    Int
   openedOn DateTime @default(now()) @map("opened_on")
 
+  editionId Int     @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition   Edition @relation(fields: [editionId], references: [id])
+
+  @@index([editionId])
   @@map("barrel")
 }
 
@@ -365,6 +435,10 @@ model FestivalActivity {
   inquiryTimeWindows FestivalActivityTimeWindowInquiry[]
   inquiries          FestivalActivityInquiryRequest[]
 
+  editionId Int     @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition   Edition @relation(fields: [editionId], references: [id])
+
+  @@index([editionId])
   @@map("festival_activity")
 }
 
@@ -604,6 +678,10 @@ model FestivalTask {
   assignments   Assignment[]
   assignees     Assignee[]
 
+  editionId Int     @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition   Edition @relation(fields: [editionId], references: [id])
+
+  @@index([editionId])
   @@map("festival_task")
 }
 
@@ -808,6 +886,10 @@ model SharedMeal {
   areMultipleShotgunsAllowed Boolean   @default(false) @map("are_multiple_shotguns_allowed")
   shotguns                   Shotgun[]
 
+  editionId Int     @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition   Edition @relation(fields: [editionId], references: [id])
+
+  @@index([editionId])
   @@map("shared_meal")
 }
 
@@ -830,6 +912,10 @@ model Borrow {
   unavailableOn DateTime            @map("unavailable_on")
   gears         BorrowGearRequest[]
 
+  editionId Int     @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition   Edition @relation(fields: [editionId], references: [id])
+
+  @@index([editionId])
   @@map("borrow")
 }
 
@@ -850,11 +936,14 @@ model BreakPeriod {
   end         DateTime
   volunteer   User     @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
   volunteerId Int      @map("volunteer_id")
+  editionId   Int      @default(dbgenerated("current_edition_id()")) @map("edition_id")
+  edition     Edition  @relation(fields: [editionId], references: [id])
 
   @@unique([volunteerId, start, end])
   @@index([start(sort: Asc)])
   @@index([end(sort: Asc)])
   @@index([start(sort: Asc), end(sort: Asc)])
+  @@index([editionId])
   @@map("break_period")
 }
 

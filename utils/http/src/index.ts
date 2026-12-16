@@ -103,6 +103,8 @@ export {
   hasHttpStringifiedRegistrationFormData,
 } from "./registration";
 export { DEFAULT_PREFERENCE } from "./preference";
+export { EDITION_HEADER } from "./edition";
+export type { EditionWithLogo } from "./edition";
 export type {
   Preference,
   AssignmentPreference,

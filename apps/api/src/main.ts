@@ -1,4 +1,4 @@
-import { NestFactory } from "@nestjs/core";
+import { HttpAdapterHost, NestFactory } from "@nestjs/core";
 import { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
 import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
@@ -7,6 +7,9 @@ import { ValidationPipe } from "@nestjs/common";
 import { RouteLoggerInterceptor } from "./route-logger.interceptor";
 import { HttpExceptionFilter } from "./http-exception.filter";
 import { PeriodErrorFilter } from "./period.filter";
+import { PrismaService } from "./prisma.service";
+import { scopeRequestToEdition } from "./edition/edition.middleware";
+import { PastEditionWriteFilter } from "./edition/past-edition-write.filter";
 
 const SWAGGER_PROTECT_DOMAINS = [
   "overbookd.24heures.org",
@@ -18,11 +21,17 @@ async function bootstrap() {
     routeConflictPolicy: { duplicate: "error", shadow: "warn" },
     routeResolutionStrategy: "specificity",
   });
+  app.use(scopeRequestToEdition(app.get(PrismaService)));
   app.useBodyParser("json", { limit: "200kb" });
   app.useBodyParser("urlencoded", { limit: "200kb", extended: true });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.useGlobalInterceptors(new RouteLoggerInterceptor());
-  app.useGlobalFilters(new HttpExceptionFilter(), new PeriodErrorFilter());
+  const { httpAdapter } = app.get(HttpAdapterHost);
+  app.useGlobalFilters(
+    new PastEditionWriteFilter(httpAdapter),
+    new HttpExceptionFilter(),
+    new PeriodErrorFilter(),
+  );
   app.enableCors({
     origin: (origin, callback) => {
       if (!origin || origin.includes(process.env.DOMAIN)) {

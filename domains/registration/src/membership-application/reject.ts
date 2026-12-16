@@ -1,13 +1,15 @@
-import { Edition } from "@overbookd/time";
-import { Candidate, Candidates } from "./candidates.js";
+import { Candidate, Candidates, CurrentEdition } from "./candidates.js";
 import { AlreadyRejected, NotRejected } from "./candidature.error.js";
 import { Membership } from "../newcomer.js";
 
 export class RejectMembershipApplication {
-  constructor(private readonly candidates: Candidates) {}
+  constructor(
+    private readonly candidates: Candidates,
+    private readonly currentEdition: CurrentEdition,
+  ) {}
 
   async applyOne(id: Candidate["id"], membership: Membership): Promise<void> {
-    const edition = Edition.current;
+    const edition = this.currentEdition();
 
     const isRejected = await this.candidates.isRejected(
       id,
@@ -20,7 +22,7 @@ export class RejectMembershipApplication {
   }
 
   async unapplyOne(id: Candidate["id"], membership: Membership): Promise<void> {
-    const edition = Edition.current;
+    const edition = this.currentEdition();
 
     const isRejected = await this.candidates.isRejected(
       id,

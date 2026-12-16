@@ -2,14 +2,13 @@ import { DateArray, EventAttributes, GeoCoordinates, createEvents } from "ics";
 import { GeoLocation, LocationFactory } from "@overbookd/geo-location";
 import {
   IProvidePeriod,
-  Edition,
   formatDateWithHoursAndMinutesOnly,
 } from "@overbookd/time";
 import { Assignment, Contact, Task } from "../domain/task.model";
 import { RenderStrategy } from "./render-strategy";
 
 export class IcalRenderStrategy implements RenderStrategy {
-  private readonly EMPTY_CALENDAR = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nCALSCALE:GREGORIAN\r\nPRODID:adamgibbons/ics\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:24 Heures de l'INSA - ${Edition.current}e\r\nX-PUBLISHED-TTL:PT1H\r\nREFRESH-INTERVAL;VALUE=DURATION:PT1H\r\nEND:VCALENDAR`;
+  private readonly EMPTY_CALENDAR = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nCALSCALE:GREGORIAN\r\nPRODID:adamgibbons/ics\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:24 Heures de l'INSA\r\nX-PUBLISHED-TTL:PT1H\r\nREFRESH-INTERVAL;VALUE=DURATION:PT1H\r\nEND:VCALENDAR`;
 
   render(tasks: Task[]) {
     if (tasks.length === 0) {
@@ -38,7 +37,7 @@ export class IcalRenderStrategy implements RenderStrategy {
       end,
       title: task.name,
       location: task.location.name,
-      calName: `24 Heures de l'INSA - ${Edition.current}e`,
+      calName: "24 Heures de l'INSA",
       description,
       geo,
       htmlContent: description,

@@ -1,6 +1,7 @@
 import { TeamRevoking, TeamsRevoking } from "@overbookd/access-manager";
 import { PrismaService } from "../../prisma.service";
 import { Permission } from "@overbookd/permission";
+import { EditionContext } from "../../edition/edition.context";
 
 export class PrismaTeamsRevoking implements TeamsRevoking {
   constructor(private prisma: PrismaService) {}
@@ -33,6 +34,10 @@ export class PrismaTeamsRevoking implements TeamsRevoking {
 
 function unique({ team, permission }: { team: string; permission: string }) {
   return {
-    permissionName_teamCode: { teamCode: team, permissionName: permission },
+    permissionName_teamCode_editionId: {
+      teamCode: team,
+      permissionName: permission,
+      editionId: EditionContext.id,
+    },
   };
 }

@@ -15,6 +15,7 @@ import { DomainEventService } from "../../../domain-event/domain-event.service";
 import { PrismaMemberships } from "../common/repository/memberships.prisma";
 import { DomainEventModule } from "../../../domain-event/domain-event.module";
 import { ConfigurationModule } from "../../../configuration/configuration.module";
+import { EditionContext } from "../../../edition/edition.context";
 
 @Module({
   controllers: [VolunteerMembershipApplicationController],
@@ -31,19 +32,20 @@ import { ConfigurationModule } from "../../../configuration/configuration.module
     },
     {
       provide: ApplyFor,
-      useFactory: (candidates: PrismaCandidates) => new ApplyFor(candidates),
+      useFactory: (candidates: PrismaCandidates) =>
+        new ApplyFor(candidates, () => EditionContext.id),
       inject: [PrismaCandidates],
     },
     {
       provide: RejectMembershipApplication,
       useFactory: (candidates: PrismaCandidates) =>
-        new RejectMembershipApplication(candidates),
+        new RejectMembershipApplication(candidates, () => EditionContext.id),
       inject: [PrismaCandidates],
     },
     {
       provide: SwitchMembershipApplication,
       useFactory: (candidates: PrismaCandidates) =>
-        new SwitchMembershipApplication(candidates),
+        new SwitchMembershipApplication(candidates, () => EditionContext.id),
       inject: [PrismaCandidates],
     },
     {

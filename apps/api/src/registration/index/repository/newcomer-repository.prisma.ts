@@ -5,6 +5,7 @@ import {
   Registree,
 } from "@overbookd/registration";
 import { PrismaService } from "../../../prisma.service";
+import { EditionContext } from "../../../edition/edition.context";
 
 export class PrismaNewcomerRepository implements NewcomerRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -18,10 +19,19 @@ export class PrismaNewcomerRepository implements NewcomerRepository {
   }
 
   async save(fulfilledForm: BaseFulfilledRegistration): Promise<Registree> {
-    const { mobilePhone, ...similarProperties } = fulfilledForm;
+    const {
+      mobilePhone,
+      hasApprovedEULA,
+      hasSignedVolunteerCharter,
+      ...similarProperties
+    } = fulfilledForm;
     const data = {
       ...similarProperties,
       phoneNumber: mobilePhone,
+      eulaApprovedEdition: hasApprovedEULA ? EditionContext.id : null,
+      volunteerCharterSignedEdition: hasSignedVolunteerCharter
+        ? EditionContext.id
+        : null,
       teams: {
         createMany: {
           data: fulfilledForm.teams.map((team: RegistrationTeamCode) => ({

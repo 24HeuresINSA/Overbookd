@@ -25,6 +25,7 @@ import { PrismaLocations } from "../../common/repository/locations.prisma";
 import { PrismaFestivalTasksForReview } from "./repository/review-festival-tasks.prisma";
 import { PrismaEnableAssignmentFestivalTasks } from "./repository/enable-assignment-festival-tasks.prisma";
 import { PrismaEnableAssignmentVolunteers } from "./repository/enable-assignment-volunteers.prisma";
+import { nextIdAfter } from "../../../edition/edition-numbering";
 
 @Module({
   providers: [
@@ -91,15 +92,25 @@ import { PrismaEnableAssignmentVolunteers } from "./repository/enable-assignment
     },
     {
       provide: CreateFestivalTask,
-      useFactory: async (
+      useFactory: (
         festivalTasks: PrismaCreateFestivalTasks,
         translator: FestivalTaskTranslator,
         prisma: PrismaService,
       ) => {
-        const {
-          _max: { id: maxId },
-        } = await prisma.festivalTask.aggregate({ _max: { id: true } });
-        return new CreateFestivalTask(festivalTasks, translator, maxId + 1);
+        // Numbering restarts with each edition, see festival-activity-common.module.ts
+        const creation: Pick<CreateFestivalTask, "apply"> = {
+          apply: async (form) => {
+            const startId = await nextIdAfter(
+              prisma.festivalTask.aggregate({ _max: { id: true } }),
+            );
+            return new CreateFestivalTask(
+              festivalTasks,
+              translator,
+              startId,
+            ).apply(form);
+          },
+        };
+        return creation;
       },
       inject: [
         PrismaCreateFestivalTasks,

@@ -52,6 +52,7 @@
   "dependencies": {
     "@overbookd/assignment": "workspace:*",
     "@overbookd/charisma": "workspace:*",
+    "@overbookd/edition": "workspace:*",
     "@overbookd/festival-event": "workspace:*",
     "@overbookd/festival-event-constants": "workspace:*",
     "@overbookd/logistic": "workspace:*",

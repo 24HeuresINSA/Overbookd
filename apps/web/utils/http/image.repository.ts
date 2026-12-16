@@ -1,4 +1,5 @@
 import { useOidcUtils } from "~/composable/useOidcUtils";
+import { editionHeader } from "~/utils/http/api-fetch";
 
 export class ImageRepository {
   static async getImage(url: string): Promise<string | Error> {
@@ -9,7 +10,7 @@ export class ImageRepository {
     const authorization = getUserAuthorizationHeader();
     const requestOptions: RequestInit = {
       method: "GET",
-      headers: authorization,
+      headers: { ...authorization, ...editionHeader() },
     };
 
     const res = await fetch(fullUrl, requestOptions);

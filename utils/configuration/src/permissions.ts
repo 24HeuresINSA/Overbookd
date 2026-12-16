@@ -1,15 +1,12 @@
 import {
   type ConfigurationKey,
   REGISTRATION_FORM_KEY,
-  EVENT_DATE_KEY,
-  ORGA_WEEK_DATE_KEY,
   INVITE_STAFF_LINK_KEY,
   USEFUL_LINKS_KEY,
   LAST_EDITION_FESTIVAL_EVENT_STATS_KEY,
 } from "./keys";
 import {
   type Permission,
-  ENTER_EXTENDED_AVAILABILITITES,
   MANAGE_CONFIG,
   VIEW_USEFUL_LINKS,
   ENROLL_HARD,
@@ -34,20 +31,6 @@ const configurationsWithPermissions: ConfigurationWithPermissions[] = [
     key: REGISTRATION_FORM_KEY,
     permissions: {
       read: ALL,
-      write: MANAGE_CONFIG,
-    },
-  },
-  {
-    key: EVENT_DATE_KEY,
-    permissions: {
-      read: ALL,
-      write: MANAGE_CONFIG,
-    },
-  },
-  {
-    key: ORGA_WEEK_DATE_KEY,
-    permissions: {
-      read: ENTER_EXTENDED_AVAILABILITITES,
       write: MANAGE_CONFIG,
     },
   },

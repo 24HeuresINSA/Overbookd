@@ -1,7 +1,5 @@
 import {
   canReadConfiguration,
-  EVENT_DATE_KEY,
-  ORGA_WEEK_DATE_KEY,
   REGISTRATION_FORM_KEY,
   USEFUL_LINKS_KEY,
   LAST_EDITION_FESTIVAL_EVENT_STATS_KEY,
@@ -11,6 +9,7 @@ import {
   type UsefulLinksConfigValue,
 } from "@overbookd/configuration";
 import { updateItemToList } from "@overbookd/list";
+import { ENTER_EXTENDED_AVAILABILITITES } from "@overbookd/permission";
 import {
   defaultVolunteerCommitmentPresentation,
   defaultStaffCommitmentPresentation,
@@ -32,12 +31,9 @@ export const useConfigurationStore = defineStore("configuration", {
       return state.configurations.find((c) => c.key === key)?.value;
     },
     eventStartDate(): Date {
-      const eventDate = this.get(EVENT_DATE_KEY);
-      const now = OverDate.now().date;
-      if (!isObject(eventDate) || !("start" in eventDate)) return now;
-      const start = eventDate.start;
-      if (typeof start !== "string") return now;
-      return OverDate.fromLocal(new Date(start)).date;
+      const start = useEditionStore().selected?.eventStart;
+      if (!start) return OverDate.now().date;
+      return OverDate.fromLocal(start).date;
     },
 
     mondayBeforeEventDate(): Date {
@@ -46,11 +42,10 @@ export const useConfigurationStore = defineStore("configuration", {
     },
 
     orgaWeekStartDate(): Date | null {
-      const orgaWeekDate = this.get(ORGA_WEEK_DATE_KEY);
-      if (!isObject(orgaWeekDate) || !("start" in orgaWeekDate)) return null;
-      const start = orgaWeekDate.start;
-      if (typeof start !== "string") return null;
-      return OverDate.fromLocal(new Date(start)).date;
+      const canSeeOrgaWeek = useMyStore().can(ENTER_EXTENDED_AVAILABILITITES);
+      const start = useEditionStore().selected?.orgaWeekStart;
+      if (!canSeeOrgaWeek || !start) return null;
+      return OverDate.fromLocal(start).date;
     },
 
     registrationForm(): RegistrationFormConfigValue {

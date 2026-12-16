@@ -4,6 +4,7 @@ import {
   ENROLL_SOFT,
   MANAGE_CHARISMA_EVENTS,
   MANAGE_CONFIG,
+  MANAGE_EDITIONS,
   MANAGE_CONTRIBUTIONS,
   MANAGE_PERSONAL_ACCOUNTS,
 } from "@overbookd/permission";
@@ -16,6 +17,7 @@ import {
   CHARISMA_PERIODS_URL,
   CONFIGURATION_URL,
   CONTRIBUTIONS_URL,
+  EDITIONS_URL,
   ORGA_NEED_URL,
   REGISTRATIONS_STAFF_URL,
   REGISTRATIONS_VOLUNTEER_URL,
@@ -33,6 +35,19 @@ const CONFIGURATION_PAGE: PageInSummary = {
   canBeFavorite: true,
   hasParam: false,
   keywords: ["config-systeme", "administration", "configuration"],
+};
+
+const EDITIONS_PAGE: PageInSummary = {
+  icon: "mdi-calendar-multiple",
+  title: "Éditions",
+  permission: MANAGE_EDITIONS,
+  to: EDITIONS_URL,
+  description:
+    "Permet de démarrer une nouvelle édition et de corriger les éditions passées",
+  mobileSupport: true,
+  canBeFavorite: false,
+  hasParam: false,
+  keywords: ["editions", "administration", "annee"],
 };
 
 const REGISTRATIONS_HARD_PAGE: PageInSummary = {
@@ -203,6 +218,7 @@ const ORGA_NEED_PAGE: PageInSummary = {
 
 export const MANAGEMENT_SUMMARY_PAGES: PageInSummary[] = [
   CONFIGURATION_PAGE,
+  EDITIONS_PAGE,
   REGISTRATIONS_HARD_PAGE,
   REGISTRATIONS_SOFT_PAGE,
   CONTRIBUTIONS_PAGE,

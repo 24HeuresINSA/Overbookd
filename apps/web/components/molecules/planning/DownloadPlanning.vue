@@ -73,7 +73,6 @@ import {
   DOWNLOAD_PLANNING,
   SYNC_PLANNING,
 } from "@overbookd/permission";
-import { Edition } from "@overbookd/time";
 import type { User } from "@overbookd/user";
 import { copyToClipboard } from "~/utils/clipboard";
 
@@ -112,7 +111,7 @@ const syncWithGoogle = () => {
 };
 const syncWithMicrosoft = () => {
   if (!syncLink.value) return;
-  const link = `https://outlook.live.com/calendar/addcalendar?name=24%20Heures%20de%20l%27INSA%20-%20${Edition.current}e&url=${syncLink.value}`;
+  const link = `https://outlook.live.com/calendar/addcalendar?name=24%20Heures%20de%20l%27INSA&url=${syncLink.value}`;
   window.open(link);
 };
 const syncWithApple = () => {

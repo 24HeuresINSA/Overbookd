@@ -1,5 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import { PrismaService } from "../../../../prisma.service";
+import {
+  PrismaService,
+  isUniqueConstraintViolation,
+} from "../../../../prisma.service";
 import {
   CatalogCategory,
   CatalogCategoryTree,
@@ -39,7 +42,7 @@ export class PrismaCatalogCategories implements CatalogCategories {
         data,
       });
     } catch (e) {
-      if (this.prismaService.isUniqueConstraintViolation(e)) {
+      if (isUniqueConstraintViolation(e)) {
         throw new CategoryAlreadyExists(category.name);
       }
       throw e;

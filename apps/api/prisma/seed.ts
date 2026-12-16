@@ -5,8 +5,6 @@ import { permissions } from "./seeders/permissions";
 import { defaultGeoLocation, signaLocations } from "./seeders/signa-locations";
 import {
   Configuration,
-  EVENT_DATE_KEY,
-  ORGA_WEEK_DATE_KEY,
   REGISTRATION_FORM_KEY,
   USEFUL_LINKS_KEY,
   LAST_EDITION_FESTIVAL_EVENT_STATS_KEY,
@@ -189,29 +187,15 @@ async function main() {
   const currentDate = OverDate.fromLocal(now);
 
   console.log("----------------------------------------------------------");
-  console.log("Inserting event date");
+  console.log("Setting current edition dates");
   const eventDate = currentDate.plus(Duration.ONE_WEEK.times(6));
-  const eventDateConfig: Configuration = {
-    key: EVENT_DATE_KEY,
-    value: { start: eventDate.date.toISOString() },
-  };
-  await prisma.configuration.upsert({
-    where: { key: EVENT_DATE_KEY },
-    update: eventDateConfig,
-    create: eventDateConfig,
-  });
-
-  console.log("----------------------------------------------------------");
-  console.log("Inserting orga week date");
   const orgaWeekDate = currentDate.plus(Duration.ONE_WEEK);
-  const orgaWeekDateConfig: Configuration = {
-    key: ORGA_WEEK_DATE_KEY,
-    value: { start: orgaWeekDate.date.toISOString() },
-  };
-  await prisma.configuration.upsert({
-    where: { key: ORGA_WEEK_DATE_KEY },
-    update: orgaWeekDateConfig,
-    create: orgaWeekDateConfig,
+  const currentEdition = await prisma.edition.findFirstOrThrow({
+    orderBy: { id: "desc" },
+  });
+  await prisma.edition.update({
+    where: { id: currentEdition.id },
+    data: { eventStart: eventDate.date, orgaWeekStart: orgaWeekDate.date },
   });
 
   console.log("----------------------------------------------------------");

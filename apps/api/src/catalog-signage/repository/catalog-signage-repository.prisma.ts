@@ -4,6 +4,7 @@ import { PrismaService } from "../../prisma.service";
 import { CatalogSignageRepository } from "../catalog-signage.service";
 import { SlugifyService } from "@overbookd/slugify";
 import { ForbiddenException, StreamableFile } from "@nestjs/common";
+import { EditionContext } from "../../edition/edition.context";
 
 export class PrismaCatalogSignageRepository implements CatalogSignageRepository {
   constructor(
@@ -54,7 +55,7 @@ export class PrismaCatalogSignageRepository implements CatalogSignageRepository 
       );
     }
 
-    if (signage?.image) this.fileService.deleteFile(signage.image);
+    if (signage?.image) await this.deleteImageFile(id, signage.image);
     await this.prisma.catalogSignage.delete({ where: { id } });
   }
 
@@ -74,9 +75,7 @@ export class PrismaCatalogSignageRepository implements CatalogSignageRepository 
       throw new SignageError("La signalisation n'existe pas");
     }
     const { image: currentImage } = signage;
-    if (currentImage) {
-      this.fileService.deleteFile(currentImage);
-    }
+    if (currentImage) await this.deleteImageFile(id, currentImage);
     return this.prisma.catalogSignage.update({
       where: { id },
       data: { ...signage, image: image.toString() },
@@ -89,11 +88,19 @@ export class PrismaCatalogSignageRepository implements CatalogSignageRepository 
     });
     if (!signage?.image) return;
 
-    await this.fileService.deleteFile(signage.image);
+    await this.deleteImageFile(id, signage.image);
     await this.prisma.catalogSignage.update({
       where: { id },
       data: { image: null },
     });
+  }
+
+  private async deleteImageFile(id: number, image: string): Promise<void> {
+    // a new edition copies the signage of the previous one with its image
+    const otherUses = await EditionContext.runAcrossEditions(() =>
+      this.prisma.catalogSignage.count({ where: { image, id: { not: id } } }),
+    );
+    if (otherUses === 0) this.fileService.deleteFile(image);
   }
 
   async streamSignageImage(id: number): Promise<StreamableFile> {

@@ -4,7 +4,9 @@
     :class="{
       'watermark-preprod': isPreProd(),
       'watermark-ctma': isCetaitMieuxAvant(),
+      'watermark-edition': editionStore.isBrowsingPastEdition,
     }"
+    :style="editionWatermarkStyle"
   >
     <Header />
     <DesktopSideNav
@@ -60,6 +62,7 @@ import {
 import { CANDIDATE_ENROLLED } from "@overbookd/registration";
 import { MUST_SIGN_VOLUNTEER_CHARTER } from "@overbookd/permission";
 import { useFavicon } from "@vueuse/core";
+import type { StyleValue } from "vue";
 import { useTheme } from "vuetify";
 import { useLiveNotification } from "~/composable/useLiveNotification";
 import Header from "~/layouts/header/Header.vue";
@@ -72,6 +75,7 @@ import {
 } from "~/utils/easter-egg/flip-content";
 import { isCetaitMieuxAvant, isPreProd } from "~/utils/navigation/url.constant";
 import { pickDefaultTheme } from "~/utils/vuetify/theme/theme.utils";
+import { pastEditionWatermark } from "~/utils/edition/edition-watermark";
 import type { FestivalActivity, FestivalTask } from "@overbookd/festival-event";
 
 const theme = useTheme();
@@ -148,11 +152,26 @@ onUnmounted(() => {
   stopListening();
 });
 
+const editionStore = useEditionStore();
+const editionWatermarkStyle = computed<StyleValue>(() => {
+  const edition = editionStore.selected;
+  if (!edition || !editionStore.isBrowsingPastEdition) return {};
+  return { "--edition-watermark": pastEditionWatermark(edition.id) };
+});
+
+// Vuetify fails to block the page scroll when a dialog opens before the layout is mounted
+const isLayoutMounted = ref<boolean>(false);
+onMounted(() => (isLayoutMounted.value = true));
+const canAskToSign = computed<boolean>(
+  () => isLayoutMounted.value && !editionStore.isBrowsingPastEdition,
+);
+
 const shouldApproveEULA = computed<boolean>(
-  () => myStore.loggedUser?.hasApprovedEULA === false,
+  () => canAskToSign.value && myStore.loggedUser?.hasApprovedEULA === false,
 );
 const shouldSignVolunteerCharter = computed<boolean>(
   () =>
+    canAskToSign.value &&
     myStore.can(MUST_SIGN_VOLUNTEER_CHARTER) &&
     myStore.loggedUser?.hasSignedVolunteerCharter === false,
 );

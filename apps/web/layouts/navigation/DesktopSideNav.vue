@@ -11,6 +11,7 @@
     class="desktop-only"
     @update:rail="unfocusOnSearch"
   >
+    <SideNavEditionItem :is-folded="isFolded" />
     <SideNavSearchField
       v-model:search-input="searchInput"
       v-model:search-value="searchValue"
@@ -38,6 +39,7 @@
 </template>
 
 <script lang="ts" setup>
+import SideNavEditionItem from "./SideNavEditionItem.vue";
 import SideNavSearchField from "./SideNavSearchField.vue";
 import SideNavPageList from "./SideNavPageList.vue";
 import SideNavHelpItemList from "./SideNavHelpItemList.vue";

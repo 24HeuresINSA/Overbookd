@@ -3,6 +3,7 @@ import { ENROLL_HARD, type Permission } from "@overbookd/permission";
 import { filter, merge, Observable } from "rxjs";
 import { DomainEventService } from "../domain-event/domain-event.service";
 import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
+import { EditionContext } from "../edition/edition.context";
 
 type Identifiers = { teams: string[]; id: number };
 
@@ -30,7 +31,7 @@ export class LiveNotificationService {
       this.eventStore.festivalTaskApproved,
       this.eventStore.festivalTaskIgnored,
       this.eventStore.festivalTaskReadyToAssign,
-    );
+    ).pipe(filter(() => EditionContext.isCurrent));
   }
 
   private myAccessManagmentNotifications(

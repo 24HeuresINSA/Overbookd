@@ -54,6 +54,7 @@ export const ENTER_EXTENDED_AVAILABILITITES = "enter-extended-availabilities";
 export const VIEW_USEFUL_LINKS = "view-useful-links";
 export const MUST_SIGN_VOLUNTEER_CHARTER = "must-sign-volunteer-charter";
 export const VIEW_VOTES = "view-votes";
+export const MANAGE_EDITIONS = "manage-editions";
 
 export const permissions = [
   HAVE_PERSONAL_ACCOUNT,
@@ -112,6 +113,7 @@ export const permissions = [
   VIEW_USEFUL_LINKS,
   MUST_SIGN_VOLUNTEER_CHARTER,
   VIEW_VOTES,
+  MANAGE_EDITIONS,
 ] as const;
 
 export type Permission = (typeof permissions)[number];

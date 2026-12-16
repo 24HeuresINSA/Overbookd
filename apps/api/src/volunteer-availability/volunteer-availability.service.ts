@@ -1,11 +1,6 @@
 import { ForbiddenException, Injectable } from "@nestjs/common";
 import { Prisma } from "../generated/prisma/client";
-import {
-  Edition,
-  IProvidePeriod,
-  Period,
-  formatDateWithMinutes,
-} from "@overbookd/time";
+import { IProvidePeriod, Period, formatDateWithMinutes } from "@overbookd/time";
 import {
   PeriodOrchestrator,
   PeriodWithError,
@@ -111,7 +106,6 @@ export class VolunteerAvailabilityService {
           this.prisma.membershipApplication.updateMany({
             where: {
               userId,
-              edition: Edition.current,
               membership: VOLUNTEER,
             },
             data: { isRejected: false },

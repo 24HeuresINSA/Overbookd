@@ -94,6 +94,7 @@ const propagateClick = () => emit("click");
 <style lang="scss" scoped>
 @use "./side-nav-list.scss" as *;
 
+$navigation-edition-height: 56px;
 $navigation-search-height: 63px;
 $help-items-height: 104px;
 $divider-height: 1px + $divider-margin-bottom;
@@ -101,7 +102,8 @@ $divider-height: 1px + $divider-margin-bottom;
 .navigation-pages {
   overflow-y: auto !important;
   max-height: calc(
-    100vh - $header-height - $navigation-search-height - $help-items-height
+    100vh - $header-height - $navigation-edition-height -
+      $navigation-search-height - $help-items-height
   );
   padding-top: 2px;
   padding-bottom: 2px;

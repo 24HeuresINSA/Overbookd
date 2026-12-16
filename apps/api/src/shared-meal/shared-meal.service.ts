@@ -9,6 +9,7 @@ import {
   isPastMeal,
 } from "@overbookd/personal-account";
 import { DomainEventService } from "../domain-event/domain-event.service";
+import { refuseTransactionsOutsideCurrentEdition } from "../edition/past-edition-transactions";
 import { SHARED_MEAL_CLOSED } from "@overbookd/domain-events";
 
 export class SharedMealService {
@@ -89,6 +90,7 @@ export class SharedMealService {
     instigatorId: Adherent["id"],
     expense: RecordExpense,
   ): Promise<PastSharedMeal> {
+    refuseTransactionsOutsideCurrentEdition();
     const pastMeal = await this.mealSharing.recordExpense(
       mealId,
       instigatorId,

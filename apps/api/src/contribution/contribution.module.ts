@@ -7,6 +7,7 @@ import { ContributionService } from "./contribution.service";
 import { EditContribution, PayContribution } from "@overbookd/contribution";
 import { PrismaEditContributions } from "./repository/edit-contributions.prisma";
 import { PrismaAdherents } from "./repository/adherents.prisma";
+import { EditionContext } from "../edition/edition.context";
 
 @Module({
   controllers: [ContributionController],
@@ -30,7 +31,7 @@ import { PrismaAdherents } from "./repository/adherents.prisma";
     {
       provide: PayContribution,
       useFactory: (payContributions: PrismaPayContributions) =>
-        new PayContribution(payContributions),
+        new PayContribution(payContributions, () => EditionContext.id),
       inject: [PrismaPayContributions],
     },
     {

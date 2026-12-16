@@ -1,5 +1,11 @@
 import type { HttpStringified } from "@overbookd/http";
-import { CSV, ICAL, JSON as JSON_TYPE, PDF } from "@overbookd/http";
+import {
+  CSV,
+  EDITION_HEADER,
+  ICAL,
+  JSON as JSON_TYPE,
+  PDF,
+} from "@overbookd/http";
 import { useOidcUtils } from "../../composable/useOidcUtils";
 
 type MethodWithBody = "POST" | "PUT" | "PATCH";
@@ -66,7 +72,20 @@ function createHeaders(
   const authorization = getUserAuthorizationHeader();
   const accept = { Accept: acceptedType };
 
-  return { ...contentTypeObject, ...authorization, ...accept };
+  return {
+    ...contentTypeObject,
+    ...authorization,
+    ...accept,
+    ...editionHeader(),
+  };
+}
+
+// Without it, the API answers in the current edition
+export function editionHeader(): EmptyOr<
+  Record<typeof EDITION_HEADER, string>
+> {
+  const { selectedId } = useEditionStore();
+  return selectedId ? { [EDITION_HEADER]: selectedId.toString() } : {};
 }
 
 function formatRequestBody(body?: object): string | FormData | undefined {

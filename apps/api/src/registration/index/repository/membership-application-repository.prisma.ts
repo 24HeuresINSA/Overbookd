@@ -1,4 +1,3 @@
-import { Edition } from "@overbookd/time";
 import { PrismaService } from "../../../prisma.service";
 import { MembershipApplicationForRegistrationRepository } from "../registration.service";
 
@@ -9,7 +8,6 @@ export class PrismaMembershipApplicationForRegistrationRepository implements Mem
     const application = await this.prisma.membershipApplication.findFirst({
       where: {
         user: { id },
-        edition: Edition.current,
       },
     });
     return application !== null;

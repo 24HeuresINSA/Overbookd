@@ -8,6 +8,7 @@ import {
   ENROLL_HARD,
   HAVE_PERSONAL_ACCOUNT,
   MANAGE_CONFIG,
+  MANAGE_EDITIONS,
   MANAGE_CONTRIBUTIONS,
   MANAGE_LOCATION,
   MANAGE_PERSONAL_ACCOUNTS,
@@ -218,6 +219,15 @@ export const permissions = [
     teams: {
       createMany: {
         data: [{ teamCode: "humain" }],
+      },
+    },
+  },
+  {
+    name: MANAGE_EDITIONS,
+    description: "Peut démarrer une édition, la nommer, la masquer et gérer la lecture seule des éditions passées",
+    teams: {
+      createMany: {
+        data: [{ teamCode: "admin" }],
       },
     },
   },

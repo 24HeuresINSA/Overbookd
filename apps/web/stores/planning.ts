@@ -10,7 +10,7 @@ import {
   type MultiPlanningVolunteer,
   type TaskForCalendar,
 } from "@overbookd/http";
-import { Duration, Edition } from "@overbookd/time";
+import { Duration } from "@overbookd/time";
 import type { User, UserWithTeams } from "@overbookd/user";
 import { AssignmentsRepository } from "~/repositories/assignment/assignments.repository";
 import { PlanningRepository } from "~/repositories/planning.repository";
@@ -30,6 +30,7 @@ import {
   castVolunteerPlanningTasksWithDate,
 } from "~/utils/http/cast-date/planning.utils";
 import { isHttpError } from "~/utils/http/http-error.utils";
+import { editionOrdinal } from "~/utils/edition/edition-label";
 import type { VolunteerForPlanningCalendar } from "~/utils/planning/volunteer";
 
 export type HasAssignment = {
@@ -248,7 +249,9 @@ function downloadIcalFile(content: string) {
 
   const icalLink = document.createElement("a");
   icalLink.href = icalUrl;
-  icalLink.download = `Planning 24 Heures de l'INSA - ${Edition.current}e`;
+  const edition = useEditionStore().selected;
+  const suffix = edition ? ` - ${editionOrdinal(edition.id)}` : "";
+  icalLink.download = `Planning 24 Heures de l'INSA${suffix}`;
   icalLink.click();
   URL.revokeObjectURL(icalUrl);
 }

@@ -3,7 +3,6 @@ import {
   Controller,
   DefaultValuePipe,
   Delete,
-  ForbiddenException,
   Get,
   Header,
   HttpException,
@@ -35,7 +34,8 @@ import {
 } from "@overbookd/permission";
 import { PlanningService } from "./planning.service";
 import { CreateBreakPeriodRequestDto } from "./dto/create-break-period.request.dto";
-import { Duration, Period, Edition } from "@overbookd/time";
+import { Duration, Period } from "@overbookd/time";
+import { EditionContext } from "../../edition/edition.context";
 import { VolunteerForPlanningLeafletResponseDto } from "./dto/volunteer-for-planning-leaflet.response.dto";
 import { SecretService } from "./secret.service";
 import { VolunteerSubscriptionPlanningResponseDto } from "./dto/volunter-subscription-planning.response.dto";
@@ -184,7 +184,9 @@ export class PlanningController {
   ) {
     const volunteerId = await this.retrieveVolunteerIdFromSecret(secret);
     const isPlainText = plaintext === "true";
-    return this.planning.buildOne(ICAL, volunteerId, after, isPlainText);
+    return EditionContext.runAcrossEditions(() =>
+      this.planning.buildOne(ICAL, volunteerId, after, isPlainText),
+    );
   }
 
   @Post("booklets")
@@ -379,10 +381,7 @@ export class PlanningController {
 
   private async retrieveVolunteerIdFromSecret(secret: string): Promise<number> {
     try {
-      const { volunteerId, edition } = await this.secret.checkSecret(secret);
-      if (edition !== Edition.current) {
-        throw new ForbiddenException("This planning is from previous edition");
-      }
+      const { volunteerId } = await this.secret.checkSecret(secret);
       return volunteerId;
     } catch {
       throw new NotFoundException();

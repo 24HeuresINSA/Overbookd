@@ -17,7 +17,6 @@ import {
   SELECT_CHARISMA_PERIOD,
 } from "../../../../common/query/charisma.query";
 import { Charisma } from "@overbookd/charisma";
-import { Edition } from "@overbookd/time";
 
 export class PrismaEnrollCandidates implements EnrollCandidatesRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -34,7 +33,6 @@ export class PrismaEnrollCandidates implements EnrollCandidatesRepository {
           },
           where: {
             membership: STAFF,
-            edition: Edition.current,
             isRejected: false,
           },
         },
@@ -59,7 +57,6 @@ export class PrismaEnrollCandidates implements EnrollCandidatesRepository {
           },
           where: {
             membership: STAFF,
-            edition: Edition.current,
             isRejected: true,
           },
         },
@@ -81,7 +78,6 @@ export class PrismaEnrollCandidates implements EnrollCandidatesRepository {
             },
             where: {
               membership: VOLUNTEER,
-              edition: Edition.current,
               isRejected: false,
             },
           },
@@ -111,7 +107,6 @@ export class PrismaEnrollCandidates implements EnrollCandidatesRepository {
             },
             where: {
               membership: VOLUNTEER,
-              edition: Edition.current,
               isRejected: true,
             },
           },

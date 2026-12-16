@@ -5,6 +5,7 @@ import { TeamLeft, TeamsJoined } from "@overbookd/access-manager";
 import { HARD } from "@overbookd/team-code";
 import { ZitadelService } from "./zitadel.service";
 import { PrismaService } from "../prisma.service";
+import { EditionContext } from "../edition/edition.context";
 import {
   OidcRole,
   oidcRoles,
@@ -50,17 +51,25 @@ export class ZitadelRoleService implements OnApplicationBootstrap {
 
   onApplicationBootstrap(): void {
     this.eventStore.teamsJoined
-      .pipe(filter(joinedOrganizers))
+      .pipe(
+        filter(() => EditionContext.isCurrent),
+        filter(joinedOrganizers),
+      )
       .subscribe(({ data: { member } }) =>
         this.addZitadelOrganizerRoles(member.id),
       );
 
-    this.eventStore.organizerEnrolled.subscribe(({ data: { candidate } }) =>
-      this.addZitadelOrganizerRoles(candidate.id),
-    );
+    this.eventStore.organizerEnrolled
+      .pipe(filter(() => EditionContext.isCurrent))
+      .subscribe(({ data: { candidate } }) =>
+        this.addZitadelOrganizerRoles(candidate.id),
+      );
 
     this.eventStore.teamLeft
-      .pipe(filter(leftOrganizers))
+      .pipe(
+        filter(() => EditionContext.isCurrent),
+        filter(leftOrganizers),
+      )
       .subscribe(({ data: { member } }) =>
         this.removeZitadelOrganizerRoles(member.id),
       );

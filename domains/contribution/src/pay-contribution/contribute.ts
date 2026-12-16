@@ -11,8 +11,11 @@ export const EXPIRATION_DATE = {
 const EDITION_DURATION_IN_YEAR = 1;
 
 export class Contribute {
-  static now(adherentId: number, type: ContributionType): Contribution {
-    const edition = Edition.current;
+  static now(
+    adherentId: number,
+    type: ContributionType,
+    edition: number,
+  ): Contribution {
     const paymentDate = new Date();
     const expirationDate = this.calculateExpirationDate(edition);
 

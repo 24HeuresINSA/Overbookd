@@ -8,6 +8,7 @@ import { AlertService } from "./alert.service";
 import { SettleAlerting } from "@overbookd/contribution";
 import { PrismaPermissions } from "./repository/permissions.prisma";
 import { PrismaContributions } from "./repository/contributions.prisma";
+import { EditionContext } from "../edition/edition.context";
 
 @Module({
   controllers: [AlertController],
@@ -39,7 +40,8 @@ import { PrismaContributions } from "./repository/contributions.prisma";
       useFactory: (
         permissions: PrismaPermissions,
         contributions: PrismaContributions,
-      ) => new SettleAlerting(permissions, contributions),
+      ) =>
+        new SettleAlerting(permissions, contributions, () => EditionContext.id),
       inject: [PrismaPermissions, PrismaContributions],
     },
     {

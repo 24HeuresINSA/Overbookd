@@ -12,12 +12,16 @@ export type DatabaseMyUserInformation = Omit<
   | "balance"
   | "charisma"
   | "membershipApplication"
+  | "hasApprovedEULA"
+  | "hasSignedVolunteerCharter"
 > &
   UserDataForCharisma &
   WithTransactionsForBalance & {
     teams: TeamWithNestedPermissions[];
     _count: { assigned: number };
     membershipApplications: { membership: Membership }[];
+    eulaApprovedEdition: number | null;
+    volunteerCharterSignedEdition: number | null;
   };
 
 export type DatabaseTeamCode = {

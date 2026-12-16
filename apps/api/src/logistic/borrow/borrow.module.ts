@@ -9,6 +9,7 @@ import { BorrowService, BorrowsForView } from "./borrow.service";
 import { FindGears, PrismaFindGears } from "./repositories/find-gears.prisma";
 import { PrismaViewBorrows } from "./repositories/view-borrows.prisma";
 import { PrismaCancelBorrows } from "./repositories/cancel-borrows.prisma";
+import { nextIdAfter } from "../../edition/edition-numbering";
 
 @Module({
   controllers: [BorrowController],
@@ -40,11 +41,17 @@ import { PrismaCancelBorrows } from "./repositories/cancel-borrows.prisma";
     },
     {
       provide: InitBorrow,
-      useFactory: async (borrows: PrismaInitBorrows, prisma: PrismaService) => {
-        const {
-          _max: { id: maxId },
-        } = await prisma.borrow.aggregate({ _max: { id: true } });
-        return new InitBorrow(borrows, maxId + 1);
+      useFactory: (borrows: PrismaInitBorrows, prisma: PrismaService) => {
+        // Numbering restarts with each edition, see festival-activity-common.module.ts
+        const init: Pick<InitBorrow, "apply"> = {
+          apply: async (form) => {
+            const startId = await nextIdAfter(
+              prisma.borrow.aggregate({ _max: { id: true } }),
+            );
+            return new InitBorrow(borrows, startId).apply(form);
+          },
+        };
+        return init;
       },
       inject: [PrismaInitBorrows, PrismaService],
     },

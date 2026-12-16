@@ -32,6 +32,18 @@ src/<feature>/
 - Change `prisma/schema.prisma`, then create a migration with `pnpm db:migrate`. A migration already on `main` stays as it is: add a new one.
 - Run `pnpm db:generate` when the Prisma client in `src/generated/` is missing or stale.
 
+## Editions
+
+Each festival edition lives in the same database. Postgres row level security (migration `add_editions`) isolates them:
+
+- Every request runs in one edition: the `x-overbookd-edition` header, or the current edition (the highest id of `edition`) without it. `src/edition/edition.middleware.ts` resolves it into `EditionContext`.
+- `PrismaService` scopes each query to that edition: queries see only its rows, and creates fill `edition_id` from it. Do not filter on `editionId` yourself.
+- A new table holding data of one edition gets an `edition_id` column with the `current_edition_id()` default and a row level security policy (`is_requested_edition(edition_id)`, or an `EXISTS` on its parent row). Tables without a policy are shared by all editions.
+- Read `EditionContext.id` inside a request, never at module load: there is no edition outside a request.
+- `EditionContext.runAcrossEditions` lifts the scope (the iCal planning link covers every edition). `EditionContext.runInCurrentEdition` reads the current edition while another one is requested.
+- `EditionAccessGuard` enforces the access rules: past editions for admins, hards and vieux only, read only unless an admin unlocks it, then writable by admins and that edition's hards. A hidden edition is reserved to admins and to members allowed to manage editions.
+- Starting an edition (`PrismaEditions.startAfter`) archives the previous one: its festival activity, task and borrow ids move to `edition * 100000 + id` and its catalog slugs and paths get an `@<edition>` suffix, so the new edition reuses the original keys. Shared meals without an expense move to the new edition, where they can still be closed.
+
 ## Tests
 
 API unit tests cover pure technical code, such as rendering. Business logic is tested in its domain.

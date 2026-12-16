@@ -1,12 +1,13 @@
 <template>
   <h1>Festival des 24 heures de l’INSA</h1>
-  <p class="subtitle">Charte bénévole - 51ème édition</p>
+  <p class="subtitle">Charte bénévole - {{ editionId }}ème édition</p>
 
   <h2>Rappel de la mission de l’association</h2>
   <p>
     L’association <strong>Club des 24 heures de l’INSA</strong> a pour mission
-    et objectif l’organisation du Festival des 24h de l’INSA dont la 51ème
-    édition a lieu du 22 au 24 mai 2026 sur le campus de la Doua à Villeurbanne.
+    et objectif l’organisation du Festival des 24h de l’INSA dont la
+    {{ editionId }}ème édition a lieu {{ festivalDates }} sur le campus de la
+    Doua à Villeurbanne.
   </p>
   <p>
     Cette charte a pour objectif de définir les obligations, responsabilités et
@@ -209,6 +210,13 @@
 </template>
 
 <script lang="ts" setup>
+import type { EditionWithLogo } from "@overbookd/http";
+import {
+  Duration,
+  OverDate,
+  formatDateWithExplicitMonthAndDay,
+} from "@overbookd/time";
+
 const emit = defineEmits(["sign"]);
 
 const props = defineProps({
@@ -221,6 +229,24 @@ const props = defineProps({
     required: false,
     default: true,
   },
+});
+
+const editionStore = useEditionStore();
+const edition = computed<EditionWithLogo | undefined>(
+  () => editionStore.selected,
+);
+const editionId = computed<number | undefined>(() => edition.value?.id);
+
+const festivalDates = computed<string>(() => {
+  const eventStart = edition.value?.eventStart;
+  if (!eventStart) return "";
+  const start = OverDate.fromLocal(eventStart).date;
+  const end = OverDate.from(start).plus(Duration.ONE_DAY.times(2)).date;
+  const startDay = start.toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "long",
+  });
+  return `du ${startDay} au ${formatDateWithExplicitMonthAndDay(end)}`;
 });
 
 const enableSign = ref<boolean>(props.hasSigned);

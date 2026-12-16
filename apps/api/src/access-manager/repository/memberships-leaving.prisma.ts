@@ -1,5 +1,6 @@
 import { MemberLeaving, MembershipsLeaving } from "@overbookd/access-manager";
 import { PrismaService } from "../../prisma.service";
+import { EditionContext } from "../../edition/edition.context";
 
 export class PrismaMembershipsLeaving implements MembershipsLeaving {
   constructor(private readonly prisma: PrismaService) {}
@@ -8,7 +9,13 @@ export class PrismaMembershipsLeaving implements MembershipsLeaving {
     return {
       as: async (member: MemberLeaving) => {
         await this.prisma.userTeam.delete({
-          where: { userId_teamCode: { userId: member.id, teamCode: team } },
+          where: {
+            userId_teamCode_editionId: {
+              userId: member.id,
+              teamCode: team,
+              editionId: EditionContext.id,
+            },
+          },
         });
       },
     };
@@ -18,7 +25,13 @@ export class PrismaMembershipsLeaving implements MembershipsLeaving {
     return {
       memberOf: async (team: string) => {
         const membership = await this.prisma.userTeam.findUnique({
-          where: { userId_teamCode: { userId: member, teamCode: team } },
+          where: {
+            userId_teamCode_editionId: {
+              userId: member,
+              teamCode: team,
+              editionId: EditionContext.id,
+            },
+          },
         });
         return membership !== null;
       },

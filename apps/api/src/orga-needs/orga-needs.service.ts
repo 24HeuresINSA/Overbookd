@@ -10,7 +10,7 @@ import {
   QUARTER_IN_MS,
 } from "@overbookd/time";
 import { PrismaService } from "../prisma.service";
-import { VolunteerAvailability } from "../generated/prisma/client";
+import { VolunteerAvailability as DatabaseAvailability } from "../generated/prisma/client";
 import {
   OrgaNeedDetails,
   OrgaNeedRequest,
@@ -18,6 +18,8 @@ import {
 } from "@overbookd/http";
 import { SELECT_PERIOD } from "../common/query/period.query";
 import { IS_NOT_DELETED } from "../common/query/not-deleted.query";
+
+type VolunteerAvailability = Omit<DatabaseAvailability, "editionId">;
 
 type RequestedVolunteersOverPeriod = IProvidePeriod & {
   requestedVolunteers: number;

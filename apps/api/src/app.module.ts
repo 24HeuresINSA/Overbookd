@@ -35,6 +35,8 @@ import { MembershipApplicationModule } from "./registration/membership-applicati
 import { ZitadelAuthModule } from "./authentication-zitadel/zitadel-auth.module";
 import { ZitadelAuthGuard } from "./authentication-zitadel/guards/zitadel.auth.guard";
 import { PermissionsGuard } from "./authentication-zitadel/guards/permissions-auth.guard";
+import { EditionAccessGuard } from "./edition/edition-access.guard";
+import { EditionModule } from "./edition/edition.module";
 import { LiveNotificationModule } from "./live-notification/live-notification.module";
 
 @Module({
@@ -83,6 +85,7 @@ import { LiveNotificationModule } from "./live-notification/live-notification.mo
     LogisticModule,
     FestivalTaskModule,
     PlanningModule,
+    EditionModule,
   ],
   controllers: [AppController],
   providers: [
@@ -98,6 +101,10 @@ import { LiveNotificationModule } from "./live-notification/live-notification.mo
     {
       provide: APP_GUARD,
       useClass: PermissionsGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: EditionAccessGuard,
     },
   ],
 })

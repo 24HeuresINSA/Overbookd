@@ -5,7 +5,6 @@ import {
   SELECT_USER_IDENTIFIER,
 } from "../common/query/user.query";
 import { SELECT_USER_DATA_FOR_CHARISMA } from "../common/query/charisma.query";
-import { Edition } from "@overbookd/time";
 import { IS_NOT_DELETED } from "../common/query/not-deleted.query";
 
 const SELECT_USER = {
@@ -40,10 +39,9 @@ const SELECT_USER_TASKS_COUNT = {
   _count: { select: { assigned: true } },
 };
 
+// membership applications are filtered on the requested edition by row level security
 const HAS_CURRENT_MEMBERSHIP_APPLICATION = {
-  membershipApplications: {
-    some: { edition: Edition.current },
-  },
+  membershipApplications: { some: {} },
 };
 
 export const IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER = {
@@ -54,7 +52,6 @@ export const IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER = {
 const SELECT_CURRENT_MEMBERSHIP_APPLICATION = {
   membershipApplications: {
     select: { membership: true },
-    where: { edition: Edition.current },
   },
 };
 
@@ -64,8 +61,8 @@ export const SELECT_MY_USER_INFORMATION = {
   ...SELECT_USER_TASKS_COUNT,
   ...SELECT_TRANSACTIONS_FOR_BALANCE,
   ...SELECT_CURRENT_MEMBERSHIP_APPLICATION,
-  hasApprovedEULA: true,
-  hasSignedVolunteerCharter: true,
+  eulaApprovedEdition: true,
+  volunteerCharterSignedEdition: true,
 };
 
 export const SELECT_USER_PERSONAL_DATA = {

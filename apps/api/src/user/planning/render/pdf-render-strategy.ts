@@ -6,7 +6,6 @@ import { Content, StyleDictionary } from "pdfmake/interfaces";
 import { JSDOM } from "jsdom";
 import {
   IProvidePeriod,
-  Edition,
   formatDateToHumanReadable,
   formatDateWithHoursAndMinutesOnly,
 } from "@overbookd/time";
@@ -32,6 +31,7 @@ import { fixEmojis } from "./pdf/fix-emojis";
 import { FiveDMethod } from "./pdf/five-d-method";
 import { PlanningVolunteers } from "../planning.service";
 import { buildUserNameWithNickname } from "@overbookd/user";
+import { EditionContext } from "../../../edition/edition.context";
 
 class PdfException extends Error {}
 
@@ -215,7 +215,7 @@ export class PdfRenderStrategy implements RenderStrategy {
           {
             stack: [
               {
-                text: `24 heures de l'INSA - ${Edition.current}ème édition`,
+                text: `24 heures de l'INSA - ${EditionContext.id}ème édition`,
                 alignment: "center",
                 style: ["edition"],
               },

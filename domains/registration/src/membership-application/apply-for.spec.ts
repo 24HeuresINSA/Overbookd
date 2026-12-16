@@ -20,6 +20,8 @@ import {
 } from "./candidate.test-utils.js";
 import type { Candidate } from "./candidates.js";
 
+const currentEdition = () => Edition.current;
+
 describe("Apply for staff membership", () => {
   describe("when someone is applying for staff membership", () => {
     describe("and the candidate did NOT apply yet", () => {
@@ -33,7 +35,7 @@ describe("Apply for staff membership", () => {
           candidatedAt: expect.any(Date),
         };
         const candidates = new InMemoryCandidates([]);
-        const applyFor = new ApplyFor(candidates);
+        const applyFor = new ApplyFor(candidates, currentEdition);
         await applyFor.staff(candidate.id);
         expect(candidates.staffs).toContainEqual(expectedCandidate);
       });
@@ -42,7 +44,7 @@ describe("Apply for staff membership", () => {
     describe("and the candidate has already applied for the current edition", () => {
       it("should indicate that the candidate has already applied fot this edition", async () => {
         const candidates = new InMemoryCandidates([leaStaffCandidate]);
-        const applyFor = new ApplyFor(candidates);
+        const applyFor = new ApplyFor(candidates, currentEdition);
         await expect(async () => applyFor.staff(lea.id)).rejects.toThrow(
           new AlreadyCandidate(STAFF),
         );
@@ -57,7 +59,7 @@ describe("Apply for staff membership", () => {
           candidatedAt: expect.any(Date),
         };
         const candidates = new InMemoryCandidates([noelCandidate]);
-        const applyFor = new ApplyFor(candidates);
+        const applyFor = new ApplyFor(candidates, currentEdition);
         await applyFor.staff(noel.id);
         expect(candidates.staffs).toContainEqual(expectedCandidate);
       });
@@ -66,7 +68,7 @@ describe("Apply for staff membership", () => {
     describe("and the application for the current edition is rejected", () => {
       it("should indicate that the candidate has already applied fot this edition", async () => {
         const candidates = new InMemoryCandidates([rejectedOlopStaffCandidate]);
-        const applyFor = new ApplyFor(candidates);
+        const applyFor = new ApplyFor(candidates, currentEdition);
         await expect(async () => applyFor.staff(olop.id)).rejects.toThrow(
           new AlreadyCandidate(STAFF),
         );
@@ -82,7 +84,7 @@ describe("Apply for staff membership", () => {
           candidatedAt: expect.any(Date),
         };
         const candidates = new InMemoryCandidates([oelCandidate]);
-        const applyFor = new ApplyFor(candidates);
+        const applyFor = new ApplyFor(candidates, currentEdition);
         await applyFor.staff(oel.id);
         expect(candidates.staffs).toContainEqual(expectedCandidate);
       });
@@ -98,7 +100,7 @@ describe("Apply for staff membership", () => {
           candidatedAt: expect.any(Date),
         };
         const candidates = new InMemoryCandidates([rejectedDnamraCandidate]);
-        const applyFor = new ApplyFor(candidates);
+        const applyFor = new ApplyFor(candidates, currentEdition);
         await applyFor.staff(dnamra.id);
         expect(candidates.staffs).toContainEqual(expectedCandidate);
       });
@@ -119,7 +121,7 @@ describe("Apply for volunteer membership", () => {
           candidatedAt: expect.any(Date),
         };
         const candidates = new InMemoryCandidates([]);
-        const applyFor = new ApplyFor(candidates);
+        const applyFor = new ApplyFor(candidates, currentEdition);
         await applyFor.volunteer(candidate.id);
         expect(candidates.volunteers).toContainEqual(expectedCandidate);
       });
@@ -128,7 +130,7 @@ describe("Apply for volunteer membership", () => {
     describe("and the candidate has already applied for the current edition", () => {
       it("should indicate that the candidate has already applied fot this edition", async () => {
         const candidates = new InMemoryCandidates([oelCandidate]);
-        const applyFor = new ApplyFor(candidates);
+        const applyFor = new ApplyFor(candidates, currentEdition);
         await expect(async () =>
           applyFor.volunteer(oelCandidate.id),
         ).rejects.toThrow(new AlreadyCandidate(VOLUNTEER));
@@ -143,7 +145,7 @@ describe("Apply for volunteer membership", () => {
           candidatedAt: expect.any(Date),
         };
         const candidates = new InMemoryCandidates([oelCandidate]);
-        const applyFor = new ApplyFor(candidates);
+        const applyFor = new ApplyFor(candidates, currentEdition);
         await applyFor.volunteer(cul.id);
         expect(candidates.volunteers).toContainEqual(expectedCandidate);
       });
@@ -152,7 +154,7 @@ describe("Apply for volunteer membership", () => {
     describe("and the application for the current edition is rejected", () => {
       it("should indicate that the candidate has already applied fot this edition", async () => {
         const candidates = new InMemoryCandidates([rejectedDnamraCandidate]);
-        const applyFor = new ApplyFor(candidates);
+        const applyFor = new ApplyFor(candidates, currentEdition);
         await expect(async () =>
           applyFor.volunteer(rejectedDnamraCandidate.id),
         ).rejects.toThrow(new AlreadyCandidate(VOLUNTEER));
@@ -168,7 +170,7 @@ describe("Apply for volunteer membership", () => {
           candidatedAt: expect.any(Date),
         };
         const candidates = new InMemoryCandidates([noelCandidate]);
-        const applyFor = new ApplyFor(candidates);
+        const applyFor = new ApplyFor(candidates, currentEdition);
         await applyFor.volunteer(noel.id);
         expect(candidates.volunteers).toContainEqual(expectedCandidate);
       });
@@ -184,7 +186,7 @@ describe("Apply for volunteer membership", () => {
           isRejected: false,
         };
         const candidates = new InMemoryCandidates([rejectedOlopStaffCandidate]);
-        const applyFor = new ApplyFor(candidates);
+        const applyFor = new ApplyFor(candidates, currentEdition);
         await applyFor.volunteer(olop.id);
         expect(candidates.volunteers).toContainEqual(expectedCandidate);
       });

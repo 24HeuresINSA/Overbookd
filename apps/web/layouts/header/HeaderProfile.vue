@@ -21,6 +21,23 @@
     >
       <v-card>
         <div class="mobile_menu">
+          <template v-if="editionStore.canBrowsePastEditions">
+            <div
+              class="mobile_menu__item"
+              role="button"
+              @click="isEditionChoiceOpen = !isEditionChoiceOpen"
+            >
+              <EditionLogo
+                v-if="editionStore.selected"
+                :edition="editionStore.selected.id"
+                :size="24"
+              />
+              <span v-if="editionStore.selected">
+                {{ editionLabel(editionStore.selected) }} édition
+              </span>
+            </div>
+            <EditionChoiceList v-if="isEditionChoiceOpen" />
+          </template>
           <div
             class="mobile_menu__item"
             role="button"
@@ -91,6 +108,7 @@ import { Money } from "@overbookd/money";
 import { useTheme } from "vuetify";
 import { pickReverseTheme } from "~/utils/vuetify/theme/theme.utils";
 import { useOidcUtils } from "~/composable/useOidcUtils";
+import { editionLabel } from "~/utils/edition/edition-label";
 
 const { handleLogout } = useOidcUtils();
 const theme = useTheme();
@@ -156,6 +174,9 @@ const handleProfileClick = () => {
     isMenuOpen.value = !isMenuOpen.value;
   }
 };
+
+const editionStore = useEditionStore();
+const isEditionChoiceOpen = ref<boolean>(false);
 </script>
 
 <style lang="scss" scoped>

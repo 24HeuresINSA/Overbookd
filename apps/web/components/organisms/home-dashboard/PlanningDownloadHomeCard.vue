@@ -83,7 +83,6 @@
 
 <script lang="ts" setup>
 import { DOWNLOAD_PLANNING } from "@overbookd/permission";
-import { Edition } from "@overbookd/time";
 import { copyToClipboard } from "~/utils/clipboard";
 
 const HELP_LINK = {
@@ -114,7 +113,7 @@ const appleLink = computed<string>(() => {
 });
 const outlookLink = computed<string>(() => {
   if (!personalLink.value) return "#";
-  return `https://outlook.live.com/calendar/addcalendar?name=24%20Heures%20de%20l%27INSA%20-%20${Edition.current}e&url=${personalLink.value}`;
+  return `https://outlook.live.com/calendar/addcalendar?name=24%20Heures%20de%20l%27INSA&url=${personalLink.value}`;
 });
 
 const copyPersonalLink = () =>

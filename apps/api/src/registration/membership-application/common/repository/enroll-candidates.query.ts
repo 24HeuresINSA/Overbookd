@@ -1,6 +1,6 @@
 import { Membership, STAFF, VOLUNTEER } from "@overbookd/registration";
 import { PERSONNE, HARD } from "@overbookd/team-code";
-import { Edition, IProvidePeriod } from "@overbookd/time";
+import { IProvidePeriod } from "@overbookd/time";
 import { SELECT_PERIOD } from "../../../../common/query/period.query";
 import { SELECT_USER_TEAMS } from "../../../../user/user.query";
 import { IS_NOT_DELETED } from "../../../../common/query/not-deleted.query";
@@ -27,11 +27,11 @@ const IS_NOT_HARD = {
   teams: { none: { team: { code: HARD } } },
 };
 
+// membership applications are filtered on the requested edition by row level security
 function buildHasMembershipApplicationCondition(membership: Membership) {
-  const edition = Edition.current;
   return {
     membershipApplications: {
-      some: { membership, edition, isRejected: false },
+      some: { membership, isRejected: false },
     },
   };
 }
@@ -39,10 +39,9 @@ function buildHasMembershipApplicationCondition(membership: Membership) {
 function buildHasRejectedMembershipApplicationCondition(
   membership: Membership,
 ) {
-  const edition = Edition.current;
   return {
     membershipApplications: {
-      some: { membership, edition, isRejected: true },
+      some: { membership, isRejected: true },
     },
   };
 }

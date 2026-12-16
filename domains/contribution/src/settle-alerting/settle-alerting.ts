@@ -1,5 +1,5 @@
 import { PAY_CONTRIBUTION, Permission } from "@overbookd/permission";
-import { Edition } from "@overbookd/time";
+import type { CurrentEdition } from "../pay-contribution/pay-contribution.js";
 import { IAlertAboutContribution, SettleAlert } from "./settle-alert.js";
 
 export type Permissions = {
@@ -19,17 +19,18 @@ export class SettleAlerting {
   constructor(
     private readonly permissions: Permissions,
     private readonly contributions: Contributions,
+    private readonly currentEdition: CurrentEdition,
   ) {}
 
   async for(id: number): Promise<IAlertAboutContribution | undefined> {
-    const edition = Edition.current;
+    const edition = this.currentEdition();
     const [myPermissions, myContributions] = await Promise.all([
       this.permissions.mine(id),
       this.contributions.mine(id),
     ]);
 
     if (this.isFreeFromContributing(myPermissions)) return undefined;
-    if (this.hasAlreadyContribute(myContributions)) return undefined;
+    if (this.hasAlreadyContribute(myContributions, edition)) return undefined;
 
     return new SettleAlert(edition);
   }
@@ -40,8 +41,8 @@ export class SettleAlerting {
 
   private hasAlreadyContribute(
     myContributions: IDefineContribution[],
+    currentEdition: number,
   ): boolean {
-    const currentEdition = Edition.current;
     return myContributions.some(({ edition }) => edition === currentEdition);
   }
 }

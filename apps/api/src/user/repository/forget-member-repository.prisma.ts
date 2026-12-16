@@ -3,6 +3,10 @@ import { PrismaService } from "../../prisma.service";
 import { SELECT_TRANSACTIONS_FOR_BALANCE } from "../../common/query/transaction.query";
 import { Balance } from "@overbookd/personal-account";
 import { IS_NOT_DELETED } from "../../common/query/not-deleted.query";
+import { EditionContext } from "../../edition/edition.context";
+
+// A member is forgotten from every edition: their history spans all of them
+const { runAcrossEditions } = EditionContext;
 
 export class PrismaForgetMemberRepository implements MemberRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -18,25 +22,31 @@ export class PrismaForgetMemberRepository implements MemberRepository {
   }
 
   async activityIds(id: number): Promise<number[]> {
-    const activities = await this.prisma.festivalActivity.findMany({
-      where: { adherentId: id },
-      select: { id: true },
-    });
+    const activities = await runAcrossEditions(() =>
+      this.prisma.festivalActivity.findMany({
+        where: { adherentId: id },
+        select: { id: true },
+      }),
+    );
     return activities.map((a) => a.id);
   }
 
   async taskIds(id: number): Promise<number[]> {
-    const tasks = await this.prisma.festivalTask.findMany({
-      where: {
-        OR: [
-          { administratorId: id },
-          { contacts: { some: { contactId: id } } },
-          { inChargeVolunteers: { some: { volunteerId: id } } },
-          { mobilizations: { some: { assignees: { some: { userId: id } } } } },
-        ],
-      },
-      select: { id: true },
-    });
+    const tasks = await runAcrossEditions(() =>
+      this.prisma.festivalTask.findMany({
+        where: {
+          OR: [
+            { administratorId: id },
+            { contacts: { some: { contactId: id } } },
+            { inChargeVolunteers: { some: { volunteerId: id } } },
+            {
+              mobilizations: { some: { assignees: { some: { userId: id } } } },
+            },
+          ],
+        },
+        select: { id: true },
+      }),
+    );
     return tasks.map((t) => t.id);
   }
 
@@ -72,23 +82,33 @@ export class PrismaForgetMemberRepository implements MemberRepository {
   }
 
   async hasTransactions(id: number): Promise<boolean> {
-    const transactions = await this.prisma.transaction.count({
-      where: {
-        ...IS_NOT_DELETED,
-        OR: [{ payor: { id } }, { payee: { id } }],
-      },
-    });
+    const transactions = await runAcrossEditions(() =>
+      this.prisma.transaction.count({
+        where: {
+          ...IS_NOT_DELETED,
+          OR: [{ payor: { id } }, { payee: { id } }],
+        },
+      }),
+    );
     return transactions > 0;
   }
 
   async delete(id: number): Promise<void> {
-    await this.prisma.user.delete({ where: { id } });
+    await runAcrossEditions(() => this.prisma.user.delete({ where: { id } }));
   }
 
   async anonymize(
     id: number,
     anonymous: AnonymousMember,
   ): Promise<AnonymousMember> {
+    await runAcrossEditions(() => this.anonymizeEverywhere(id, anonymous));
+    return anonymous;
+  }
+
+  private async anonymizeEverywhere(
+    id: number,
+    anonymous: AnonymousMember,
+  ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       await tx.preference.deleteMany({ where: { userId: id } });
       await tx.user.update({
@@ -106,8 +126,8 @@ export class PrismaForgetMemberRepository implements MemberRepository {
           note: anonymous.note,
           email: anonymous.email,
 
-          hasApprovedEULA: false,
-          hasSignedVolunteerCharter: false,
+          eulaApprovedEdition: null,
+          volunteerCharterSignedEdition: null,
           profilePicture: null,
 
           teams: { deleteMany: {} },
@@ -128,6 +148,5 @@ export class PrismaForgetMemberRepository implements MemberRepository {
         },
       });
     });
-    return anonymous;
   }
 }
