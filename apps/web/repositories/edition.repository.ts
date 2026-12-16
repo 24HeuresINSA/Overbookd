@@ -1,4 +1,4 @@
-import type { EditionDates } from "@overbookd/edition";
+import type { EditionDates, EditionSettings } from "@overbookd/edition";
 import type { EditionWithLogo } from "@overbookd/http";
 import { HttpClient } from "~/utils/http/http-client";
 import { ImageRepository } from "~/utils/http/image.repository";
@@ -22,12 +22,7 @@ export class EditionRepository {
     return HttpClient.patch<EditionWithLogo>(`${this.basePath}/current`, dates);
   }
 
-  static configure(
-    id: number,
-    settings: Partial<
-      Pick<EditionWithLogo, "isReadOnly" | "isHidden" | "name">
-    >,
-  ) {
+  static configure(id: number, settings: EditionSettings) {
     return HttpClient.patch<EditionWithLogo>(
       `${this.basePath}/${id}`,
       settings,

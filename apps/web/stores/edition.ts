@@ -1,4 +1,4 @@
-import type { EditionDates } from "@overbookd/edition";
+import type { EditionDates, EditionSettings } from "@overbookd/edition";
 import type { EditionWithLogo, HttpStringified } from "@overbookd/http";
 import { updateItemToList } from "@overbookd/list";
 import { EditionRepository } from "~/repositories/edition.repository";
@@ -113,31 +113,11 @@ export const useEditionStore = defineStore("edition", {
       this._replace(current);
     },
 
-    async setReadOnly(id: number, isReadOnly: boolean) {
-      const res = await EditionRepository.configure(id, { isReadOnly });
-      if (isHttpError(res)) return;
-      const message = isReadOnly
-        ? `La ${editionOrdinal(id)} édition est en lecture seule`
-        : `La ${editionOrdinal(id)} édition peut être corrigée`;
-      sendSuccessNotification(message);
-      this._replace(castEditionWithDate(res));
-    },
-
-    async setHidden(id: number, isHidden: boolean) {
-      const res = await EditionRepository.configure(id, { isHidden });
-      if (isHttpError(res)) return;
-      const message = isHidden
-        ? `La ${editionOrdinal(id)} édition est masquée`
-        : `La ${editionOrdinal(id)} édition est visible`;
-      sendSuccessNotification(message);
-      this._replace(castEditionWithDate(res));
-    },
-
-    async rename(id: number, name: string | null) {
-      const res = await EditionRepository.configure(id, { name });
+    async configure(id: number, settings: EditionSettings) {
+      const res = await EditionRepository.configure(id, settings);
       if (isHttpError(res)) return;
       sendSuccessNotification(
-        `Le nom de la ${editionOrdinal(id)} édition est enregistré`,
+        `La ${editionOrdinal(id)} édition est enregistrée`,
       );
       this._replace(castEditionWithDate(res));
     },
