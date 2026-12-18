@@ -20,7 +20,7 @@ services:
     # Access the host container socket without relabeling the socket itself.
     security_opt:
       - label=disable
-    image: docker.io/library/traefik:v3.8.0
+    image: docker.io/library/traefik:v3.8.3
     depends_on:
       certs-downloader:
         condition: service_completed_successfully
@@ -157,7 +157,7 @@ services:
 
   adminer:
     container_name: overbookd-adminer
-    image: docker.io/library/adminer:6.3.1
+    image: docker.io/library/adminer:6.3.2
     restart: unless-stopped
     networks:
       - overbookd_net-api
