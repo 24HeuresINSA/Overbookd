@@ -1,31 +1,30 @@
+import { SIGNA } from "@overbookd/team-code";
 import { beforeEach, describe, expect, it } from "vitest";
-import { PrepareFestivalActivity } from "./prepare-festival-activity.js";
-import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory.js";
 import {
+  SignageAlreadyExists,
+  SignageNotFound,
+} from "../festival-activity.error";
+import {
+  afficheJustDanceA2,
+  agora,
+  creuxCgu,
+  local24h,
+} from "../festival-activity.fake";
+import { AFFICHE, BACHE, PANNEAU, SignageCatalogItem } from "../sections/signa";
+import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory";
+import {
+  approvedBySigna,
   baladeEnPoney,
   escapeGame,
   justDance,
   pcSecurite,
   qgOrga,
-  approvedBySigna,
-} from "./preparation.test-utils.js";
-import { PrepareSignageUpdate } from "./prepare-festival-activity.model.js";
-import {
-  AFFICHE,
-  BACHE,
-  PANNEAU,
-  SignageCatalogItem,
-} from "../sections/signa.js";
-import {
-  SignageAlreadyExists,
-  SignageNotFound,
-} from "../festival-activity.error.js";
-import { LocationIsRequired } from "./section-aggregates/signages.js";
-import { PrepareError } from "./prepare-in-review-festival-activity.js";
-import { afficheJustDanceA2 } from "../festival-activity.fake.js";
-import { agora, creuxCgu, local24h } from "../festival-activity.fake.js";
-import { AssignCatalogItemInDraftActivity } from "./prepare-draft-festival-activity.js";
-import { SIGNA } from "@overbookd/team-code";
+} from "./preparation.test-utils";
+import { AssignCatalogItemInDraftActivity } from "./prepare-draft-festival-activity";
+import { PrepareFestivalActivity } from "./prepare-festival-activity";
+import { PrepareSignageUpdate } from "./prepare-festival-activity.model";
+import { PrepareError } from "./prepare-in-review-festival-activity";
+import { LocationIsRequired } from "./section-aggregates/signages";
 
 const panneauEscapeGameInCatalog: SignageCatalogItem = {
   id: 1,

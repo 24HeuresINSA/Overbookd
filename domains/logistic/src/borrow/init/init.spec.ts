@@ -1,8 +1,8 @@
-import { describe, it, expect } from "vitest";
-import { InitBorrow } from "./init.js";
-import { InMemoryBorrows } from "./borrow.inmemory.js";
-import { friday17At12, sunday20At10 } from "../borrow.test-utils.js";
-import { NoDuration } from "../borrow.error.js";
+import { describe, expect, it } from "vitest";
+import { NoDuration } from "../borrow.error";
+import { friday17At12, sunday20At10 } from "../borrow.test-utils";
+import { InMemoryBorrows } from "./borrow.inmemory";
+import { InitBorrow } from "./init";
 
 describe("Init borrow", () => {
   const borrows = new InMemoryBorrows();

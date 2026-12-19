@@ -189,12 +189,23 @@
 </template>
 
 <script lang="ts" setup>
-import type { Team } from "@overbookd/team";
+import {
+  NON_MANAGEABLE_TEAMS,
+  isTeamManageable,
+} from "@overbookd/access-manager";
 import {
   AFFECT_VOLUNTEER,
   MANAGE_USERS,
   VIEW_PLANNING,
 } from "@overbookd/permission";
+import {
+  formatEmailLink,
+  formatPhoneLink,
+  formatPhoneNumberToInternational,
+} from "@overbookd/registration";
+import type { Team } from "@overbookd/team";
+import { HARD, PERSONNE } from "@overbookd/team-code";
+import { type IProvidePeriod, Period, formatLocalDate } from "@overbookd/time";
 import {
   type User,
   type UserPersonalData,
@@ -203,6 +214,9 @@ import {
   buildUserName,
   buildUserNameWithNickname,
 } from "@overbookd/user";
+import { Availabilities } from "@overbookd/volunteer-availability";
+import { PLANNING_URL } from "@overbookd/web-page";
+import { assignmentPreferenceLabels } from "~/utils/assignment/preference";
 import {
   isEmail,
   isInsaEmail,
@@ -213,21 +227,7 @@ import {
   minDate,
   required,
 } from "~/utils/rules/input.rules";
-import { formatLocalDate, type IProvidePeriod, Period } from "@overbookd/time";
-import { HARD, PERSONNE } from "@overbookd/team-code";
-import { assignmentPreferenceLabels } from "~/utils/assignment/preference";
-import { PLANNING_URL } from "@overbookd/web-page";
-import {
-  formatEmailLink,
-  formatPhoneLink,
-  formatPhoneNumberToInternational,
-} from "@overbookd/registration";
-import {
-  NON_MANAGEABLE_TEAMS,
-  isTeamManageable,
-} from "@overbookd/access-manager";
 import { willBeMinorAtEvent } from "~/utils/user/minor-volunteer";
-import { Availabilities } from "@overbookd/volunteer-availability";
 
 const myStore = useMyStore();
 const userStore = useUserStore();

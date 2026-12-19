@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import {
   InventoryGroupedRecord,
+  InventoryManager,
   InventoryRecord,
   InventoryRecordSearchOptions,
-  InventoryManager,
 } from "@overbookd/logistic";
 
 @Injectable()

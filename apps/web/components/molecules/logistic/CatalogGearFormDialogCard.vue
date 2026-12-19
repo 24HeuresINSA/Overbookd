@@ -46,9 +46,9 @@
 </template>
 
 <script lang="ts" setup>
-import { minLength } from "~/utils/rules/input.rules";
-import type { CatalogCategory, CatalogGear } from "@overbookd/logistic";
 import type { CatalogGearForm } from "@overbookd/http";
+import type { CatalogCategory, CatalogGear } from "@overbookd/logistic";
+import { minLength } from "~/utils/rules/input.rules";
 
 const catalogGearStore = useCatalogGearStore();
 

@@ -56,9 +56,9 @@
 </template>
 
 <script lang="ts" setup>
-import { PersonalAccountAlert as PersonalAccountAlertType } from "@overbookd/personal-account";
 import type { Alerts } from "@overbookd/alerts";
 import { SettleAlert } from "@overbookd/contribution";
+import { PersonalAccountAlert as PersonalAccountAlertType } from "@overbookd/personal-account";
 import { useIntervalFn } from "@vueuse/core";
 
 const alertStore = useAlertStore();

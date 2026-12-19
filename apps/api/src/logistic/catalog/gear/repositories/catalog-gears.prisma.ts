@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import {
-  GearLinkedItems,
-  CatalogGears,
   CatalogGear,
+  CatalogGears,
+  GearLinkedItems,
   SavedCatalogGear,
 } from "@overbookd/logistic";
 import { PrismaService } from "../../../../prisma.service";

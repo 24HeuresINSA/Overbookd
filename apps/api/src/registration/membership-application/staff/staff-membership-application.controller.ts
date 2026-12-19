@@ -17,15 +17,15 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { StaffCandidate } from "@overbookd/http";
-import { MembershipApplicationErrorFilter } from "../common/membership-application-error.filter";
-import { StaffMembershipApplicationService } from "./staff-membership-application.service";
-import { Permissions } from "../../../authentication-zitadel/decorators/permissions-auth.decorator";
 import { ENROLL_HARD, ENROLL_SOFT } from "@overbookd/permission";
-import { EnrollCandidatesRequestDto } from "../common/dto/enroll-candidates.request.dto";
-import { StaffCandidateResponseDto } from "./dto/staff-candidate.response.dto";
 import { ApiSwaggerResponse } from "../../../api-swagger-response.decorator";
 import { AuthenticatedUser } from "../../../authentication-zitadel/decorators/authenticated-user.decorator";
+import { Permissions } from "../../../authentication-zitadel/decorators/permissions-auth.decorator";
 import { RequestHydratedUser } from "../../../authentication-zitadel/request-hydrated-user";
+import { EnrollCandidatesRequestDto } from "../common/dto/enroll-candidates.request.dto";
+import { MembershipApplicationErrorFilter } from "../common/membership-application-error.filter";
+import { StaffCandidateResponseDto } from "./dto/staff-candidate.response.dto";
+import { StaffMembershipApplicationService } from "./staff-membership-application.service";
 
 @Controller("registrations/membership-applications/staffs")
 @ApiTags("registrations/membership-applications/staffs")

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { GearSearchBuilder } from "./gear-search.builder.js";
 import {
   CHAISE_WITH_CODE,
   PERCEUSE_WITH_CODE,
   TIREUSE_WITH_CODE,
-} from "../catalog.test-utils.js";
+} from "../catalog.test-utils";
+import { GearSearchBuilder } from "./gear-search.builder";
 
 describe("GearSearchBuilder", () => {
   describe("owner condition", () => {

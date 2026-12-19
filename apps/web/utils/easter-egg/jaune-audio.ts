@@ -1,5 +1,5 @@
-import type { RouteLocationNormalized } from "vue-router";
 import { HOME_URL } from "@overbookd/web-page";
+import type { RouteLocationNormalized } from "vue-router";
 
 const JAUNE_AUDIO_KEY = "playJaune";
 

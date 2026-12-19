@@ -1,15 +1,15 @@
-import {
-  ElectricitySupplyAlreadyExists,
-  ElectricitySupplyNotFound,
-} from "../../festival-activity.error.js";
-import {
-  PrepareElectricitySupplyCreation,
-  PrepareElectricitySupplyUpdate,
-} from "../prepare-festival-activity.model.js";
-import { ElectricitySupply } from "../../sections/supply.js";
 import { ElectricityConnection } from "@overbookd/festival-event-constants";
 import { updateItemToList } from "@overbookd/list";
 import { SlugifyService } from "@overbookd/slugify";
+import {
+  ElectricitySupplyAlreadyExists,
+  ElectricitySupplyNotFound,
+} from "../../festival-activity.error";
+import { ElectricitySupply } from "../../sections/supply";
+import {
+  PrepareElectricitySupplyCreation,
+  PrepareElectricitySupplyUpdate,
+} from "../prepare-festival-activity.model";
 
 export class ElectricitySupplies {
   private constructor(

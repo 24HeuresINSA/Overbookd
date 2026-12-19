@@ -1,10 +1,10 @@
+import { ApiProperty } from "@nestjs/swagger";
 import {
   AdherentWithContribution,
   contributionTypes,
   type ContributionType,
 } from "@overbookd/contribution";
 import { ContributionAdherentResponseDto } from "./adherent.response.dto";
-import { ApiProperty } from "@nestjs/swagger";
 
 export class AdherentWithContributionResponseDto
   extends ContributionAdherentResponseDto

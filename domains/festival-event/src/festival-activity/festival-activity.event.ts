@@ -1,6 +1,3 @@
-import { KeyEvent } from "./festival-activity.js";
-import { Adherent } from "../common/adherent.js";
-import { getNameFromReviewer, Reviewer } from "../common/review.js";
 import {
   APPROVED,
   CREATED,
@@ -8,6 +5,9 @@ import {
   REJECTED,
   RESET_REVIEW,
 } from "@overbookd/festival-event-constants";
+import { Adherent } from "../common/adherent";
+import { getNameFromReviewer, Reviewer } from "../common/review";
+import { KeyEvent } from "./festival-activity";
 
 export class FestivalActivityKeyEvents {
   static created(by: Adherent): KeyEvent {

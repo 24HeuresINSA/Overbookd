@@ -1,9 +1,9 @@
-import { VolunteerNotFoundError } from "../../assignment.error.js";
-import { Volunteer } from "../../volunteer.js";
+import { VolunteerNotFoundError } from "../../assignment.error";
+import { Volunteer } from "../../volunteer";
 import {
   VolunteerForAssignment,
   VolunteersForAssignmentRepository,
-} from "./volunteers-for-assignment.js";
+} from "./volunteers-for-assignment";
 
 export class InMemoryVolunteersForAssignment implements VolunteersForAssignmentRepository {
   constructor(private volunteers: VolunteerForAssignment[] = []) {}

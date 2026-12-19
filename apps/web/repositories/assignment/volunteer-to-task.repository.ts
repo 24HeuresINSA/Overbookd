@@ -1,7 +1,7 @@
 import type { VolunteerWithAssignmentDuration } from "@overbookd/assignment";
 import type {
-  AssignmentSummaryWithTask,
   AssignmentFriend,
+  AssignmentSummaryWithTask,
 } from "@overbookd/http";
 import { HttpClient } from "~/utils/http/http-client";
 

@@ -74,11 +74,11 @@
 </template>
 
 <script lang="ts" setup>
-import { type User, buildUserNameWithNickname } from "@overbookd/user";
 import {
   AFFECT_VOLUNTEER,
   VIEW_VOLUNTEER_DETAILS,
 } from "@overbookd/permission";
+import { type User, buildUserNameWithNickname } from "@overbookd/user";
 
 const myStore = useMyStore();
 const userStore = useUserStore();

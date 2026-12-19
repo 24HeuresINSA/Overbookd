@@ -1,4 +1,3 @@
-import { numberGenerator } from "@overbookd/list";
 import {
   APPROVED,
   DRAFT,
@@ -8,6 +7,7 @@ import {
   REVIEWING,
   VALIDATED,
 } from "@overbookd/festival-event-constants";
+import { numberGenerator } from "@overbookd/list";
 import {
   BARRIERES,
   HUMAIN,
@@ -16,6 +16,8 @@ import {
   SECU,
   SIGNA,
 } from "@overbookd/team-code";
+import { isDraft } from "../festival-event";
+import { isKeyOf } from "../is-key-of";
 import {
   Draft,
   FestivalActivity,
@@ -23,19 +25,17 @@ import {
   Refused,
   Reviewable,
   Validated,
-} from "./festival-activity.js";
-import { Public } from "./sections/general.js";
+} from "./festival-activity";
+import { FestivalActivityKeyEvents } from "./festival-activity.event";
 import {
-  saturday11hToSaturday18h,
   friday18hToMonday00h,
+  george,
   lea,
   local24h,
-  george,
   noel,
-} from "./festival-activity.fake.js";
-import { FestivalActivityKeyEvents } from "./festival-activity.event.js";
-import { isKeyOf } from "../is-key-of.js";
-import { isDraft } from "../festival-event.js";
+  saturday11hToSaturday18h,
+} from "./festival-activity.fake";
+import { Public } from "./sections/general";
 
 type FestivalActivitySections =
   | FestivalActivity["general"]

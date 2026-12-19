@@ -1,6 +1,6 @@
-import { stringifyQueryParam } from "~/utils/http/url-params.utils";
-import type { LocationQuery } from "vue-router";
 import type { User } from "@overbookd/user";
+import type { LocationQuery } from "vue-router";
+import { stringifyQueryParam } from "~/utils/http/url-params.utils";
 import { SELECTED_VOLUNTEER_QUERY_PARAM } from "./assignment-filters.constant";
 
 export function getSelectedVolunteerFromRouteQuery(

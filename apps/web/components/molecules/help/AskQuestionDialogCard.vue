@@ -23,8 +23,8 @@
 </template>
 
 <script lang="ts" setup>
-import { HUMAINS_EMAIL } from "~/utils/mail/mail.constant";
 import { copyToClipboard } from "~/utils/clipboard";
+import { HUMAINS_EMAIL } from "~/utils/mail/mail.constant";
 
 const emit = defineEmits(["close"]);
 const close = () => emit("close");

@@ -233,8 +233,8 @@ import {
   type Shotgun,
 } from "@overbookd/personal-account";
 import { nicknameOrName } from "@overbookd/user";
-import { getShotgunTitle } from "~/utils/easter-egg/shotgun";
 import { useDebouncedModel } from "~/composable/useDebouncedModel";
+import { getShotgunTitle } from "~/utils/easter-egg/shotgun";
 
 const myStore = useMyStore();
 const mealSharingStore = useMealSharingStore();

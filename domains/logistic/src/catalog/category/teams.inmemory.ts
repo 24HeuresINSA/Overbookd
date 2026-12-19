@@ -1,5 +1,5 @@
-import { CategoryOwner } from "./category.js";
-import { CatalogTeams } from "./category-manager.js";
+import { CategoryOwner } from "./category";
+import { CatalogTeams } from "./category-manager";
 
 export class InMemoryCatalogTeams implements CatalogTeams {
   constructor(private teams: CategoryOwner[] = []) {}

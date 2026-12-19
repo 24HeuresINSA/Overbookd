@@ -18,9 +18,9 @@
 </template>
 
 <script lang="ts" setup>
+import type { DisplayableCalendarEvent } from "~/utils/calendar/calendar.organizer";
 import { CalendarEventPresenter } from "~/utils/calendar/calendar.presenter";
 import type { DayPresenter } from "~/utils/calendar/day.presenter";
-import type { DisplayableCalendarEvent } from "~/utils/calendar/calendar.organizer";
 
 const props = defineProps({
   event: {

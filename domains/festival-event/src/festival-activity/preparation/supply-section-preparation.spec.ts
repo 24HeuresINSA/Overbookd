@@ -1,25 +1,25 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { PrepareFestivalActivity } from "./prepare-festival-activity.js";
-import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory.js";
-import {
-  escapeGame,
-  justDance,
-  approvedByElec,
-} from "./preparation.test-utils.js";
-import {
-  ElectricitySupplyAlreadyExists,
-  ElectricitySupplyNotFound,
-} from "../festival-activity.error.js";
 import {
   P17_16A_MONO,
   P17_16A_TETRA,
   P17_32A_TETRA,
   PC16_Prise_classique,
 } from "@overbookd/festival-event-constants";
-import { PrepareElectricitySupplyUpdate } from "./prepare-festival-activity.model.js";
-import { PrepareError } from "./prepare-in-review-festival-activity.js";
-import { nintendoSwitchSupply } from "../festival-activity.fake.js";
 import { LOG_ELEC } from "@overbookd/team-code";
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+  ElectricitySupplyAlreadyExists,
+  ElectricitySupplyNotFound,
+} from "../festival-activity.error";
+import { nintendoSwitchSupply } from "../festival-activity.fake";
+import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory";
+import {
+  approvedByElec,
+  escapeGame,
+  justDance,
+} from "./preparation.test-utils";
+import { PrepareFestivalActivity } from "./prepare-festival-activity";
+import { PrepareElectricitySupplyUpdate } from "./prepare-festival-activity.model";
+import { PrepareError } from "./prepare-in-review-festival-activity";
 
 describe("Supply section of festival activity preparation", () => {
   let prepareFestivalActivity: PrepareFestivalActivity;

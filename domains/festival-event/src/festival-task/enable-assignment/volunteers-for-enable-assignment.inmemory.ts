@@ -1,8 +1,8 @@
+import { Volunteer, VolunteerWithTeams } from "../sections/instructions";
 import {
   extractVolunteerData,
   VolunteersForEnableAssignment,
-} from "./enable-assignment.js";
-import { Volunteer, VolunteerWithTeams } from "../sections/instructions.js";
+} from "./enable-assignment";
 
 export class InMemoryVolunteersForEnableAssignment implements VolunteersForEnableAssignment {
   constructor(private volunteers: VolunteerWithTeams[]) {}

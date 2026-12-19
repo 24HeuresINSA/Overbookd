@@ -1,8 +1,8 @@
 import { IMAGE_EXTENSIONS, IMAGE_MAX_UPLOAD_SIZE } from "@overbookd/http";
-import { SPECIAL_CHARS_REGEX_PATTERN } from "@overbookd/registration";
 import {
   isMobilePhoneNumberValid,
   isPhoneNumberValid,
+  SPECIAL_CHARS_REGEX_PATTERN,
 } from "@overbookd/registration";
 
 export function isNumber(value: string | null): boolean | string {

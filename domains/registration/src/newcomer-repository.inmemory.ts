@@ -1,7 +1,7 @@
 import { numberGenerator } from "@overbookd/list";
-import { BaseFulfilledRegistration } from "./register-form/fulfilled-registration.js";
-import { NewcomerRepository } from "./register-newcomer.js";
-import { Registree } from "./newcomer.js";
+import { Registree } from "./newcomer";
+import { BaseFulfilledRegistration } from "./register-form/fulfilled-registration";
+import { NewcomerRepository } from "./register-newcomer";
 
 export class InMemoryNewcomerRepository implements NewcomerRepository {
   private idGenerator: Generator<number>;

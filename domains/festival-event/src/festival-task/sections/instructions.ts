@@ -1,6 +1,6 @@
 import { WithAtLeastOneItem } from "@overbookd/list";
-import { Adherent } from "../../common/adherent.js";
-import { Location } from "../../common/location.js";
+import { Adherent } from "../../common/adherent";
+import { Location } from "../../common/location";
 
 export type Contact = Adherent & {
   phoneNumber: string;

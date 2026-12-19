@@ -6,11 +6,11 @@ import {
   Query,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiQuery, ApiResponse, ApiTags } from "@nestjs/swagger";
-import { OrgaNeedsService } from "./orga-needs.service";
-import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
-import { OrgaNeedDetailsDto } from "./dto/orga-needs.response.dto";
 import { AFFECT_VOLUNTEER } from "@overbookd/permission";
 import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
+import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
+import { OrgaNeedDetailsDto } from "./dto/orga-needs.response.dto";
+import { OrgaNeedsService } from "./orga-needs.service";
 
 @Controller("orga-needs")
 @ApiTags("orga-needs")

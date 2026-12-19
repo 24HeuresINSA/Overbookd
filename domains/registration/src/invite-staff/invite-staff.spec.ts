@@ -1,12 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { jwtDecode } from "jwt-decode";
 import { ONE_DAY_IN_MS, ONE_SECOND_IN_MS } from "@overbookd/time";
+import { jwtDecode } from "jwt-decode";
+import { describe, expect, it } from "vitest";
 import {
   InviteStaff,
   LINK_EXPIRED,
   TOKEN,
   WithExpiration,
-} from "./invite-staff.js";
+} from "./invite-staff";
 
 function createToken(expirationInMs: number) {
   const header = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }));

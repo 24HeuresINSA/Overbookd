@@ -1,5 +1,5 @@
-import { AssignmentIdentifier } from "../assignment";
 import { Volunteer } from "../../volunteer";
+import { AssignmentIdentifier } from "../assignment";
 
 export type AssignmentIdentifierWithTeam = AssignmentIdentifier & {
   as: string;

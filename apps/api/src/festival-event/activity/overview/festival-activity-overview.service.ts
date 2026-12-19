@@ -2,15 +2,15 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { FestivalActivity as FestivalActivityEvents } from "@overbookd/domain-events";
 import type {
   CreateFestivalActivity,
-  FestivalActivityDraft,
   FestivalActivity,
+  FestivalActivityDraft,
   PrepareFestivalActivity,
 } from "@overbookd/festival-event";
+import { DomainEventService } from "../../../domain-event/domain-event.service";
 import {
   Adherents,
   RemoveFestivalActivities,
 } from "../common/festival-activity-common.model";
-import { DomainEventService } from "../../../domain-event/domain-event.service";
 
 @Injectable()
 export class FestivalActivityOverviewService {

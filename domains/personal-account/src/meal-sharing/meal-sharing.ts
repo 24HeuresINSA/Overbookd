@@ -1,22 +1,23 @@
-import { Adherent, Shotgun, Shotguns } from "./adherent.js";
+import { DateString } from "@overbookd/time";
+import { Adherent, Shotgun, Shotguns } from "./adherent";
+import {
+  AmountTooHigh,
+  AmountTooLow,
+  ChefNotFound,
+  GuestNotFound,
+  MealNotFound,
+  OnlyChefCan,
+  RecordExpenseOnNoShotgunedMeal,
+} from "./meal-sharing.error";
 import {
   AboutMeal,
+  Expense,
   MAX_SHARED_MEAL_EXPENSE_AMOUNT,
   OnGoingSharedMeal,
   PastSharedMeal,
+  RecordExpense,
   SharedMeal,
-} from "./meals.model.js";
-import {
-  ChefNotFound,
-  MealNotFound,
-  GuestNotFound,
-  RecordExpenseOnNoShotgunedMeal,
-  OnlyChefCan,
-  AmountTooLow,
-  AmountTooHigh,
-} from "./meal-sharing.error.js";
-import { Expense, RecordExpense } from "./meals.model.js";
-import { DateString } from "@overbookd/time";
+} from "./meals.model";
 
 export const SOIR = "SOIR";
 export const MIDI = "MIDI";

@@ -1,4 +1,4 @@
-import { Field } from "./field.js";
+import { Field } from "./field";
 
 export class EULAField implements Field<boolean> {
   private constructor(private readonly hasApprovedEULA: boolean) {}

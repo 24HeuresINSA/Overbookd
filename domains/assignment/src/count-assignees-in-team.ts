@@ -1,4 +1,4 @@
-import { Assignee, isMemberOf } from "./assign-task-to-volunteer/assignment.js";
+import { Assignee, isMemberOf } from "./assign-task-to-volunteer/assignment";
 
 export function countAssigneesInTeam(
   team: string,

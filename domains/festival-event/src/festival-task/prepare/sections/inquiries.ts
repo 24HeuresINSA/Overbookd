@@ -1,13 +1,13 @@
 import { updateItemToList } from "@overbookd/list";
 import {
+  AssignDrive,
+  BaseInquiryRequest,
+  InquiryRequest,
+} from "../../../common/inquiry-request";
+import {
   InquiryAlreadyExists,
   InquiryNotFound,
-} from "../../../common/inquiry-request.error.js";
-import {
-  InquiryRequest,
-  BaseInquiryRequest,
-  AssignDrive,
-} from "../../../common/inquiry-request.js";
+} from "../../../common/inquiry-request.error";
 
 export class Inquiries {
   private constructor(private inquiries: InquiryRequest[]) {}

@@ -13,21 +13,18 @@ import type {
   FestivalActivityCreated,
   FestivalActivityReadyToReview,
   FestivalActivityRejected,
-} from "./festival-activity.js";
+} from "./festival-activity";
 import {
   FestivalTaskApproved,
   FestivalTaskCreated,
+  FestivalTaskDoReview,
   FestivalTaskIgnored,
+  FestivalTaskReadyToAssign,
   FestivalTaskReadyToReview,
   FestivalTaskRejected,
-  FestivalTaskReadyToAssign,
-  FestivalTaskDoReview,
-} from "./festival-task.js";
-import {
-  StaffRegisteredEvent,
-  VolunteerRegisteredEvent,
-} from "./registration.js";
-import type { SharedMealClosed } from "./shared-meal.js";
+} from "./festival-task";
+import { StaffRegisteredEvent, VolunteerRegisteredEvent } from "./registration";
+import type { SharedMealClosed } from "./shared-meal";
 
 export type DomainEvent =
   | StaffRegisteredEvent

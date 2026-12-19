@@ -1,4 +1,3 @@
-import { numberGenerator } from "@overbookd/list";
 import {
   APPROVED,
   DRAFT,
@@ -10,6 +9,7 @@ import {
   REVIEWING,
   VALIDATED,
 } from "@overbookd/festival-event-constants";
+import { numberGenerator } from "@overbookd/list";
 import {
   CONDUCTEUR,
   HUMAIN,
@@ -17,7 +17,10 @@ import {
   PERSONNE,
   PLAIZIR,
 } from "@overbookd/team-code";
-import { isKeyOf } from "../is-key-of.js";
+import { Adherent } from "../common/adherent";
+import { isDraft } from "../festival-event";
+import { isKeyOf } from "../is-key-of";
+import { Assignments } from "./enable-assignment/enable-assignment";
 import {
   Draft,
   FestivalActivity,
@@ -26,8 +29,8 @@ import {
   Refused,
   Reviewable,
   Validated,
-} from "./festival-task.js";
-import { FestivalTaskKeyEvents } from "./festival-task.event.js";
+} from "./festival-task";
+import { FestivalTaskKeyEvents } from "./festival-task.event";
 import {
   MobilizationBuilder,
   deuxTables,
@@ -40,14 +43,11 @@ import {
   lea,
   noel,
   noelContact,
-} from "./festival-task.test-util.js";
+} from "./festival-task.test-util";
 import {
   ReadyToAssignWithConflicts,
   WithConflicts,
-} from "./volunteer-conflicts.js";
-import { isDraft } from "../festival-event.js";
-import { Assignments } from "./enable-assignment/enable-assignment.js";
-import { Adherent } from "../common/adherent.js";
+} from "./volunteer-conflicts";
 
 type FestivalTaskSection =
   | WithConflicts["general"]

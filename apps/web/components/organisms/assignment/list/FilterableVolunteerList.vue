@@ -44,14 +44,14 @@
 </template>
 
 <script lang="ts" setup>
-import { Sort } from "~/utils/sort/sort.utils";
-import type { AssignmentVolunteer } from "~/utils/assignment/assignment-volunteer";
-import { isOrgaTaskMode } from "~/utils/assignment/mode";
-import { toSearchable } from "~/utils/search/searchable-user.utils";
 import type { Assignment } from "@overbookd/assignment";
+import type { AssignmentVolunteer } from "~/utils/assignment/assignment-volunteer";
 import { AssignmentVolunteersFilterBuilder } from "~/utils/assignment/filters/assignment-volunteers.filter";
 import { matchAssignmentVolunteersFilters } from "~/utils/assignment/filters/assignment-volunteers.matcher";
+import { isOrgaTaskMode } from "~/utils/assignment/mode";
 import { useRouteQueryFilters } from "~/utils/http/url-params.utils";
+import { toSearchable } from "~/utils/search/searchable-user.utils";
+import { Sort } from "~/utils/sort/sort.utils";
 
 const assignTaskToVolunteerStore = useAssignTaskToVolunteerStore();
 const assignVolunteerToTaskStore = useAssignVolunteerToTaskStore();

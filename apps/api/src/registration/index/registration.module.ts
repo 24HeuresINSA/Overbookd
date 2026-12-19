@@ -1,16 +1,16 @@
 import { Module } from "@nestjs/common";
-import { RegistrationController } from "./registration.controller";
-import { RegistrationService } from "./registration.service";
 import { ApplyFor, RegisterNewcomer } from "@overbookd/registration";
-import { PrismaService } from "../../prisma.service";
-import { PrismaNewcomerRepository } from "./repository/newcomer-repository.prisma";
-import { PrismaModule } from "../../prisma.module";
 import { DomainEventModule } from "../../domain-event/domain-event.module";
 import { DomainEventService } from "../../domain-event/domain-event.service";
+import { PrismaModule } from "../../prisma.module";
+import { PrismaService } from "../../prisma.service";
 import { ZitadelService } from "../../user/zitadel.service";
-import { PrismaUserForRegistrationRepository } from "./repository/user-repository.prisma";
-import { PrismaMembershipApplicationForRegistrationRepository } from "./repository/membership-application-repository.prisma";
 import { PrismaCandidates } from "../membership-application/common/repository/candidates.prisma";
+import { RegistrationController } from "./registration.controller";
+import { RegistrationService } from "./registration.service";
+import { PrismaMembershipApplicationForRegistrationRepository } from "./repository/membership-application-repository.prisma";
+import { PrismaNewcomerRepository } from "./repository/newcomer-repository.prisma";
+import { PrismaUserForRegistrationRepository } from "./repository/user-repository.prisma";
 
 @Module({
   controllers: [RegistrationController],

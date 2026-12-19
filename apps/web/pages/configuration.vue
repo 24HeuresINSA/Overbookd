@@ -222,19 +222,19 @@
 <script lang="ts" setup>
 import {
   EVENT_DATE_KEY,
+  LAST_EDITION_FESTIVAL_EVENT_STATS_KEY,
   ORGA_WEEK_DATE_KEY,
   REGISTRATION_FORM_KEY,
   USEFUL_LINKS_KEY,
-  LAST_EDITION_FESTIVAL_EVENT_STATS_KEY,
+  type FestivalEventStatConfigValue,
+  type FestivalEventStatsConfigValue,
   type RegistrationFormConfigValue,
   type UsefulLinksConfigValue,
-  type FestivalEventStatsConfigValue,
-  type FestivalEventStatConfigValue,
 } from "@overbookd/configuration";
 import { updateItemToList } from "@overbookd/list";
 import {
-  defaultVolunteerCommitmentPresentation,
   defaultStaffCommitmentPresentation,
+  defaultVolunteerCommitmentPresentation,
 } from "@overbookd/registration";
 
 useHead({ title: "Config admin" });

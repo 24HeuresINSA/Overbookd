@@ -1,6 +1,6 @@
-import { beforeEach, describe, it, expect } from "vitest";
-import { Availability } from "./volunteer-availability.js";
-import { AvailabilityRegistry } from "./volunteer-availability.registry.js";
+import { beforeEach, describe, expect, it } from "vitest";
+import { Availability } from "./volunteer-availability";
+import { AvailabilityRegistry } from "./volunteer-availability.registry";
 
 describe("Volunteer availability registry", () => {
   describe("Add volunteer availability period", () => {

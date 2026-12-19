@@ -1,11 +1,11 @@
 import { IProvidePeriod, TWO_HOURS_IN_MS } from "@overbookd/time";
-import { SHIFT_HOURS_UTC } from "./shift.constant.js";
+import { SHIFT_HOURS_UTC } from "./shift.constant";
 import {
   AvailabilityMinimumPeriodDurationError,
   AvailabilityPeriodsJointError,
   AvailabilityPeriodTimelineError,
   AvailabilityStartError,
-} from "./volunteer-availability.error.js";
+} from "./volunteer-availability.error";
 
 export class Availability {
   public start: Date;

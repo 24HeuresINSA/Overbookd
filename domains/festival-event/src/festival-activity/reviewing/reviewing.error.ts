@@ -1,5 +1,5 @@
-import { getNameFromReviewer, Reviewer } from "../../common/review.js";
-import { FestivalActivityError } from "../festival-activity.error.js";
+import { getNameFromReviewer, Reviewer } from "../../common/review";
+import { FestivalActivityError } from "../festival-activity.error";
 
 export class InDraft extends FestivalActivityError {
   constructor(festivalActivityId: number) {

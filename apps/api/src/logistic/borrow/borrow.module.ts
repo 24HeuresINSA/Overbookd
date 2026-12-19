@@ -1,14 +1,14 @@
 import { Module } from "@nestjs/common";
-import { BorrowController } from "./borrow.controller";
+import { CancelBorrow, InitBorrow, PlanBorrow } from "@overbookd/logistic";
 import { PrismaModule } from "../../prisma.module";
 import { PrismaService } from "../../prisma.service";
-import { CancelBorrow, InitBorrow, PlanBorrow } from "@overbookd/logistic";
+import { BorrowController } from "./borrow.controller";
+import { BorrowService, BorrowsForView } from "./borrow.service";
+import { PrismaCancelBorrows } from "./repositories/cancel-borrows.prisma";
+import { FindGears, PrismaFindGears } from "./repositories/find-gears.prisma";
 import { PrismaInitBorrows } from "./repositories/init-borrows.prisma";
 import { PrismaPlanBorrows } from "./repositories/plan-borrows.prisma";
-import { BorrowService, BorrowsForView } from "./borrow.service";
-import { FindGears, PrismaFindGears } from "./repositories/find-gears.prisma";
 import { PrismaViewBorrows } from "./repositories/view-borrows.prisma";
-import { PrismaCancelBorrows } from "./repositories/cancel-borrows.prisma";
 
 @Module({
   controllers: [BorrowController],

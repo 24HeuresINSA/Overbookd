@@ -5,7 +5,6 @@ import {
   RELOU,
   STATIQUE,
 } from "@overbookd/festival-event-constants";
-import { getTaskFactory } from "./factory/task.factory.js";
 import {
   friday09hto10h,
   friday18hto19h,
@@ -18,7 +17,8 @@ import {
   missingOneHardAndOneBenevoleAssignment,
   missingOnePlaizirAssignment,
   missingTwoVieuxAssignment,
-} from "./assign-task-to-volunteer.test.utils.js";
+} from "./assign-task-to-volunteer.test.utils";
+import { getTaskFactory } from "./factory/task.factory";
 
 const factory = getTaskFactory();
 

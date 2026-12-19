@@ -1,4 +1,5 @@
 import { SlugifyService } from "@overbookd/slugify";
+import { CategoryNotFound } from "../catalog.error";
 import {
   CatalogCategory,
   CatalogCategoryTree,
@@ -6,7 +7,6 @@ import {
   CategoryOwner,
   CategorySearchOptions,
 } from "./category";
-import { CategoryNotFound } from "../catalog.error";
 
 type UpdateCategoryForm = CategoryForm & { id: number };
 

@@ -1,14 +1,14 @@
 import {
-  FestivalActivity,
-  Preview,
   Draft,
-  PreviewDraft,
+  FestivalActivity,
   InReview,
   InReviewPreview,
-  Validated,
-  ValidatedPreview,
+  Preview,
+  PreviewDraft,
   Refused,
   RefusedPreview,
+  Validated,
+  ValidatedPreview,
 } from "./festival-activity";
 
 type FestivalActivityOf<Status extends FestivalActivity["status"]> = Extract<

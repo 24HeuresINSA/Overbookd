@@ -1,6 +1,6 @@
 import { IProvidePeriod } from "@overbookd/time";
-import { Availabilities } from "./planning.js";
-import { AssignableVolunteer } from "../assignable-volunteer.js";
+import { AssignableVolunteer } from "../assignable-volunteer";
+import { Availabilities } from "./planning";
 
 export class InMemoryAvailabilities implements Availabilities {
   constructor(

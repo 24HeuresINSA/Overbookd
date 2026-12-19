@@ -1,12 +1,12 @@
+export { filterLocation, isPointLocation } from "./location/location";
+export type { SignaLocation } from "./location/location";
 export {
   AFFICHE,
   BACHE,
   PANNEAU,
+  signageTypes,
   type Signage,
   type SignageType,
-  signageTypes,
-} from "./signage/signage.js";
-export type { SignageForm, SignageUpdateForm } from "./signage/signage-form.js";
-export { SignageError } from "./signage/signage.error.js";
-export type { SignaLocation } from "./location/location.js";
-export { isPointLocation, filterLocation } from "./location/location.js";
+} from "./signage/signage";
+export type { SignageForm, SignageUpdateForm } from "./signage/signage-form";
+export { SignageError } from "./signage/signage.error";

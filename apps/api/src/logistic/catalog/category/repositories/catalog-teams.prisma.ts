@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { PrismaService } from "../../../../prisma.service";
 import { CatalogTeams, CategoryOwner } from "@overbookd/logistic";
+import { PrismaService } from "../../../../prisma.service";
 
 @Injectable()
 export class PrismaCatalogTeams implements CatalogTeams {

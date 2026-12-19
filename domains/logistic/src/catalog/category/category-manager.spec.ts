@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { CatalogCategory } from "./category.js";
 import {
   BRICOLAGE_CATEGORY,
   CABLE_CATEGORY,
@@ -13,10 +12,11 @@ import {
   OUTILS_CATEGORY,
   OWNERS,
   SIGNA_OWNER,
-} from "../catalog.test-utils.js";
-import { InMemoryCatalogCategories } from "./categories.inmemory.js";
-import { InMemoryCatalogTeams } from "./teams.inmemory.js";
-import { CatalogCategoryManager } from "./category-manager.js";
+} from "../catalog.test-utils";
+import { InMemoryCatalogCategories } from "./categories.inmemory";
+import { CatalogCategory } from "./category";
+import { CatalogCategoryManager } from "./category-manager";
+import { InMemoryCatalogTeams } from "./teams.inmemory";
 
 describe("Category", () => {
   let categoryRepository: InMemoryCatalogCategories;

@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { VolunteerCandidate } from "@overbookd/http";
 import {
   ApplyFor,
   CandidateToEnroll,
@@ -8,9 +9,8 @@ import {
   SwitchMembershipApplication,
   VOLUNTEER,
 } from "@overbookd/registration";
-import { VolunteerCandidate } from "@overbookd/http";
-import { EnrollCandidatesRepository } from "../common/repository/enroll-candidates";
 import { SOFT } from "@overbookd/team-code";
+import { EnrollCandidatesRepository } from "../common/repository/enroll-candidates";
 
 type UseCases = {
   applyFor: Readonly<ApplyFor>;

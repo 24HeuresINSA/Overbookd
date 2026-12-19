@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import { Adherents, MealSharing, SOIR, MIDI } from "./meal-sharing.js";
-import { OnGoingSharedMealBuilder } from "./on-going-shared-meal.builder";
+import { beforeEach, describe, expect, it } from "vitest";
+import { InMemoryAdherents } from "./adherents.inmemory";
+import { Meal } from "./meal";
+import { Adherents, MealSharing, MIDI, SOIR } from "./meal-sharing";
 import {
   AmountTooHigh,
   AmountTooLow,
@@ -16,23 +17,22 @@ import {
   ShotgunsAlreadyOpened,
   ShotgunsClosed,
   TooManyPortions,
-} from "./meal-sharing.error.js";
-import { OnGoingSharedMeal, PastSharedMeal } from "./meals.model.js";
-import { Meal } from "./meal.js";
-import { InMemorySharedMeals } from "./shared-meals.inmemory.js";
-import { InMemoryAdherents } from "./adherents.inmemory.js";
+} from "./meal-sharing.error";
+import { OnGoingSharedMeal, PastSharedMeal } from "./meals.model";
+import { OnGoingSharedMealBuilder } from "./on-going-shared-meal.builder";
 import {
+  ADD_PORTION_PAST_MEAL_ERROR,
+  ALLOW_MULTIPLE_SHOTGUNS_PAST_MEAL_ERROR,
+  CANCEL_MEAL_PAST_MEAL_ERROR,
   CANCEL_SHOTGUN_PAST_MEAL_ERROR,
   CLOSE_SHOTGUNS_PAST_MEAL_ERROR,
+  DISALLOW_MULTIPLE_SHOTGUNS_PAST_MEAL_ERROR,
   OPEN_SHOTGUNS_PAST_MEAL_ERROR,
   PastSharedMealBuilder,
-  ADD_PORTION_PAST_MEAL_ERROR,
   REMOVE_PORTION_PAST_MEAL_ERROR,
-  ALLOW_MULTIPLE_SHOTGUNS_PAST_MEAL_ERROR,
-  DISALLOW_MULTIPLE_SHOTGUNS_PAST_MEAL_ERROR,
-  CANCEL_MEAL_PAST_MEAL_ERROR,
   UPDATE_MENU_PAST_MEAL_ERROR,
-} from "./past-shared-meal.builder.js";
+} from "./past-shared-meal.builder";
+import { InMemorySharedMeals } from "./shared-meals.inmemory";
 
 const julie = { id: 1, name: "Julie Reiffocex" };
 const lea = { id: 2, name: "Lea Mauyno" };

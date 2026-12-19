@@ -1,6 +1,6 @@
 import type { Alerts } from "@overbookd/alerts";
-import { PersonalAccountAlerting } from "@overbookd/personal-account";
 import { SettleAlerting } from "@overbookd/contribution";
+import { PersonalAccountAlerting } from "@overbookd/personal-account";
 import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
 
 type Alerting = {

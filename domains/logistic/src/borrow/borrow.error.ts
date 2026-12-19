@@ -1,5 +1,5 @@
-import { LogisticError } from "../logistic.error.js";
-import { Borrow } from "./borrow.js";
+import { LogisticError } from "../logistic.error";
+import { Borrow } from "./borrow";
 
 class BorrowError extends LogisticError {}
 

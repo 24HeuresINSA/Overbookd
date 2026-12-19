@@ -1,7 +1,7 @@
-import { FestivalActivity, Reviewable } from "../festival-activity.js";
-import { FestivalActivityNotFound } from "../festival-activity.error.js";
 import { updateItemToList } from "@overbookd/list";
-import { ReviewingFestivalActivities } from "./reviewing.js";
+import { FestivalActivity, Reviewable } from "../festival-activity";
+import { FestivalActivityNotFound } from "../festival-activity.error";
+import { ReviewingFestivalActivities } from "./reviewing";
 
 export class InMemoryReviewingFestivalActivities implements ReviewingFestivalActivities {
   constructor(private festivalActivities: FestivalActivity[]) {}

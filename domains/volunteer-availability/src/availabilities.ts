@@ -1,6 +1,6 @@
-import { Period, OverDate } from "@overbookd/time";
-import { AvailabilityDate } from "./date.js";
-import { AVAILABILITY_ERROR_MESSAGES } from "./volunteer-availability.error.js";
+import { OverDate, Period } from "@overbookd/time";
+import { AvailabilityDate } from "./date";
+import { AVAILABILITY_ERROR_MESSAGES } from "./volunteer-availability.error";
 
 const MINIMIM_PERIOD_DURATION_HOURS = 2;
 

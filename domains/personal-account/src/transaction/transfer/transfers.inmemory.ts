@@ -1,6 +1,6 @@
 import { updateItemToList } from "@overbookd/list";
-import { TransferForm } from "./payor.js";
-import { Transfers, TransferResponse } from "./transfer.js";
+import { TransferForm } from "./payor";
+import { TransferResponse, Transfers } from "./transfer";
 
 type Adherent = {
   id: number;

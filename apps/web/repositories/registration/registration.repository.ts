@@ -1,8 +1,8 @@
 import type {
-  RegistrationLoginStep,
   RegistrationCompletedStep,
   RegistrationFormStepWithData,
   RegistrationFormStepWithoutData,
+  RegistrationLoginStep,
 } from "@overbookd/http";
 import { RegisterForm } from "@overbookd/registration";
 import { HttpClient } from "~/utils/http/http-client";

@@ -1,10 +1,10 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsDefined, IsEnum, IsNumber } from "class-validator";
 import {
   contributionTypes,
   type ContributionType,
   type PayContributionForm,
 } from "@overbookd/contribution";
+import { IsDefined, IsEnum, IsNumber } from "class-validator";
 
 export class PayContributionRequestDto implements PayContributionForm {
   @ApiProperty({

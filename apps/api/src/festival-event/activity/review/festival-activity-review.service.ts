@@ -3,17 +3,17 @@ import { FestivalActivity as FestivalActivityEvents } from "@overbookd/domain-ev
 import {
   AskForReview,
   FestivalActivity,
-  PrepareFestivalActivity,
   FestivalActivityRefused,
   FestivalActivityReviewable,
+  PrepareFestivalActivity,
   Reviewer,
   Reviewing,
 } from "@overbookd/festival-event";
-import { ReviewRejection, PublishFeedbackForm } from "@overbookd/http";
-import { DomainEventService } from "../../../domain-event/domain-event.service";
-import { Adherents } from "../common/festival-activity-common.model";
+import { PublishFeedbackForm, ReviewRejection } from "@overbookd/http";
 import { RequestHydratedUser } from "../../../authentication-zitadel/request-hydrated-user";
+import { DomainEventService } from "../../../domain-event/domain-event.service";
 import { checkMembership } from "../../../team/team.utils";
+import { Adherents } from "../common/festival-activity-common.model";
 
 @Injectable()
 export class FestivalActivityReviewService {

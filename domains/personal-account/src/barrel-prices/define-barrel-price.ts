@@ -1,8 +1,8 @@
 import { SlugifyService as Slugify } from "@overbookd/slugify";
 import {
-  SimilarBarrelExist,
   BarrelNotConfigured,
-} from "./define-barrel-price.error.js";
+  SimilarBarrelExist,
+} from "./define-barrel-price.error";
 
 export type NewBarrel = {
   drink: string;

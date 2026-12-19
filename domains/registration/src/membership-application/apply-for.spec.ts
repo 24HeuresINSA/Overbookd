@@ -1,24 +1,24 @@
-import { describe, expect, it } from "vitest";
 import { Edition } from "@overbookd/time";
-import { STAFF, VOLUNTEER } from "../newcomer.js";
-import { InMemoryCandidates } from "./candidates.inmemory.js";
-import { ApplyFor } from "./apply-for.js";
-import { AlreadyCandidate } from "./candidature.error.js";
+import { describe, expect, it } from "vitest";
+import { STAFF, VOLUNTEER } from "../newcomer";
+import { ApplyFor } from "./apply-for";
 import {
-  rejectedOlopStaffCandidate,
+  cul,
+  culCandidate,
+  dnamra,
   lea,
   leaStaffCandidate,
   noel,
   noelCandidate,
-  olop,
-  oelCandidate,
-  culCandidate,
-  cul,
-  rejectedDnamraCandidate,
   oel,
-  dnamra,
-} from "./candidate.test-utils.js";
-import type { Candidate } from "./candidates.js";
+  oelCandidate,
+  olop,
+  rejectedDnamraCandidate,
+  rejectedOlopStaffCandidate,
+} from "./candidate.test-utils";
+import type { Candidate } from "./candidates";
+import { InMemoryCandidates } from "./candidates.inmemory";
+import { AlreadyCandidate } from "./candidature.error";
 
 describe("Apply for staff membership", () => {
   describe("when someone is applying for staff membership", () => {

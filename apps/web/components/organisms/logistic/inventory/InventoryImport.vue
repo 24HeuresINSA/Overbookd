@@ -97,16 +97,16 @@
 
 <script lang="ts" setup>
 import { removeItemAtIndex } from "@overbookd/list";
+import type { CatalogGear } from "@overbookd/logistic";
 import { CSVInventoryImportContainer } from "~/domain/inventory/csv-inventory-import-container";
-import { InventoryRecord } from "~/domain/inventory/inventory-record";
+import type { Gears } from "~/domain/inventory/gears";
 import { InventoryImport } from "~/domain/inventory/inventory-import";
-import type { TableHeaders } from "~/utils/vuetify/component-props";
+import { InventoryRecord } from "~/domain/inventory/inventory-record";
 import {
   DisplayableManualInventoryRecordError,
   ManualInventoryRecordError,
 } from "~/domain/inventory/manual-inventory-record";
-import type { CatalogGear } from "@overbookd/logistic";
-import type { Gears } from "~/domain/inventory/gears";
+import type { TableHeaders } from "~/utils/vuetify/component-props";
 
 const catalogGearStore = useCatalogGearStore();
 const inventoryStore = useInventoryStore();

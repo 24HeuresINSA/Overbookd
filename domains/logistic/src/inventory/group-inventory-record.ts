@@ -1,12 +1,12 @@
-import { CatalogGear } from "../catalog/gear/gear.js";
+import { CatalogGear } from "../catalog/gear/gear";
 import {
   InventoryGroupedRecord,
   InventoryRecord,
   InventoryRecordSearchOptions,
   LiteInventoryRecord,
   toLiteRecord,
-} from "./inventory.js";
-import { matchesInventorySearch } from "./inventory-search.builder.js";
+} from "./inventory";
+import { matchesInventorySearch } from "./inventory-search.builder";
 
 export class GroupInventoryRecord implements InventoryGroupedRecord {
   constructor(

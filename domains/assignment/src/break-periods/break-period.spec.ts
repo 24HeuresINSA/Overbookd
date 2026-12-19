@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach } from "vitest";
 import { Duration } from "@overbookd/time";
-import { BreakPeriod, BreakPeriods } from "./break-periods.js";
-import { InMemoryBreakRepository } from "./break-repository.inmemory.js";
+import { beforeEach, describe, expect, it } from "vitest";
+import { BreakPeriod, BreakPeriods } from "./break-periods";
+import { InMemoryBreakRepository } from "./break-repository.inmemory";
 
 const saturday02h = new Date("2024-05-18T02:00+02:00");
 const saturday02h30 = new Date("2024-05-18T02:30+02:00");

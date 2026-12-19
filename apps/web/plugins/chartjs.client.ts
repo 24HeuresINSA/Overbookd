@@ -1,18 +1,18 @@
 import {
-  Chart,
   ArcElement,
+  BarElement,
+  CategoryScale,
+  Chart,
   DoughnutController,
+  Filler,
+  Legend,
+  LinearScale,
+  LineController,
+  LineElement,
+  PointElement,
+  TimeScale,
   Title,
   Tooltip,
-  Legend,
-  BarElement,
-  PointElement,
-  LineElement,
-  LineController,
-  CategoryScale,
-  LinearScale,
-  Filler,
-  TimeScale,
 } from "chart.js";
 
 export default defineNuxtPlugin(() => {

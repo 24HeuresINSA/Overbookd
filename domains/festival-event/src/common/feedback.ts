@@ -1,4 +1,4 @@
-import { Adherent } from "./adherent.js";
+import { Adherent } from "./adherent";
 
 export type Feedback = {
   content: string;

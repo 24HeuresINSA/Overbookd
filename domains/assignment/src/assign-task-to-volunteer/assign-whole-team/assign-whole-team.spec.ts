@@ -1,4 +1,7 @@
+import { ALL_TEAM_MEMBERS } from "@overbookd/festival-event-constants";
+import { PLAIZIR, VIEUX } from "@overbookd/team-code";
 import { beforeAll, describe, expect, it } from "vitest";
+import { Assignment } from "../assignment";
 import {
   fulfilledAssignment,
   lea,
@@ -6,11 +9,8 @@ import {
   missingTwoVieuxAssignment,
   noel,
 } from "../test-resources/assign-task-to-volunteer.test.utils";
-import { InMemoryTeamAssignments } from "./team-assignments.inmemory";
 import { AssignWholeTeam } from "./assign-whole-team";
-import { PLAIZIR, VIEUX } from "@overbookd/team-code";
-import { ALL_TEAM_MEMBERS } from "@overbookd/festival-event-constants";
-import { Assignment } from "../assignment";
+import { InMemoryTeamAssignments } from "./team-assignments.inmemory";
 
 const missingOneHardAndAllVieuxDemandedWithLeaAssignedAssignment =
   missingOneHardAndAllVieuxDemandedAssignment.withAssignees([

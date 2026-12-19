@@ -1,238 +1,240 @@
 //  **********************
 //  COMMON MODULE
 //  **********************
-export type { Adherent } from "./common/adherent.js";
-export type { Feedback } from "./common/feedback.js";
-export type { FestivalEventIdentifier } from "./common/festival-event.js";
-export { isAssignedToDrive } from "./common/inquiry-request.js";
+export type { Adherent } from "./common/adherent";
+export type { Feedback } from "./common/feedback";
+export type { FestivalEventIdentifier } from "./common/festival-event";
+export { isAssignedToDrive } from "./common/inquiry-request";
 export type {
-  InquiryRequestAssigned,
-  InquiryRequest,
-  BaseInquiryRequest,
   AssignDrive,
-} from "./common/inquiry-request.js";
-export type { Location } from "./common/location.js";
+  BaseInquiryRequest,
+  InquiryRequest,
+  InquiryRequestAssigned,
+} from "./common/inquiry-request";
+export type { Location } from "./common/location";
 export {
+  getNameFromReviewer,
   isRefusedReviews,
   isValidatedReviews,
-  getNameFromReviewer,
-} from "./common/review.js";
+} from "./common/review";
 export type {
+  ApprovalReviewStatus,
+  InReviewReviews,
+  RefusedReviews,
+  RejectionReviewStatus,
   ReviewStatus,
   Reviewer,
-  InReviewReviews,
-  ValidatedReviews,
-  RefusedReviews,
-  ApprovalReviewStatus,
-  RejectionReviewStatus,
   ReviewingStatus,
-} from "./common/review.js";
-export type { TimeWindow } from "./common/time-window.js";
+  ValidatedReviews,
+} from "./common/review";
+export type { TimeWindow } from "./common/time-window";
 
 //  **********************
 //  FESTIVAL ACTIVITY MODULE
 //  **********************
 export type {
-  Draft as FestivalActivityDraft,
-  Reviewable as FestivalActivityReviewable,
-  InReview as FestivalActivityInReview,
-  Validated as FestivalActivityValidated,
-  Refused as FestivalActivityRefused,
-  FestivalActivity,
   CreateFestivalActivityForm,
+  FestivalActivity,
+  Draft as FestivalActivityDraft,
+  InReview as FestivalActivityInReview,
   KeyEvent as FestivalActivityKeyEvent,
+  Refused as FestivalActivityRefused,
+  Reviewable as FestivalActivityReviewable,
+  Validated as FestivalActivityValidated,
+  FestivalTaskChild,
+  Preview as PreviewFestivalActivity,
   PreviewDraft as PreviewFestivalActivityDraft,
   PreviewReviewable as PreviewFestivalActivityReviewable,
-  Preview as PreviewFestivalActivity,
-  FestivalTaskChild,
-} from "./festival-activity/festival-activity.js";
-export { FestivalActivityError } from "./festival-activity/festival-activity.error.js";
+} from "./festival-activity/festival-activity";
+export { FestivalActivityError } from "./festival-activity/festival-activity.error";
 export { previewOf as previewOfActivity } from "./festival-activity/preview-of";
 
-export type { Contractor } from "./festival-activity/sections/in-charge.js";
+export type { Contractor } from "./festival-activity/sections/in-charge";
 
 // INQUIRY
 export type {
+  InquiryOwner,
   InquiryWithPotentialRequests,
   InquiryWithRequests,
-  InquiryOwner,
   WithInquiries,
-} from "./festival-activity/sections/inquiry.js";
+} from "./festival-activity/sections/inquiry";
 
-export type { ElectricitySupply } from "./festival-activity/sections/supply.js";
+export type { ElectricitySupply } from "./festival-activity/sections/supply";
 
-export type { Public as PublicGeneral } from "./festival-activity/sections/general.js";
-export type {
-  Signage,
-  SignageType,
-  BaseSignage,
-  SignageCatalogItem,
-} from "./festival-activity/sections/signa.js";
+export type { Public as PublicGeneral } from "./festival-activity/sections/general";
 export {
+  AFFICHE,
   BACHE,
   PANNEAU,
-  AFFICHE,
-  signageTypes,
   isLinkedToCatalogItem,
-} from "./festival-activity/sections/signa.js";
+  signageTypes,
+} from "./festival-activity/sections/signa";
+export type {
+  BaseSignage,
+  Signage,
+  SignageCatalogItem,
+  SignageType,
+} from "./festival-activity/sections/signa";
 
 // CREATION
-export { CreateFestivalActivity } from "./festival-activity/creation/creation.js";
+export { CreateFestivalActivity } from "./festival-activity/creation/creation";
 export type {
-  FestivalActivityCreationForm,
   CreateFestivalActivityRepository,
-} from "./festival-activity/creation/creation.js";
-export { InMemoryCreateFestivalActivityRepository } from "./festival-activity/creation/festival-activities.inmemory.js";
-export { defaultDraft } from "./festival-activity/festival-activity.factory.js";
+  FestivalActivityCreationForm,
+} from "./festival-activity/creation/creation";
+export { InMemoryCreateFestivalActivityRepository } from "./festival-activity/creation/festival-activities.inmemory";
+export { defaultDraft } from "./festival-activity/festival-activity.factory";
 
 // PREPARATION
-export { PrepareFestivalActivity } from "./festival-activity/preparation/prepare-festival-activity.js";
-export { findInquiryApproversToResetOnTimeWindowsUpdate } from "./festival-activity/preparation/prepare-in-review-festival-activity.js";
+export { PrepareFestivalActivity } from "./festival-activity/preparation/prepare-festival-activity";
 export type {
-  PrepareFestivalActivityRepository,
   InitInquiry,
-} from "./festival-activity/preparation/prepare-festival-activity.js";
+  PrepareFestivalActivityRepository,
+} from "./festival-activity/preparation/prepare-festival-activity";
 export type {
-  PrepareGeneralUpdate,
-  PrepareInChargeUpdate,
-  PrepareSignaUpdate,
-  PrepareSupplyUpdate,
-  PrepareSignageCreation,
-  PrepareElectricitySupplyCreation,
-  PrepareElectricitySupplyUpdate,
-  PrepareSignageUpdate,
   PrepareContractorCreation,
   PrepareContractorUpdate,
+  PrepareElectricitySupplyCreation,
+  PrepareElectricitySupplyUpdate,
+  PrepareGeneralUpdate,
+  PrepareInChargeUpdate,
   PrepareInquiryRequestCreation,
   PrepareSecurityUpdate,
-} from "./festival-activity/preparation/prepare-festival-activity.model.js";
+  PrepareSignaUpdate,
+  PrepareSignageCreation,
+  PrepareSignageUpdate,
+  PrepareSupplyUpdate,
+} from "./festival-activity/preparation/prepare-festival-activity.model";
+export { findInquiryApproversToResetOnTimeWindowsUpdate } from "./festival-activity/preparation/prepare-in-review-festival-activity";
 
 //ASK FOR REVIEW
-export { InMemoryAskForReviewFestivalActivityRepository } from "./festival-activity/ask-for-review/festival-activities.inmemory.js";
+export {
+  AskForReview,
+  isReviewer as isActivityReviewer,
+} from "./festival-activity/ask-for-review/ask-for-review";
+export type { AskForReviewFestivalActivityRepository } from "./festival-activity/ask-for-review/ask-for-review";
+export { InMemoryAskForReviewFestivalActivityRepository } from "./festival-activity/ask-for-review/festival-activities.inmemory";
+export { ReviewableSpecification } from "./festival-activity/ask-for-review/in-review-festival-activity";
 export type {
   FestivalActivityWithoutStatus,
   InReviewWithoutStatus,
-} from "./festival-activity/ask-for-review/in-review-festival-activity.js";
-export { ReviewableSpecification } from "./festival-activity/ask-for-review/in-review-festival-activity.js";
-export { AskForReview } from "./festival-activity/ask-for-review/ask-for-review.js";
-export type { AskForReviewFestivalActivityRepository } from "./festival-activity/ask-for-review/ask-for-review.js";
-export { isReviewer as isActivityReviewer } from "./festival-activity/ask-for-review/ask-for-review.js";
+} from "./festival-activity/ask-for-review/in-review-festival-activity";
 
 // Reviewing
-export { Reviewing } from "./festival-activity/reviewing/reviewing.js";
-export type { ReviewingFestivalActivities } from "./festival-activity/reviewing/reviewing.js";
+export { Reviewing } from "./festival-activity/reviewing/reviewing";
+export type { ReviewingFestivalActivities } from "./festival-activity/reviewing/reviewing";
 
 //  **********************
 //  FESTIVAL TASK MODULE
 //  **********************
-export { FestivalTaskError } from "./festival-task/festival-task.error.js";
-export type { FestivalTasksForCreate } from "./festival-task/create/create.js";
-export { CreateFestivalTask } from "./festival-task/create/create.js";
-export type {
-  AskForReviewTasks,
-  Reviewers,
-  ReviewerStat,
-} from "./festival-task/ask-for-review/ask-for-review.js";
 export {
   AskForReview as AskForReviewTask,
   isReviewer as isTaskReviewer,
-} from "./festival-task/ask-for-review/ask-for-review.js";
-export {
-  InReviewSpecification,
-  InChargeInstructionsSpecification,
-} from "./festival-task/ask-for-review/in-review-specification.js";
+} from "./festival-task/ask-for-review/ask-for-review";
 export type {
-  FestivalTasksForPrepare,
-  UpdateGeneral,
-  UpdateInstructions,
-  AddMobilization,
-  UpdateMobilization,
-} from "./festival-task/prepare/prepare.js";
+  AskForReviewTasks,
+  ReviewerStat,
+  Reviewers,
+} from "./festival-task/ask-for-review/ask-for-review";
 export {
-  PrepareFestivalTask,
-  extractApprovers,
-} from "./festival-task/prepare/prepare.js";
-export type { FestivalTasksForView } from "./festival-task/view/view.js";
-export { ViewFestivalTask } from "./festival-task/view/view.js";
-export { EnableAssignment } from "./festival-task/enable-assignment/enable-assignment.js";
+  InChargeInstructionsSpecification,
+  InReviewSpecification,
+} from "./festival-task/ask-for-review/in-review-specification";
+export { CreateFestivalTask } from "./festival-task/create/create";
+export type { FestivalTasksForCreate } from "./festival-task/create/create";
+export { EnableAssignment } from "./festival-task/enable-assignment/enable-assignment";
 export type {
   FestivalTasksForEnableAssignment,
   VolunteersForEnableAssignment,
-} from "./festival-task/enable-assignment/enable-assignment.js";
+} from "./festival-task/enable-assignment/enable-assignment";
+export { isReadyToAssign } from "./festival-task/festival-task";
 export type {
+  Categorize,
   FestivalTask,
   Draft as FestivalTaskDraft,
   InReview as FestivalTaskInReview,
-  Refused as FestivalTaskRefused,
-  Validated as FestivalTaskValidated,
   ReadyToAssign as FestivalTaskReadyToAssign,
+  Refused as FestivalTaskRefused,
   Reviewable as FestivalTaskReviewable,
+  Validated as FestivalTaskValidated,
   Preview as PreviewFestivalTask,
   PreviewDraft as PreviewFestivalTaskDraft,
   PreviewInReview as PreviewFestivalTaskInReview,
-  PreviewRefused as PreviewFestivalTaskRefused,
-  PreviewValidated as PreviewFestivalTaskValidated,
   PreviewReadyToAssign as PreviewFestivalTaskReadyToAssign,
+  PreviewRefused as PreviewFestivalTaskRefused,
   PreviewReviewable as PreviewFestivalTaskReviewable,
-  Categorize,
-} from "./festival-task/festival-task.js";
-export { isReadyToAssign } from "./festival-task/festival-task.js";
-export { previewOf as previewOfTask } from "./festival-task/preview-of";
-export type {
-  Volunteer,
-  Contact,
-  WithoutInChargeInstructions,
-  WithInChargeInstructions,
-} from "./festival-task/sections/instructions.js";
-export type {
-  Mobilization,
-  ReviewableMobilization,
-  Conflicts,
-  TeamMobilization,
-  FestivalTaskLink,
-  VolunteerWithConflicts,
-  AtLeastOneVolunteer,
-  AtLeastOneTeam,
-  Assignment,
-  MobilizationOptions,
-} from "./festival-task/sections/mobilizations.js";
+  PreviewValidated as PreviewFestivalTaskValidated,
+} from "./festival-task/festival-task";
+export { FestivalTaskError } from "./festival-task/festival-task.error";
+export type { KeyEvent as FestivalTaskKeyEvent } from "./festival-task/festival-task.event";
 export {
-  requirableTeams,
-  requirableTeamsExtended,
-} from "./festival-task/sections/mobilizations.js";
-export type { KeyEvent as FestivalTaskKeyEvent } from "./festival-task/festival-task.event.js";
+  PrepareFestivalTask,
+  extractApprovers,
+} from "./festival-task/prepare/prepare";
 export type {
-  VolunteerConflicts,
-  WithConflicts as FestivalTaskWithConflicts,
-  WithoutConflicts as FestivalTaskWithoutConflicts,
-  DraftWithoutConflicts,
-  RefusedWithoutConflicts,
-  ReviewableWithoutConflicts,
-  ReadyToAssignWithoutConflicts,
-  ReadyToAssignWithConflicts,
-} from "./festival-task/volunteer-conflicts.js";
-export { FestivalTaskTranslator } from "./festival-task/volunteer-conflicts.js";
+  AddMobilization,
+  FestivalTasksForPrepare,
+  UpdateGeneral,
+  UpdateInstructions,
+  UpdateMobilization,
+} from "./festival-task/prepare/prepare";
+export type {
+  ForceGlobalInstructions,
+  ForceInChargeInstructions,
+  ForceInstructions,
+} from "./festival-task/prepare/sections/instructions";
+export { previewOf as previewOfTask } from "./festival-task/preview-of";
+export { RemoveFestivalTask } from "./festival-task/remove/remove";
+export type { FestivalTasksForRemoval } from "./festival-task/remove/remove";
 export {
   Review as ReviewTask,
   canIgnoreFestivalTaskAs,
-} from "./festival-task/review/review.js";
-export type { FestivalTasksForReview } from "./festival-task/review/review.js";
-export { RemoveFestivalTask } from "./festival-task/remove/remove.js";
-export type { FestivalTasksForRemoval } from "./festival-task/remove/remove.js";
+} from "./festival-task/review/review";
+export type { FestivalTasksForReview } from "./festival-task/review/review";
 export type {
-  ForceInstructions,
-  ForceGlobalInstructions,
-  ForceInChargeInstructions,
-} from "./festival-task/prepare/sections/instructions.js";
+  Contact,
+  Volunteer,
+  WithInChargeInstructions,
+  WithoutInChargeInstructions,
+} from "./festival-task/sections/instructions";
+export {
+  requirableTeams,
+  requirableTeamsExtended,
+} from "./festival-task/sections/mobilizations";
+export type {
+  Assignment,
+  AtLeastOneTeam,
+  AtLeastOneVolunteer,
+  Conflicts,
+  FestivalTaskLink,
+  Mobilization,
+  MobilizationOptions,
+  ReviewableMobilization,
+  TeamMobilization,
+  VolunteerWithConflicts,
+} from "./festival-task/sections/mobilizations";
+export { ViewFestivalTask } from "./festival-task/view/view";
+export type { FestivalTasksForView } from "./festival-task/view/view";
+export { FestivalTaskTranslator } from "./festival-task/volunteer-conflicts";
+export type {
+  DraftWithoutConflicts,
+  WithConflicts as FestivalTaskWithConflicts,
+  WithoutConflicts as FestivalTaskWithoutConflicts,
+  ReadyToAssignWithConflicts,
+  ReadyToAssignWithoutConflicts,
+  RefusedWithoutConflicts,
+  ReviewableWithoutConflicts,
+  VolunteerConflicts,
+} from "./festival-task/volunteer-conflicts";
 
 //  **********************
 //  FESTIVAL EVENT MODULE
 //  **********************
-export type { FestivalEvent } from "./festival-event.js";
 export {
   FestivalEventError,
   isDraft,
   isInReview,
   isRefused,
   isValidated,
-} from "./festival-event.js";
+} from "./festival-event";
+export type { FestivalEvent } from "./festival-event";

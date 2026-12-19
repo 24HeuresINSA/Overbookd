@@ -1,5 +1,5 @@
-import { friday17At12, sunday20At10, table } from "./borrow.test-utils.js";
-import { Borrow } from "./borrow.js";
+import { Borrow } from "./borrow";
+import { friday17At12, sunday20At10, table } from "./borrow.test-utils";
 
 export const karnaBorrow: Borrow = {
   id: 1,

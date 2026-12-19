@@ -189,26 +189,26 @@
 </template>
 
 <script lang="ts" setup>
+import { CSVBuilder } from "@overbookd/csv";
 import type { VolunteerCandidate } from "@overbookd/http";
-import { formatDate } from "@overbookd/time";
+import { ENROLL_HARD } from "@overbookd/permission";
+import { formatPhoneNumber } from "@overbookd/registration";
 import type { Team } from "@overbookd/team";
+import { formatDate } from "@overbookd/time";
+import {
+  buildUserNameWithNickname,
+  type UserPersonalData,
+} from "@overbookd/user";
+import { downloadCsv } from "~/utils/file/download.utils";
 import { updateQueryParams } from "~/utils/http/url-params.utils";
+import { buildVolunteerCandidateWithRejectionStatus } from "~/utils/registration/volunteer-candidates.utils";
 import {
   matchingSearchItems,
   type Searchable,
 } from "~/utils/search/search.utils";
 import { toSearchable } from "~/utils/search/searchable-user.utils";
-import type { VolunteerFilters } from "~/utils/user/volunteer.filter";
-import {
-  buildUserNameWithNickname,
-  type UserPersonalData,
-} from "@overbookd/user";
-import { buildVolunteerCandidateWithRejectionStatus } from "~/utils/registration/volunteer-candidates.utils";
-import { CSVBuilder } from "@overbookd/csv";
-import { downloadCsv } from "~/utils/file/download.utils";
-import { formatPhoneNumber } from "@overbookd/registration";
-import { ENROLL_HARD } from "@overbookd/permission";
 import { willBeMinorAtEvent } from "~/utils/user/minor-volunteer";
+import type { VolunteerFilters } from "~/utils/user/volunteer.filter";
 
 useHead({ title: "Admissions bénévoles" });
 

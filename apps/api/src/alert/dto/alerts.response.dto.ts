@@ -1,8 +1,8 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Alerts } from "@overbookd/alerts";
 import {
-  IAlertAboutContribution,
   Summary as ContributionSummary,
+  IAlertAboutContribution,
 } from "@overbookd/contribution";
 import {
   IAlertAboutPersonalAccount,

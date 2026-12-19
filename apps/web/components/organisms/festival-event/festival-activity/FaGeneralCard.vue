@@ -92,17 +92,17 @@
 </template>
 
 <script lang="ts" setup>
-import { useDebounceFn } from "@vueuse/core";
 import {
   type FestivalActivity,
   type TimeWindow,
   isDraft,
 } from "@overbookd/festival-event";
 import type { IProvidePeriod } from "@overbookd/time";
+import { useDebounceFn } from "@vueuse/core";
+import { useDebouncedModel } from "~/composable/useDebouncedModel";
 import { activityCategories } from "~/utils/festival-event/festival-activity/festival-activity.model";
 import { COMMUNICATION_EMAIL, HUMAINS_EMAIL } from "~/utils/mail/mail.constant";
 import { CTMA_URL } from "~/utils/navigation/url.constant";
-import { useDebouncedModel } from "~/composable/useDebouncedModel";
 
 const faStore = useFestivalActivityStore();
 

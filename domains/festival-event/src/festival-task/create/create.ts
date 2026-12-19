@@ -1,15 +1,15 @@
-import { numberGenerator } from "@overbookd/list";
 import { DRAFT } from "@overbookd/festival-event-constants";
-import { Adherent } from "../../common/adherent.js";
-import { FestivalTaskKeyEvents } from "../festival-task.event.js";
-import { FestivalActivity } from "../festival-task.js";
+import { numberGenerator } from "@overbookd/list";
+import { Adherent } from "../../common/adherent";
+import { isDraft } from "../../festival-event";
+import { FestivalActivity } from "../festival-task";
+import { FestivalTaskError } from "../festival-task.error";
+import { FestivalTaskKeyEvents } from "../festival-task.event";
 import {
   DraftWithConflicts,
   DraftWithoutConflicts,
   FestivalTaskTranslator,
-} from "../volunteer-conflicts.js";
-import { isDraft } from "../../festival-event.js";
-import { FestivalTaskError } from "../festival-task.error.js";
+} from "../volunteer-conflicts";
 
 const FT_420 = 420;
 

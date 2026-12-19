@@ -1,4 +1,4 @@
-import { FestivalEventError } from "../festival-event.js";
+import { FestivalEventError } from "../festival-event";
 
 function buildFestivalActivityNotFoundErrorMessage(id: number) {
   return `La fiche activité #${id} n'a pas été trouvée`;

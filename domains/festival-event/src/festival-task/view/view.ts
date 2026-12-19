@@ -1,10 +1,9 @@
-import { FestivalTask } from "../festival-task.js";
-import { FestivalTaskNotFound } from "../festival-task.error.js";
-import { Preview } from "../festival-task.js";
+import { FestivalTask, Preview } from "../festival-task";
+import { FestivalTaskNotFound } from "../festival-task.error";
 import {
   FestivalTaskTranslator,
   WithoutConflicts,
-} from "../volunteer-conflicts.js";
+} from "../volunteer-conflicts";
 
 export type FestivalTasksForView = {
   all(): Promise<Preview[]>;

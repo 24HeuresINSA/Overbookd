@@ -97,14 +97,14 @@
 </template>
 
 <script lang="ts" setup>
-import { Duration, OverDate } from "@overbookd/time";
 import { ENTER_EXTENDED_AVAILABILITITES } from "@overbookd/permission";
+import { Duration, OverDate } from "@overbookd/time";
+import { useEventListener } from "@vueuse/core";
 import {
   CalendarEventPeriods,
   type CalendarStep,
 } from "~/utils/availabilities/calendar-event-periods";
 import { DayPresenter } from "~/utils/calendar/day.presenter";
-import { useEventListener } from "@vueuse/core";
 
 const BASE_CALENDAR_STEPS: CalendarStep[] = [
   CalendarEventPeriods.preManif,

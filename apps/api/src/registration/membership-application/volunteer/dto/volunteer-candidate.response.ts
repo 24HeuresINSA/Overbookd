@@ -1,9 +1,9 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { VolunteerCandidate } from "@overbookd/http";
 import { RegistrationTeams } from "@overbookd/registration";
+import { TECKOS } from "@overbookd/team-code";
 import type { IProvidePeriod } from "@overbookd/time";
 import { PeriodResponseDto } from "../../../../common/dto/period.response.dto";
-import { TECKOS } from "@overbookd/team-code";
 
 export class VolunteerCandidateResponseDto implements VolunteerCandidate {
   @ApiProperty({

@@ -1,11 +1,11 @@
-import { PrismaService } from "../../../prisma.service";
-import { DashboardGears, GearRequirementForCsv } from "../dashboard.service";
-import { SELECT_DASHBOARD_GEAR } from "./dashboard.query";
-import { DashboardGear } from "../domain/dashboard-gear";
-import { Period } from "@overbookd/time";
 import { GearPreview, GearWithDetails } from "@overbookd/http";
 import { GearSearchOptions } from "@overbookd/logistic";
+import { Period } from "@overbookd/time";
+import { PrismaService } from "../../../prisma.service";
 import { filterGears } from "../../common/filter-gears";
+import { DashboardGears, GearRequirementForCsv } from "../dashboard.service";
+import { DashboardGear } from "../domain/dashboard-gear";
+import { SELECT_DASHBOARD_GEAR } from "./dashboard.query";
 
 export class PrismaDashboardGears implements DashboardGears {
   constructor(private readonly prisma: PrismaService) {}

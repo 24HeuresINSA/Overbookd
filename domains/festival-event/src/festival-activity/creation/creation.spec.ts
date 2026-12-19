@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest";
 import { CREATED, DRAFT } from "@overbookd/festival-event-constants";
-import { CreateFestivalActivity } from "./creation.js";
-import { KeyEvent } from "../festival-activity.js";
-import { Adherent } from "../../common/adherent.js";
-import { InMemoryCreateFestivalActivityRepository } from "./festival-activities.inmemory.js";
+import { describe, expect, it } from "vitest";
+import { Adherent } from "../../common/adherent";
+import { KeyEvent } from "../festival-activity";
+import { CreateFestivalActivity } from "./creation";
+import { InMemoryCreateFestivalActivityRepository } from "./festival-activities.inmemory";
 
 const noel: Adherent = {
   id: 1,

@@ -1,7 +1,7 @@
-import { ONE_HOUR_IN_MS } from "../duration/duration.constant.js";
-import { Duration } from "../duration/duration.js";
-import { IProvidePeriod, Period } from "../period/period.js";
-import { formatDateNumberValue } from "./format-date.utils.js";
+import { Duration } from "../duration/duration";
+import { ONE_HOUR_IN_MS } from "../duration/duration.constant";
+import { IProvidePeriod, Period } from "../period/period";
+import { formatDateNumberValue } from "./format-date.utils";
 
 type January = "01";
 type February = "02";

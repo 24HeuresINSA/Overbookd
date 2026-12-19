@@ -1,4 +1,4 @@
-import type { User, UserName } from "./user.js";
+import type { User, UserName } from "./user";
 
 export function buildUserName(user: UserName): string {
   return `${user.firstName} ${user.lastName}`;

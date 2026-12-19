@@ -59,13 +59,13 @@ import type {
   BreakPeriod,
   VolunteerWithAssignmentDuration,
 } from "@overbookd/assignment";
-import { buildUserName, type UserPersonalData } from "@overbookd/user";
 import type { Period } from "@overbookd/time";
-import type { UnassignForm } from "~/utils/assignment/assignment";
+import { buildUserName, type UserPersonalData } from "@overbookd/user";
 import type { BreakEvent } from "~/domain/common/break-events";
+import type { UnassignForm } from "~/utils/assignment/assignment";
+import { SELECTED_VOLUNTEER_QUERY_PARAM } from "~/utils/assignment/filters/assignment-filters.constant";
 import { getSelectedVolunteerFromRouteQuery } from "~/utils/assignment/filters/orga-task.filter";
 import { updateQueryParams } from "~/utils/http/url-params.utils";
-import { SELECTED_VOLUNTEER_QUERY_PARAM } from "~/utils/assignment/filters/assignment-filters.constant";
 
 const DEFAULT_TITLE = "Affect Orga-Tâche";
 useHead({ title: DEFAULT_TITLE });

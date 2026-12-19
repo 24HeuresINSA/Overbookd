@@ -1,9 +1,9 @@
 import type { OfferMeal, UpdateMealMenu } from "@overbookd/http";
 import type {
   Adherent,
-  RecordExpense,
   OnGoingSharedMeal,
   PastSharedMeal,
+  RecordExpense,
   SharedMeal,
 } from "@overbookd/personal-account";
 import { HttpClient } from "~/utils/http/http-client";

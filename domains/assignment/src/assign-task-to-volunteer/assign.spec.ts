@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import {
   CATERING,
   CONDUCTEUR,
@@ -6,21 +5,22 @@ import {
   PERSONNE,
   VIEUX,
 } from "@overbookd/team-code";
+import { describe, expect, it } from "vitest";
 import {
   AlreadyAssigned,
   HasBreak,
   Unavailable,
   VolunteerNotFoundError,
   WrongTeam,
-} from "../assignment.error.js";
-import { Assign } from "./assign.js";
-import { InMemoryAssignments } from "./repositories/assignments.inmemory.js";
-import type { VolunteerForAssignment } from "./repositories/volunteers-for-assignment.js";
-import { InMemoryVolunteersForAssignment } from "./repositories/volunteers-for-assignment.inmemory.js";
+} from "../assignment.error";
+import { Assign } from "./assign";
 import {
   benevolant,
   nettoyerEspaceConcessions,
-} from "./funnel/assign-volunteers-funnel.test-utils.js";
+} from "./funnel/assign-volunteers-funnel.test-utils";
+import { InMemoryAssignments } from "./repositories/assignments.inmemory";
+import type { VolunteerForAssignment } from "./repositories/volunteers-for-assignment";
+import { InMemoryVolunteersForAssignment } from "./repositories/volunteers-for-assignment.inmemory";
 
 const friday06hToSunday20h = {
   start: new Date("2024-05-17T06:00:00+02:00"),

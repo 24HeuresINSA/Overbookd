@@ -1,8 +1,8 @@
 import {
   formatPhoneNumberToInternational,
   isMobilePhoneNumberValid,
-} from "../../phone-number/phone-number.js";
-import { Field } from "./field.js";
+} from "../../phone-number/phone-number";
+import { Field } from "./field";
 
 export class MobilePhoneField implements Field<string> {
   private constructor(private readonly mobilePhone: string) {}

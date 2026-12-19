@@ -1,4 +1,4 @@
-import { Adherent } from "../../common/adherent.js";
+import { Adherent } from "../../common/adherent";
 
 export type Contractor = {
   id: number;

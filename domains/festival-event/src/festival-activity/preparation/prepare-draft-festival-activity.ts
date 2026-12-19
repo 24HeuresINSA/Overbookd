@@ -1,38 +1,35 @@
-import { InitInquiry, Prepare } from "./prepare-festival-activity";
 import { IProvidePeriod } from "@overbookd/time";
-import { Draft } from "../festival-activity.js";
-import { ElectricitySupply } from "../sections/supply.js";
-import { Signage } from "../sections/signa.js";
-import { Contractor } from "../sections/in-charge.js";
-import { TimeWindow } from "../../common/time-window.js";
-import {
-  PrepareGeneralUpdate,
-  PrepareSignaUpdate,
-  PrepareSupplyUpdate,
-  PrepareInChargeUpdate,
-  PrepareContractorCreation,
-  PrepareElectricitySupplyCreation,
-  PrepareElectricitySupplyUpdate,
-  PrepareContractorUpdate,
-  PrepareInquiryRequestCreation,
-  PrepareSignageCreation,
-  PrepareSignageUpdate,
-  PrepareSecurityUpdate,
-  PrepareInquiryRequestRemoving,
-} from "./prepare-festival-activity.model.js";
-import { TimeWindows } from "./section-aggregates/time-windows.js";
-import { Contractors } from "./section-aggregates/contractors.js";
-import {
-  AlreadyInitialized,
-  Inquiries,
-} from "./section-aggregates/inquiries.js";
-import { ElectricitySupplies } from "./section-aggregates/electricity-supplies.js";
-import { Signages } from "./section-aggregates/signages.js";
+import { AssignDriveInDraft } from "../../common/inquiry-request.error";
+import { TimeWindow } from "../../common/time-window";
+import { Draft } from "../festival-activity";
 import {
   FestivalActivityError,
   FreePassMustBePositive,
-} from "../festival-activity.error.js";
-import { AssignDriveInDraft } from "../../common/inquiry-request.error.js";
+} from "../festival-activity.error";
+import { Contractor } from "../sections/in-charge";
+import { Signage } from "../sections/signa";
+import { ElectricitySupply } from "../sections/supply";
+import { InitInquiry, Prepare } from "./prepare-festival-activity";
+import {
+  PrepareContractorCreation,
+  PrepareContractorUpdate,
+  PrepareElectricitySupplyCreation,
+  PrepareElectricitySupplyUpdate,
+  PrepareGeneralUpdate,
+  PrepareInChargeUpdate,
+  PrepareInquiryRequestCreation,
+  PrepareInquiryRequestRemoving,
+  PrepareSecurityUpdate,
+  PrepareSignageCreation,
+  PrepareSignageUpdate,
+  PrepareSignaUpdate,
+  PrepareSupplyUpdate,
+} from "./prepare-festival-activity.model";
+import { Contractors } from "./section-aggregates/contractors";
+import { ElectricitySupplies } from "./section-aggregates/electricity-supplies";
+import { AlreadyInitialized, Inquiries } from "./section-aggregates/inquiries";
+import { Signages } from "./section-aggregates/signages";
+import { TimeWindows } from "./section-aggregates/time-windows";
 
 export class AssignCatalogItemInDraftActivity extends FestivalActivityError {
   constructor() {

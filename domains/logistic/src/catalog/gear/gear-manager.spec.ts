@@ -1,4 +1,4 @@
-import { CatalogGearManager } from "./gear-manager.js";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   BARRIERES_CATEGORY,
   BARRIERES_OWNER,
@@ -14,13 +14,13 @@ import {
   PERCEUSE_WITH_CODE,
   TIREUSE,
   TIREUSE_WITH_CODE,
-} from "../catalog.test-utils.js";
-import { CatalogGear, GearLinkedItems, SavedCatalogGear } from "./gear.js";
+} from "../catalog.test-utils";
+import { CatalogGear, GearLinkedItems, SavedCatalogGear } from "./gear";
+import { CatalogGearManager } from "./gear-manager";
 import {
   EMPTY_GEAR_LINKED_ITEMS,
   InMemoryCatalogGears,
-} from "./gears.inmemory.js";
-import { beforeEach, describe, expect, it } from "vitest";
+} from "./gears.inmemory";
 
 const PERCEUSE_LINKED_ITEMS: GearLinkedItems = {
   ...EMPTY_GEAR_LINKED_ITEMS,

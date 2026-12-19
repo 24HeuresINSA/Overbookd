@@ -1,56 +1,56 @@
 import {
-  Post,
+  Body,
+  Controller,
   HttpCode,
   Param,
   ParseIntPipe,
-  Body,
-  Controller,
+  Post,
   UseFilters,
 } from "@nestjs/common";
 import {
   ApiBearerAuth,
-  ApiTags,
-  ApiExtraModels,
-  ApiResponse,
-  getSchemaPath,
   ApiBody,
+  ApiExtraModels,
   ApiParam,
+  ApiResponse,
+  ApiTags,
+  getSchemaPath,
 } from "@nestjs/swagger";
 import {
   FestivalActivity,
   FestivalActivityRefused,
 } from "@overbookd/festival-event";
-import { WRITE_FA, VALIDATE_FA } from "@overbookd/permission";
-import { Permissions } from "../../../authentication-zitadel/decorators/permissions-auth.decorator";
-import { DraftFestivalActivityResponseDto } from "../common/dto/draft/draft-festival-activity.response.dto";
-import {
-  InReviewFestivalActivityResponseDto,
-  ValidatedFestivalActivityResponseDto,
-  RefusedFestivalActivityResponseDto,
-} from "../common/dto/reviewable/reviewable-festival-activity.dto";
-import {
-  PublicReviewableGeneralResponseDto,
-  PrivateReviewableGeneralResponseDto,
-} from "../common/dto/reviewable/reviewable-general.response.dto";
-import {
-  UnlinkedSignageResponseDto,
-  LinkedSignageResponseDto,
-} from "../common/dto/signage.response.dto";
-import {
-  ApproveActivityRequestDto,
-  RejectActivityRequestDto,
-} from "./dto/review.request.dto";
-import { AddFeedbackRequestDto } from "./dto/add-feedback.request.dto";
-import { FestivalActivityReviewService } from "./festival-activity-review.service";
-import { FestivalActivityErrorFilter } from "../common/festival-activity-error.filter";
-import { FestivalEventErrorFilter } from "../../common/festival-event-error.filter";
+import { VALIDATE_FA, WRITE_FA } from "@overbookd/permission";
 import { ApiSwaggerResponse } from "../../../api-swagger-response.decorator";
+import { AuthenticatedUser } from "../../../authentication-zitadel/decorators/authenticated-user.decorator";
+import { Permissions } from "../../../authentication-zitadel/decorators/permissions-auth.decorator";
+import { RequestHydratedUser } from "../../../authentication-zitadel/request-hydrated-user";
 import {
   AssignedInquiryRequestResponseDto,
   UnassignedInquiryRequestResponseDto,
 } from "../../common/dto/inquiry-request.response.dto";
-import { AuthenticatedUser } from "../../../authentication-zitadel/decorators/authenticated-user.decorator";
-import { RequestHydratedUser } from "../../../authentication-zitadel/request-hydrated-user";
+import { FestivalEventErrorFilter } from "../../common/festival-event-error.filter";
+import { DraftFestivalActivityResponseDto } from "../common/dto/draft/draft-festival-activity.response.dto";
+import {
+  InReviewFestivalActivityResponseDto,
+  RefusedFestivalActivityResponseDto,
+  ValidatedFestivalActivityResponseDto,
+} from "../common/dto/reviewable/reviewable-festival-activity.dto";
+import {
+  PrivateReviewableGeneralResponseDto,
+  PublicReviewableGeneralResponseDto,
+} from "../common/dto/reviewable/reviewable-general.response.dto";
+import {
+  LinkedSignageResponseDto,
+  UnlinkedSignageResponseDto,
+} from "../common/dto/signage.response.dto";
+import { FestivalActivityErrorFilter } from "../common/festival-activity-error.filter";
+import { AddFeedbackRequestDto } from "./dto/add-feedback.request.dto";
+import {
+  ApproveActivityRequestDto,
+  RejectActivityRequestDto,
+} from "./dto/review.request.dto";
+import { FestivalActivityReviewService } from "./festival-activity-review.service";
 
 @Controller("festival-activities")
 @ApiTags("festival-activities")

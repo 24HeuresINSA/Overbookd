@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
+import { PrismaModule } from "../prisma.module";
 import { PrismaService } from "../prisma.service";
 import { VolunteerAvailabilityController } from "./volunteer-availability.controller";
 import { VolunteerAvailabilityService } from "./volunteer-availability.service";
-import { PrismaModule } from "../prisma.module";
 
 @Module({
   controllers: [VolunteerAvailabilityController],

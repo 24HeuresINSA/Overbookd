@@ -1,20 +1,20 @@
 import { Period } from "@overbookd/time";
-import { Assignment } from "../assignment.js";
-import { assertCanBeAssignedOn } from "../assignable-on-period.js";
-import { ReadyToStart } from "./startup-funnel.js";
-import { Candidate, isFulfillingDemand } from "./candidate.js";
+import { assertCanBeAssignedOn } from "../assignable-on-period";
+import { AssignableVolunteer } from "../assignable-volunteer";
+import { Assignment } from "../assignment";
+import { Candidate, isFulfillingDemand } from "./candidate";
+import {
+  FulfillDemand,
+  FunnelError,
+  FunnelRepositories,
+  IActAsFunnel,
+} from "./funnel";
 import {
   CommonFunnel,
   areEveryCandidateFulfillingDemand,
-} from "./funnel-shared-logic.js";
-import {
-  FunnelRepositories,
-  IActAsFunnel,
-  FunnelError,
-  FulfillDemand,
-} from "./funnel.js";
-import { isAssignmentEvent } from "./planning.js";
-import { AssignableVolunteer } from "../assignable-volunteer.js";
+} from "./funnel-shared-logic";
+import { isAssignmentEvent } from "./planning";
+import { ReadyToStart } from "./startup-funnel";
 
 type ActiveFunnelInitializer = [Candidate[], FunnelRepositories, Assignment];
 

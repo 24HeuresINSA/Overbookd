@@ -1,1 +1,1 @@
-export * from "./slugify.js";
+export * from "./slugify";

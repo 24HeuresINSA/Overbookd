@@ -1,5 +1,5 @@
-import { Adherent, Contribution } from "../contribution.js";
-import { NotFoundContribution } from "./edit-contribution.error.js";
+import { Adherent, Contribution } from "../contribution";
+import { NotFoundContribution } from "./edit-contribution.error";
 
 export type AdherentWithContribution = Adherent & {
   type: Contribution["type"];

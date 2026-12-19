@@ -1,10 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import {
   CatalogCategory,
+  CatalogCategoryManager,
   CatalogCategoryTree,
   CategoryForm,
   CategorySearchOptions,
-  CatalogCategoryManager,
 } from "@overbookd/logistic";
 
 type UpdateCategoryForm = CategoryForm & { id: number };

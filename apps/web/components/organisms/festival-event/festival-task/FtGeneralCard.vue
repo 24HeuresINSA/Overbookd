@@ -39,12 +39,12 @@
 </template>
 
 <script lang="ts" setup>
+import type { FestivalTask } from "@overbookd/festival-event";
 import type { Team } from "@overbookd/team";
 import type { User } from "@overbookd/user";
-import type { FestivalTask } from "@overbookd/festival-event";
+import { useDebouncedModel } from "~/composable/useDebouncedModel";
 import { HUMAINS_EMAIL } from "~/utils/mail/mail.constant";
 import { CTMA_URL } from "~/utils/navigation/url.constant";
-import { useDebouncedModel } from "~/composable/useDebouncedModel";
 
 const ftStore = useFestivalTaskStore();
 const teamStore = useTeamStore();

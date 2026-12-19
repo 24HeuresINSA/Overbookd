@@ -1,11 +1,11 @@
-import { FestivalTask, ReadyToAssign } from "../festival-task.js";
+import { updateItemToList } from "@overbookd/list";
+import { FestivalTask, ReadyToAssign } from "../festival-task";
+import { FestivalTaskNotFound } from "../festival-task.error";
 import {
   ReadyToAssignWithoutConflicts,
   WithoutConflicts,
-} from "../volunteer-conflicts.js";
-import { FestivalTaskNotFound } from "../festival-task.error.js";
-import { updateItemToList } from "@overbookd/list";
-import { FestivalTasksForEnableAssignment } from "./enable-assignment.js";
+} from "../volunteer-conflicts";
+import { FestivalTasksForEnableAssignment } from "./enable-assignment";
 
 export class InMemoryFestivalTasksForEnableAssignment implements FestivalTasksForEnableAssignment {
   constructor(private tasks: FestivalTask[]) {}

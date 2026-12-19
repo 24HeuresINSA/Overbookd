@@ -1,13 +1,13 @@
-import {
-  SELECT_USER_ASSIGNMENT_PREFERENCE,
-  SELECT_USER_WITH_TEAM_CODES,
-} from "../../../common/query/user.query";
+import { AssignmentPreferenceType } from "@overbookd/preference";
+import { User } from "@overbookd/user";
 import {
   SELECT_USER_DATA_FOR_CHARISMA,
   UserDataForCharisma,
 } from "../../../common/query/charisma.query";
-import { AssignmentPreferenceType } from "@overbookd/preference";
-import { User } from "@overbookd/user";
+import {
+  SELECT_USER_ASSIGNMENT_PREFERENCE,
+  SELECT_USER_WITH_TEAM_CODES,
+} from "../../../common/query/user.query";
 
 export const SELECT_VOLUNTEER = {
   ...SELECT_USER_WITH_TEAM_CODES,

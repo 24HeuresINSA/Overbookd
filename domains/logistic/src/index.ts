@@ -1,51 +1,51 @@
-export type { Borrow } from "./borrow/borrow.js";
-export { InitBorrow } from "./borrow/init/init.js";
-export type { BorrowsForInit, InitBorrowForm } from "./borrow/init/init.js";
-export { PlanBorrow } from "./borrow/plan/plan.js";
-export type { BorrowsForPlan, PlanBorrowForm } from "./borrow/plan/plan.js";
-export { CancelBorrow } from "./borrow/cancel/cancel.js";
-export type { BorrowsForCancel } from "./borrow/cancel/cancel.js";
-export type { Gear, GearRequest } from "./borrow/gear-request.js";
+export type { Borrow } from "./borrow/borrow";
+export { CancelBorrow } from "./borrow/cancel/cancel";
+export type { BorrowsForCancel } from "./borrow/cancel/cancel";
+export type { Gear, GearRequest } from "./borrow/gear-request";
+export { InitBorrow } from "./borrow/init/init";
+export type { BorrowsForInit, InitBorrowForm } from "./borrow/init/init";
+export { PlanBorrow } from "./borrow/plan/plan";
+export type { BorrowsForPlan, PlanBorrowForm } from "./borrow/plan/plan";
 
+export {
+  CategoryAlreadyExists,
+  CategoryNotFound,
+  GearAlreadyExists,
+} from "./catalog/catalog.error";
 export type {
   CatalogCategory,
+  CatalogCategoryIdentifier,
   CatalogCategoryTree,
   CategoryForm,
-  CatalogCategoryIdentifier,
   CategoryOwner,
   CategorySearchOptions,
-} from "./catalog/category/category.js";
-export { CatalogCategoryManager } from "./catalog/category/category-manager.js";
+} from "./catalog/category/category";
+export { CatalogCategoryManager } from "./catalog/category/category-manager";
 export type {
   CatalogCategories,
   CatalogTeams,
-} from "./catalog/category/category-manager.js";
+} from "./catalog/category/category-manager";
 export type {
   CatalogGear,
-  GearSearchOptions,
   GearLinkedItems,
+  GearSearchOptions,
   SavedCatalogGear,
-} from "./catalog/gear/gear.js";
-export {
-  CategoryAlreadyExists,
-  GearAlreadyExists,
-  CategoryNotFound,
-} from "./catalog/catalog.error.js";
-export { GearReferenceCodeGenerator } from "./catalog/gear/gear-reference-code.js";
-export { GearSearchBuilder } from "./catalog/gear/gear-search.builder.js";
-export { CatalogGearManager } from "./catalog/gear/gear-manager.js";
-export type { CatalogGears } from "./catalog/gear/gear-manager.js";
+} from "./catalog/gear/gear";
+export { CatalogGearManager } from "./catalog/gear/gear-manager";
+export type { CatalogGears } from "./catalog/gear/gear-manager";
+export { GearReferenceCodeGenerator } from "./catalog/gear/gear-reference-code";
+export { GearSearchBuilder } from "./catalog/gear/gear-search.builder";
 
+export { GroupInventoryRecord } from "./inventory/group-inventory-record";
+export { toLiteRecord } from "./inventory/inventory";
 export type {
-  InventoryRecord,
-  LiteInventoryRecord,
   InventoryGroupedRecord,
+  InventoryRecord,
   InventoryRecordSearchOptions,
-} from "./inventory/inventory.js";
-export { toLiteRecord } from "./inventory/inventory.js";
-export { GroupInventoryRecord } from "./inventory/group-inventory-record.js";
-export { matchesInventorySearch } from "./inventory/inventory-search.builder.js";
-export { InventoryManager } from "./inventory/inventory-manager.js";
-export type { InventoryRecords } from "./inventory/inventory-manager.js";
+  LiteInventoryRecord,
+} from "./inventory/inventory";
+export { InventoryManager } from "./inventory/inventory-manager";
+export type { InventoryRecords } from "./inventory/inventory-manager";
+export { matchesInventorySearch } from "./inventory/inventory-search.builder";
 
-export { LogisticError, GearNotFound } from "./logistic.error.js";
+export { GearNotFound, LogisticError } from "./logistic.error";

@@ -1,4 +1,4 @@
-import { FestivalActivity } from "../../festival-activity.js";
+import { FestivalActivity } from "../../festival-activity";
 
 const REQUIRED_LOCATION = "Le lieu est nécessaire";
 

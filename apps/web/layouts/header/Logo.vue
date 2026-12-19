@@ -22,12 +22,12 @@
 </template>
 
 <script lang="ts" setup>
-import { useTheme } from "vuetify";
-import { useTimeoutFn } from "@vueuse/core";
 import { HOME_URL } from "@overbookd/web-page";
-import { pickRandomTheme } from "~/utils/vuetify/theme/theme.utils";
-import { playJauneAudio } from "~/utils/easter-egg/jaune-audio";
+import { useTimeoutFn } from "@vueuse/core";
+import { useTheme } from "vuetify";
 import { TICKER_APPEAR_DELAY_MS } from "~/utils/easter-egg/developers/developers-ticker";
+import { playJauneAudio } from "~/utils/easter-egg/jaune-audio";
+import { pickRandomTheme } from "~/utils/vuetify/theme/theme.utils";
 import CreditsSequence from "./developers/CreditsSequence.vue";
 import DevelopersTicker from "./developers/DevelopersTicker.vue";
 

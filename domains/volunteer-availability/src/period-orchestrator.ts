@@ -1,6 +1,6 @@
-import { IProvidePeriod, Period } from "@overbookd/time";
 import { updateItemToList } from "@overbookd/list";
-import { Availability } from "./volunteer-availability.js";
+import { IProvidePeriod, Period } from "@overbookd/time";
+import { Availability } from "./volunteer-availability";
 
 export type PeriodWithError = IProvidePeriod & {
   message: string;

@@ -44,20 +44,20 @@
 </template>
 
 <script lang="ts" setup>
-import {
-  minLength,
-  required,
-  isImageSizeWithinLimit,
-  isSupportedImageFile,
-} from "~/utils/rules/input.rules";
+import { API_IMAGE_MAX_SIZE, IMAGE_EXTENSIONS } from "@overbookd/http";
 import {
   type SignageForm,
   type SignageType,
   signageTypes,
 } from "@overbookd/signa";
-import type { SignageWithPotentialImage } from "~/utils/logistic/signage";
-import { API_IMAGE_MAX_SIZE, IMAGE_EXTENSIONS } from "@overbookd/http";
 import { compressImage } from "~/utils/file/image.utils";
+import type { SignageWithPotentialImage } from "~/utils/logistic/signage";
+import {
+  isImageSizeWithinLimit,
+  isSupportedImageFile,
+  minLength,
+  required,
+} from "~/utils/rules/input.rules";
 
 const catalogSignageStore = useCatalogSignageStore();
 

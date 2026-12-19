@@ -1,8 +1,8 @@
-import { Injectable, CanActivate, ExecutionContext } from "@nestjs/common";
+import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { Permission } from "@overbookd/permission";
-import { RequestHydratedUser } from "../request-hydrated-user";
 import { PERMISSIONS_KEY } from "../decorators/permissions-auth.decorator";
+import { RequestHydratedUser } from "../request-hydrated-user";
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {

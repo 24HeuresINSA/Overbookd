@@ -3,13 +3,13 @@ import {
   isAssignableVolunteer,
 } from "~/utils/assignment/assignment-volunteer";
 import {
-  keepMatchingSearchCriteria,
-  type Searchable,
-} from "~/utils/search/search.utils";
-import {
   excludeMembersOf,
   keepMembersOf,
 } from "~/utils/search/search-team.utils";
+import {
+  keepMatchingSearchCriteria,
+  type Searchable,
+} from "~/utils/search/search.utils";
 import type { AssignmentVolunteersFilters } from "./assignment-volunteers.filter";
 import {
   AMIS_DEJA_AFFECTES,

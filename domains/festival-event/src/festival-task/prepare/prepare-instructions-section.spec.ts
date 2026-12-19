@@ -1,42 +1,3 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import {
-  george,
-  humaGrass,
-  lea,
-  leaContact,
-  noel,
-  noelContact,
-  mdeHall,
-} from "../festival-task.test-util.js";
-import {
-  gabIsAssignedTo,
-  installEscapeGame,
-  parcoursCollageTrajetA,
-  uninstallEscapeGame,
-} from "../festival-task.fake.js";
-import {
-  installBarbecue,
-  guardJustDance,
-  presentEscapeGame,
-  serveWaterOnJustDance,
-  onlyApprovedByHumain,
-  approvedByHumainRejectedByMatos,
-  approvedByHumainAndElecRejectedByMatos,
-  approvedByElecRejectedByMatos,
-  approvedByMatosRejectedByHumainAndElec,
-  onlyApprovedByMatos,
-  uninstallBarbecue,
-} from "../festival-task.fake.js";
-import { PrepareFestivalTask } from "./prepare.js";
-import { InMemoryFestivalTasks } from "./festival-tasks.inmemory.js";
-import {
-  FestivalTaskNotFound,
-  ForceUpdateError,
-} from "../festival-task.error.js";
-import { FestivalTaskTranslator } from "../volunteer-conflicts.js";
-import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory.js";
-import { AlreadyApprovedBy } from "../../common/review.error.js";
-import { isDraft } from "../../festival-event.js";
 import {
   APPROVED,
   FORCED_UPDATE,
@@ -46,6 +7,40 @@ import {
   REVIEWING,
 } from "@overbookd/festival-event-constants";
 import { HUMAIN, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
+import { beforeEach, describe, expect, it } from "vitest";
+import { AlreadyApprovedBy } from "../../common/review.error";
+import { isDraft } from "../../festival-event";
+import { FestivalTaskNotFound, ForceUpdateError } from "../festival-task.error";
+import {
+  approvedByElecRejectedByMatos,
+  approvedByHumainAndElecRejectedByMatos,
+  approvedByHumainRejectedByMatos,
+  approvedByMatosRejectedByHumainAndElec,
+  gabIsAssignedTo,
+  guardJustDance,
+  installBarbecue,
+  installEscapeGame,
+  onlyApprovedByHumain,
+  onlyApprovedByMatos,
+  parcoursCollageTrajetA,
+  presentEscapeGame,
+  serveWaterOnJustDance,
+  uninstallBarbecue,
+  uninstallEscapeGame,
+} from "../festival-task.fake";
+import {
+  george,
+  humaGrass,
+  lea,
+  leaContact,
+  mdeHall,
+  noel,
+  noelContact,
+} from "../festival-task.test-util";
+import { FestivalTaskTranslator } from "../volunteer-conflicts";
+import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory";
+import { InMemoryFestivalTasks } from "./festival-tasks.inmemory";
+import { PrepareFestivalTask } from "./prepare";
 
 describe("Prepare festival task instructions section", () => {
   let prepare: PrepareFestivalTask;

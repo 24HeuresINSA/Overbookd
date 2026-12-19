@@ -1,1 +1,1 @@
-export { CSVBuilder } from "./csv.builder.js";
+export { CSVBuilder } from "./csv.builder";

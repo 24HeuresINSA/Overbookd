@@ -1,5 +1,5 @@
-import type { LocationQuery, LocationQueryValue } from "vue-router";
 import type { Ref } from "vue";
+import type { LocationQuery, LocationQueryValue } from "vue-router";
 
 export function stringifyQueryParam(
   param?: LocationQueryValue | LocationQueryValue[],

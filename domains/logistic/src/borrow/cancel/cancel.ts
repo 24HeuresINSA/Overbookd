@@ -1,4 +1,4 @@
-import { Borrow } from "../borrow.js";
+import { Borrow } from "../borrow";
 
 export type BorrowsForCancel = {
   remove(id: Borrow["id"]): Promise<void>;

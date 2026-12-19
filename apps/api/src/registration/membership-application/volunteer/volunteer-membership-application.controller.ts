@@ -16,14 +16,14 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { MembershipApplicationErrorFilter } from "../common/membership-application-error.filter";
-import { VolunteerMembershipApplicationService } from "./volunteer-membership-application.service";
-import { Permissions } from "../../../authentication-zitadel/decorators/permissions-auth.decorator";
-import { VolunteerCandidateResponseDto } from "./dto/volunteer-candidate.response";
-import { ENROLL_HARD, ENROLL_SOFT } from "@overbookd/permission";
 import { VolunteerCandidate } from "@overbookd/http";
-import { EnrollCandidatesRequestDto } from "../common/dto/enroll-candidates.request.dto";
+import { ENROLL_HARD, ENROLL_SOFT } from "@overbookd/permission";
 import { ApiSwaggerResponse } from "../../../api-swagger-response.decorator";
+import { Permissions } from "../../../authentication-zitadel/decorators/permissions-auth.decorator";
+import { EnrollCandidatesRequestDto } from "../common/dto/enroll-candidates.request.dto";
+import { MembershipApplicationErrorFilter } from "../common/membership-application-error.filter";
+import { VolunteerCandidateResponseDto } from "./dto/volunteer-candidate.response";
+import { VolunteerMembershipApplicationService } from "./volunteer-membership-application.service";
 
 @Controller("registrations/membership-applications/volunteers")
 @ApiTags("registrations/membership-applications/volunteers")

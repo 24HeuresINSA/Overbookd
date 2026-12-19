@@ -20,9 +20,9 @@
 
 <script lang="ts" setup>
 import type { IProvidePeriod, Period } from "@overbookd/time";
+import type { DisplayableCalendarEvent } from "~/utils/calendar/calendar.organizer";
 import { DayPresenter } from "~/utils/calendar/day.presenter";
 import type { CalendarEvent } from "~/utils/calendar/event";
-import type { DisplayableCalendarEvent } from "~/utils/calendar/calendar.organizer";
 
 defineProps({
   events: {

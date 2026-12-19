@@ -1,4 +1,4 @@
-import { Membership, STAFF, VOLUNTEER } from "../newcomer.js";
+import { Membership, STAFF, VOLUNTEER } from "../newcomer";
 
 export type Candidate = {
   id: number;

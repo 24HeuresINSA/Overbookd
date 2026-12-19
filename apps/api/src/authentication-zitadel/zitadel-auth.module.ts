@@ -1,10 +1,10 @@
 import { Module } from "@nestjs/common";
-import { ZitadelStrategy } from "./zitadel.strategy";
 import { PassportModule } from "@nestjs/passport";
 import {
   ConfigurableModuleClass,
   MODULE_OPTIONS_TOKEN,
 } from "./zitadel-auth.module-definition";
+import { ZitadelStrategy } from "./zitadel.strategy";
 
 @Module({
   imports: [PassportModule],

@@ -1,6 +1,6 @@
 import { SlugifyService } from "@overbookd/slugify";
-import { GearSearchBuilder } from "../catalog/gear/gear-search.builder.js";
-import { InventoryRecord, InventoryRecordSearchOptions } from "./inventory.js";
+import { GearSearchBuilder } from "../catalog/gear/gear-search.builder";
+import { InventoryRecord, InventoryRecordSearchOptions } from "./inventory";
 
 class InventoryRecordSearchBuilder {
   private storageCondition = true;

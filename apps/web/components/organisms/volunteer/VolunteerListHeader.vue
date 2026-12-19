@@ -94,8 +94,8 @@
 <script lang="ts" setup>
 import { AFFECT_VOLUNTEER, MANAGE_USERS } from "@overbookd/permission";
 import type { Team } from "@overbookd/team";
-import { updateQueryParams } from "~/utils/http/url-params.utils";
 import { useDebouncedModel } from "~/composable/useDebouncedModel";
+import { updateQueryParams } from "~/utils/http/url-params.utils";
 import {
   DisplayModeBuilder,
   TROMBINOSCOPE,

@@ -35,7 +35,7 @@
 <script lang="ts" setup>
 import type { CharismaEventParticipation } from "@overbookd/charisma";
 import { formatDate } from "@overbookd/time";
-import { required, min, isNumber, isInteger } from "~/utils/rules/input.rules";
+import { isInteger, isNumber, min, required } from "~/utils/rules/input.rules";
 
 const { participation } = defineProps({
   participation: {

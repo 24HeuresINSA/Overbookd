@@ -7,12 +7,12 @@ import {
   SignageCatalogItem,
 } from "@overbookd/festival-event";
 import { PrepareSignaForm } from "@overbookd/http";
-import { checkMembership } from "../../../../team/team.utils";
-import { CatalogSignages } from "../../common/festival-activity-common.model";
-import { Locations } from "../../../common/repository/locations.prisma";
-import { UpdateSignageRequest } from "./dto/update-signage.request.dto";
 import { SIGNA } from "@overbookd/team-code";
 import { RequestHydratedUser } from "../../../../authentication-zitadel/request-hydrated-user";
+import { checkMembership } from "../../../../team/team.utils";
+import { Locations } from "../../../common/repository/locations.prisma";
+import { CatalogSignages } from "../../common/festival-activity-common.model";
+import { UpdateSignageRequest } from "./dto/update-signage.request.dto";
 
 type LinkSignageToCatalogItem = {
   activityId: FestivalActivity["id"];

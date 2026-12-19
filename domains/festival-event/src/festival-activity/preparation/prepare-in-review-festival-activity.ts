@@ -3,59 +3,7 @@ import {
   REJECTED,
   REVIEWING,
 } from "@overbookd/festival-event-constants";
-import { InitInquiry, Prepare } from "./prepare-festival-activity.js";
-import { ElectricitySupplies } from "./section-aggregates/electricity-supplies.js";
-import { Contractors } from "./section-aggregates/contractors.js";
-import { TimeWindows } from "./section-aggregates/time-windows.js";
-import { IProvidePeriod } from "@overbookd/time";
-import { FestivalActivity, Reviewable } from "../festival-activity.js";
-import { Reviews } from "../../common/review.js";
-import { InquiryOwner } from "../sections/inquiry.js";
-import { InquiryRequest } from "../../common/inquiry-request.js";
-import { ElectricitySupply } from "../sections/supply.js";
-import { Signage } from "../sections/signa.js";
-import { Contractor } from "../sections/in-charge.js";
-import {
-  TimeWindow,
-  readablePeriodFrom,
-  readablePeriodFromId,
-} from "../../common/time-window.js";
-import { Adherent } from "../../common/adherent.js";
-import { isDraft, isRefused } from "../../festival-event.js";
-import { FestivalActivityKeyEvents } from "../festival-activity.event.js";
-import {
-  PrepareGeneralUpdate,
-  PrepareInChargeUpdate,
-  PrepareSignaUpdate,
-  PrepareSupplyUpdate,
-  PrepareContractorCreation,
-  PrepareElectricitySupplyCreation,
-  PrepareElectricitySupplyUpdate,
-  PrepareContractorUpdate,
-  PrepareInquiryRequestCreation,
-  PrepareSignageCreation,
-  PrepareSignageUpdate,
-  LinkInquiryDrive,
-  LinkSignageCatalogItem,
-  PrepareSecurityUpdate,
-  PrepareInquiryRequestRemoving,
-  PrepareInquiryRequestUpdating,
-} from "./prepare-festival-activity.model.js";
-import {
-  FestivalActivityError,
-  FreePassMustBePositive,
-} from "../festival-activity.error.js";
 import { hasAtLeastOneItem } from "@overbookd/list";
-import {
-  AlreadyInitialized,
-  CantRemoveLastRequest,
-  CantRemoveLastTimeWindow,
-  Inquiries,
-  NotYetInitialized,
-} from "./section-aggregates/inquiries.js";
-import { LocationIsRequired, Signages } from "./section-aggregates/signages.js";
-import { isPrivate } from "../sections/general.js";
-import { AlreadyApprovedBy } from "../../common/review.error.js";
 import {
   BARRIERES,
   COMMUNICATION,
@@ -65,6 +13,58 @@ import {
   SECU,
   SIGNA,
 } from "@overbookd/team-code";
+import { IProvidePeriod } from "@overbookd/time";
+import { Adherent } from "../../common/adherent";
+import { InquiryRequest } from "../../common/inquiry-request";
+import { Reviews } from "../../common/review";
+import { AlreadyApprovedBy } from "../../common/review.error";
+import {
+  TimeWindow,
+  readablePeriodFrom,
+  readablePeriodFromId,
+} from "../../common/time-window";
+import { isDraft, isRefused } from "../../festival-event";
+import { FestivalActivity, Reviewable } from "../festival-activity";
+import {
+  FestivalActivityError,
+  FreePassMustBePositive,
+} from "../festival-activity.error";
+import { FestivalActivityKeyEvents } from "../festival-activity.event";
+import { isPrivate } from "../sections/general";
+import { Contractor } from "../sections/in-charge";
+import { InquiryOwner } from "../sections/inquiry";
+import { Signage } from "../sections/signa";
+import { ElectricitySupply } from "../sections/supply";
+import { InitInquiry, Prepare } from "./prepare-festival-activity";
+import {
+  LinkInquiryDrive,
+  LinkSignageCatalogItem,
+  PrepareContractorCreation,
+  PrepareContractorUpdate,
+  PrepareElectricitySupplyCreation,
+  PrepareElectricitySupplyUpdate,
+  PrepareGeneralUpdate,
+  PrepareInChargeUpdate,
+  PrepareInquiryRequestCreation,
+  PrepareInquiryRequestRemoving,
+  PrepareInquiryRequestUpdating,
+  PrepareSecurityUpdate,
+  PrepareSignaUpdate,
+  PrepareSignageCreation,
+  PrepareSignageUpdate,
+  PrepareSupplyUpdate,
+} from "./prepare-festival-activity.model";
+import { Contractors } from "./section-aggregates/contractors";
+import { ElectricitySupplies } from "./section-aggregates/electricity-supplies";
+import {
+  AlreadyInitialized,
+  CantRemoveLastRequest,
+  CantRemoveLastTimeWindow,
+  Inquiries,
+  NotYetInitialized,
+} from "./section-aggregates/inquiries";
+import { LocationIsRequired, Signages } from "./section-aggregates/signages";
+import { TimeWindows } from "./section-aggregates/time-windows";
 
 class IsNotPublicActivity extends FestivalActivityError {
   constructor(missingParts: string[]) {

@@ -1,47 +1,47 @@
 import {
-  Controller,
-  Post,
   Body,
+  Controller,
+  Delete,
   Get,
+  HttpCode,
   Param,
   ParseIntPipe,
-  UseFilters,
-  HttpCode,
-  Delete,
   Patch,
+  Post,
+  UseFilters,
 } from "@nestjs/common";
 import {
   ApiBearerAuth,
-  ApiResponse,
-  ApiParam,
-  ApiTags,
   ApiBody,
-  getSchemaPath,
   ApiExtraModels,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+  getSchemaPath,
 } from "@nestjs/swagger";
-import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
 import {
   MANAGE_SHARED_MEALS,
   OFFER_SHARED_MEAL,
   SHOTGUN_SHARED_MEAL,
 } from "@overbookd/permission";
-import { SharedMealService } from "./shared-meal.service";
-import { OfferMealRequestDto } from "./dto/offer-meal.request.dto";
-import {
-  OnGoingSharedMealResponseDto,
-  PastSharedMealResponseDto,
-} from "./dto/shared-meal.response.dto";
 import {
   Adherent,
   PastSharedMeal,
   SharedMeal,
 } from "@overbookd/personal-account";
-import { MealSharingErrorFilter } from "./filter/meal-sharing.filter";
-import { RecordExpenseRequestDto } from "./dto/record-expense.request.dto";
-import { UpdateMenuRequestDto } from "./dto/update-menu.request.dto";
 import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
-import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
 import { AuthenticatedUser } from "../authentication-zitadel/decorators/authenticated-user.decorator";
+import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
+import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
+import { OfferMealRequestDto } from "./dto/offer-meal.request.dto";
+import { RecordExpenseRequestDto } from "./dto/record-expense.request.dto";
+import {
+  OnGoingSharedMealResponseDto,
+  PastSharedMealResponseDto,
+} from "./dto/shared-meal.response.dto";
+import { UpdateMenuRequestDto } from "./dto/update-menu.request.dto";
+import { MealSharingErrorFilter } from "./filter/meal-sharing.filter";
+import { SharedMealService } from "./shared-meal.service";
 
 @Controller("shared-meals")
 @ApiTags("shared-meals")

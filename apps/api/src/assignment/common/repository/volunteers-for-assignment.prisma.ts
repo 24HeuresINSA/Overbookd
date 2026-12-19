@@ -1,12 +1,12 @@
 import {
   VolunteerForAssignment,
-  VolunteersForAssignmentRepository,
   VolunteerNotFoundError,
+  VolunteersForAssignmentRepository,
 } from "@overbookd/assignment";
-import { PrismaService } from "../../../prisma.service";
+import { IS_NOT_DELETED } from "../../../common/query/not-deleted.query";
 import { SELECT_PERIOD } from "../../../common/query/period.query";
 import { SELECT_TEAM_CODES } from "../../../common/query/user.query";
-import { IS_NOT_DELETED } from "../../../common/query/not-deleted.query";
+import { PrismaService } from "../../../prisma.service";
 
 export class PrismaVolunteersForAssignment implements VolunteersForAssignmentRepository {
   constructor(private readonly prisma: PrismaService) {}

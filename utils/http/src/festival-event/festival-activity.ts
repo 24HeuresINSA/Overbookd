@@ -6,7 +6,7 @@ import {
 } from "@overbookd/festival-event";
 import { Drive } from "@overbookd/festival-event-constants";
 import { IProvidePeriod } from "@overbookd/time";
-import { AddInquiryRequestForm } from "./common.js";
+import { AddInquiryRequestForm } from "./common";
 
 export type PrepareInChargeForm = {
   adherentId?: number;

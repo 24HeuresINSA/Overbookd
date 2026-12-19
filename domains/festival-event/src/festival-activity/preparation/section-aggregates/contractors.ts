@@ -1,10 +1,10 @@
-import { ContractorNotFound } from "../../festival-activity.error.js";
+import { updateItemToList } from "@overbookd/list";
+import { ContractorNotFound } from "../../festival-activity.error";
+import { Contractor } from "../../sections/in-charge";
 import {
   PrepareContractorCreation,
   PrepareContractorUpdate,
-} from "../prepare-festival-activity.model.js";
-import { Contractor } from "../../sections/in-charge.js";
-import { updateItemToList } from "@overbookd/list";
+} from "../prepare-festival-activity.model";
 
 export class Contractors {
   private constructor(private readonly contractors: Contractor[]) {}

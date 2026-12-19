@@ -1,7 +1,7 @@
 import { removeItemAtIndex, updateItemToList } from "@overbookd/list";
-import { CatalogGear, GearLinkedItems, SavedCatalogGear } from "./gear.js";
-import { CatalogGears } from "./gear-manager.js";
-import { GearReferenceCodeGenerator } from "./gear-reference-code.js";
+import { CatalogGear, GearLinkedItems, SavedCatalogGear } from "./gear";
+import { CatalogGears } from "./gear-manager";
+import { GearReferenceCodeGenerator } from "./gear-reference-code";
 
 export const EMPTY_GEAR_LINKED_ITEMS = {
   tasks: [],

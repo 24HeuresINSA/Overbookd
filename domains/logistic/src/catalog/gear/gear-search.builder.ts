@@ -1,5 +1,5 @@
 import { SlugifyService } from "@overbookd/slugify";
-import { CatalogGear } from "./gear.js";
+import { CatalogGear } from "./gear";
 
 export class GearSearchBuilder {
   private ownerCondition = true;

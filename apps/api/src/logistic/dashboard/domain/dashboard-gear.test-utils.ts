@@ -3,14 +3,14 @@ import {
   GearBorrow,
   GearDetails,
 } from "@overbookd/http";
-import {
-  DatabaseDashboardGear,
-  DatabaseActivityInquiry,
-  InventoryRecord,
-  DatabaseTaskInquiry,
-  DatabaseBorrow,
-} from "../repository/dashboard.model";
 import { GearRequirementForCsv } from "../dashboard.service";
+import {
+  DatabaseActivityInquiry,
+  DatabaseBorrow,
+  DatabaseDashboardGear,
+  DatabaseTaskInquiry,
+  InventoryRecord,
+} from "../repository/dashboard.model";
 
 const friday08hto09h = {
   start: new Date("2024-05-17T08:00+02:00"),

@@ -1,4 +1,4 @@
-import { Contributions, IDefineContribution } from "./settle-alerting.js";
+import { Contributions, IDefineContribution } from "./settle-alerting";
 
 export class InMemoryContributions implements Contributions {
   constructor(private readonly contributions: IDefineContribution[]) {}

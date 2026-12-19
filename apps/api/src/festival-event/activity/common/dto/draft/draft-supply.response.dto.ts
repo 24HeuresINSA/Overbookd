@@ -1,7 +1,7 @@
 import { ApiProperty } from "@nestjs/swagger";
 import {
-  FestivalActivityDraft,
   ElectricitySupply,
+  FestivalActivityDraft,
 } from "@overbookd/festival-event";
 import { ElectricitySupplyResponseDto } from "../electricity-supply.response.dto";
 

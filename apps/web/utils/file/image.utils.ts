@@ -1,10 +1,10 @@
-import { encodeAnimation, type WebPAnimationFrame } from "wasm-webp";
 import {
   ANIMATED_MIME_TYPES,
   API_IMAGE_MAX_SIZE,
   JPEG_MIME_TYPE,
   WEBP_MIME_TYPE,
 } from "@overbookd/http";
+import { encodeAnimation, type WebPAnimationFrame } from "wasm-webp";
 
 const MAX_DIMENSION_PX = 2048;
 const MIN_DIMENSION_PX = 32;

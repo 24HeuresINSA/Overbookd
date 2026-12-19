@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest";
 import {
   BARREL,
   DEPOSIT,
   type MyTransaction,
 } from "@overbookd/personal-account";
+import { describe, expect, it } from "vitest";
 import { calculateBalanceByDates } from "./balance.graph";
 
 const deposit: MyTransaction = {

@@ -59,9 +59,9 @@
 
 <script lang="ts" setup>
 import type {
-  IDefineCandidate,
-  IActAsFunnel,
   AssignableVolunteer,
+  IActAsFunnel,
+  IDefineCandidate,
 } from "@overbookd/assignment";
 
 const { candidate, funnel } = defineProps({

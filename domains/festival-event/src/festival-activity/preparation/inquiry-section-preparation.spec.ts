@@ -1,73 +1,73 @@
-import { Duration, EndBeforeStart } from "@overbookd/time";
-import { beforeEach, describe, expect, it } from "vitest";
-import { TimeWindowAlreadyExists } from "../festival-activity.error.js";
-import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory.js";
 import {
-  baladeEnPoney,
-  escapeGame,
-  justDance,
-  pcSecurite,
-  qgOrga,
-  approvedByAllInquiryOwners,
-  approvedByAllInquiryOwnersWithoutRequest,
-  approvedByBarrieres,
-  approvedByBarrieresWithoutRequests,
-  approvedByElec,
-  approvedByElecWithoutRequests,
-  approvedByMatos,
-  approvedByMatosAndBarrieres,
-  approvedByMatosAndBarrieresWithoutRequest,
-  approvedByMatosWithoutRequests,
-  approvedByElecWithNoRequestAtAll,
-  approvedByMatosAndElecWithoutElecRequest,
-  refusedByBarrieresWithMatosApproved,
-  refusedByCommunicationWithMatosApproved,
-  refusedByElecWithoutInquiryApproval,
-} from "./preparation.test-utils.js";
-import { PrepareFestivalActivity } from "./prepare-festival-activity.js";
-import {
-  MAGASIN,
-  LOCAL_24H,
-  PARKING_EIFFEL,
   APPROVED,
+  LOCAL_24H,
+  MAGASIN,
+  PARKING_EIFFEL,
   REFUSED,
   REJECTED,
   RESET_REVIEW,
   REVIEWING,
 } from "@overbookd/festival-event-constants";
-import { readablePeriodFrom } from "../../common/time-window.js";
-import { isDraft } from "../../festival-event.js";
-import {
-  AlreadyInitialized,
-  CantRemoveLastRequest,
-  CantRemoveLastTimeWindow,
-  NotYetInitialized,
-} from "./section-aggregates/inquiries.js";
-import { WithInquiries } from "../sections/inquiry.js";
+import { BARRIERES, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
+import { Duration, EndBeforeStart } from "@overbookd/time";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   AssignDriveInDraft,
   InquiryAlreadyExists,
   InquiryNotFound,
-} from "../../common/inquiry-request.error.js";
+} from "../../common/inquiry-request.error";
+import { AlreadyApprovedBy } from "../../common/review.error";
+import { readablePeriodFrom } from "../../common/time-window";
+import { isDraft } from "../../festival-event";
+import { TimeWindowAlreadyExists } from "../festival-activity.error";
 import {
   cinqGuirlandeLED,
   deuxMarteaux,
   friday11hToFriday15h,
-  noel,
   friday12hToFriday14h,
+  noel,
   quatreHeras,
   quinzeVaubans,
   saturday14hToSaturday18h,
   sunday14hToSunday18h,
   troisTables,
   uneMultiprise3Prises,
-} from "../festival-activity.fake.js";
+} from "../festival-activity.fake";
+import { WithInquiries } from "../sections/inquiry";
+import { InMemoryPrepareFestivalActivityRepository } from "./festival-activities.inmemory";
+import {
+  approvedByAllInquiryOwners,
+  approvedByAllInquiryOwnersWithoutRequest,
+  approvedByBarrieres,
+  approvedByBarrieresWithoutRequests,
+  approvedByElec,
+  approvedByElecWithNoRequestAtAll,
+  approvedByElecWithoutRequests,
+  approvedByMatos,
+  approvedByMatosAndBarrieres,
+  approvedByMatosAndBarrieresWithoutRequest,
+  approvedByMatosAndElecWithoutElecRequest,
+  approvedByMatosWithoutRequests,
+  baladeEnPoney,
+  escapeGame,
+  justDance,
+  pcSecurite,
+  qgOrga,
+  refusedByBarrieresWithMatosApproved,
+  refusedByCommunicationWithMatosApproved,
+  refusedByElecWithoutInquiryApproval,
+} from "./preparation.test-utils";
+import { PrepareFestivalActivity } from "./prepare-festival-activity";
 import {
   PrepareError,
   findInquiryApproversToResetOnTimeWindowsUpdate,
-} from "./prepare-in-review-festival-activity.js";
-import { BARRIERES, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
-import { AlreadyApprovedBy } from "../../common/review.error.js";
+} from "./prepare-in-review-festival-activity";
+import {
+  AlreadyInitialized,
+  CantRemoveLastRequest,
+  CantRemoveLastTimeWindow,
+  NotYetInitialized,
+} from "./section-aggregates/inquiries";
 
 const branleCanisse = {
   slug: "branle-canisse",

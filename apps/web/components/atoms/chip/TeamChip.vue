@@ -31,8 +31,8 @@
 </template>
 
 <script lang="ts" setup>
-import { BDE, PERSONNE } from "@overbookd/team-code";
 import type { Team } from "@overbookd/team";
+import { BDE, PERSONNE } from "@overbookd/team-code";
 
 const { team, size, withName, showHidden, closable, clickable, prefix } =
   defineProps({

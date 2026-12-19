@@ -54,18 +54,18 @@
 </template>
 
 <script lang="ts" setup>
+import type { Team } from "@overbookd/team";
 import {
   BUREAU,
-  HARD,
   CA,
+  CAMION,
+  FEN,
+  HARD,
   SOFT,
   VIEUX,
-  FEN,
-  CAMION,
   VOITURE,
 } from "@overbookd/team-code";
 import { OverDate } from "@overbookd/time";
-import type { Team } from "@overbookd/team";
 import type { UserPersonalData } from "@overbookd/user";
 
 const props = defineProps({

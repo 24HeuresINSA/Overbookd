@@ -1,15 +1,15 @@
+import type { Team } from "@overbookd/team";
+import type { LocationQuery } from "vue-router";
 import {
   stringifyArrayQueryParam,
   stringifyQueryParam,
 } from "~/utils/http/url-params.utils";
-import type { LocationQuery } from "vue-router";
 import {
   EXCLUDED_TEAMS_QUERY_PARAM,
   FRIEND_QUERY_PARAM,
   INCLUDED_TEAMS_QUERY_PARAM,
   SEARCH_VOLUNTEER_QUERY_PARAM,
 } from "./assignment-filters.constant";
-import type { Team } from "@overbookd/team";
 import { isFriendFilterKey, type FriendFilterKey } from "./friend-filter.utils";
 
 export type AssignmentVolunteersFilters = {

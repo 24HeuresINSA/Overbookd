@@ -1,30 +1,30 @@
-import { PrismaClient } from "../src/generated/prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { categoriesAndGears } from "./seeders/gears";
-import { permissions } from "./seeders/permissions";
-import { defaultGeoLocation, signaLocations } from "./seeders/signa-locations";
 import {
   Configuration,
   EVENT_DATE_KEY,
+  FestivalEventStatsConfigValue,
+  LAST_EDITION_FESTIVAL_EVENT_STATS_KEY,
   ORGA_WEEK_DATE_KEY,
   REGISTRATION_FORM_KEY,
-  USEFUL_LINKS_KEY,
-  LAST_EDITION_FESTIVAL_EVENT_STATS_KEY,
-  UsefulLinksConfigValue,
   RegistrationFormConfigValue,
-  FestivalEventStatsConfigValue,
+  USEFUL_LINKS_KEY,
+  UsefulLinksConfigValue,
 } from "@overbookd/configuration";
 import {
-  defaultVolunteerCommitmentPresentation,
   defaultStaffCommitmentPresentation,
+  defaultVolunteerCommitmentPresentation,
 } from "@overbookd/registration";
 import { SlugifyService } from "@overbookd/slugify";
+import { Team } from "@overbookd/team";
+import { CULTURE, HUMAIN, LOG_MATOS } from "@overbookd/team-code";
+import { Duration, OverDate } from "@overbookd/time";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../src/generated/prisma/client";
+import { categoriesAndGears } from "./seeders/gears";
+import { permissions } from "./seeders/permissions";
+import { defaultGeoLocation, signaLocations } from "./seeders/signa-locations";
+import { signages } from "./seeders/signages";
 import { teams } from "./seeders/teams";
 import { userTeamTuples } from "./seeders/users";
-import { signages } from "./seeders/signages";
-import { Team } from "@overbookd/team";
-import { HUMAIN, LOG_MATOS, CULTURE } from "@overbookd/team-code";
-import { Duration, OverDate } from "@overbookd/time";
 
 const url = process.env.DATABASE_URL;
 if (!url) {

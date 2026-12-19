@@ -1,4 +1,3 @@
-import { beforeAll, describe, expect, it } from "vitest";
 import {
   CONDUCTEUR,
   CONFIANCE,
@@ -6,39 +5,40 @@ import {
   PERSONNE,
   VIEUX,
 } from "@overbookd/team-code";
-import { WaitingForVolunteer } from "./startup-funnel.js";
-import { InMemoryPlanning } from "./planning.inmemory.js";
-import { InMemoryAssignments } from "../repositories/assignments.inmemory.js";
+import { beforeAll, describe, expect, it } from "vitest";
+import { Unavailable } from "../../assignment.error";
+import { BreakPeriod } from "../../break-periods/break-periods";
+import { Volunteer } from "../../volunteer";
+import { InMemoryAssignments } from "../repositories/assignments.inmemory";
 import {
-  noel,
-  lea,
-  benevolant,
-  rendreKangoo,
-  ontaine,
-  tatouin,
-  couperDesCarottes,
-  luce,
-  gererLaCaisse,
-  scannerLesBillets,
-  demonterLesJeuxGonflables,
-  nettoyerLeQgCatering,
-  nathan,
-  bruce,
   amanda,
   barmanBarDeLambiance,
+  benevolant,
+  bruce,
   collageParcoursF,
-  rachid,
-  nettoyerEspaceConcessions,
+  couperDesCarottes,
+  demonterLesJeuxGonflables,
+  gererLaCaisse,
+  lea,
+  luce,
   maintenanceToilettes,
-} from "./assign-volunteers-funnel.test-utils.js";
-import { CandidateFactory } from "./candidate.js";
-import { Unavailable } from "../../assignment.error.js";
-import { InMemoryAvailabilities } from "./availabilities.inmemory.js";
-import { InMemoryFriends } from "./friends.inmemory.js";
-import { IActAsFunnel } from "./funnel.js";
-import { BreakPeriods } from "./planning.js";
-import { Volunteer } from "../../volunteer.js";
-import { BreakPeriod } from "../../break-periods/break-periods.js";
+  nathan,
+  nettoyerEspaceConcessions,
+  nettoyerLeQgCatering,
+  noel,
+  ontaine,
+  rachid,
+  rendreKangoo,
+  scannerLesBillets,
+  tatouin,
+} from "./assign-volunteers-funnel.test-utils";
+import { InMemoryAvailabilities } from "./availabilities.inmemory";
+import { CandidateFactory } from "./candidate";
+import { InMemoryFriends } from "./friends.inmemory";
+import { IActAsFunnel } from "./funnel";
+import { BreakPeriods } from "./planning";
+import { InMemoryPlanning } from "./planning.inmemory";
+import { WaitingForVolunteer } from "./startup-funnel";
 
 class InMemoryBreakPeriods implements BreakPeriods {
   constructor(private breakPeriods: Map<Volunteer["id"], BreakPeriod[]>) {}

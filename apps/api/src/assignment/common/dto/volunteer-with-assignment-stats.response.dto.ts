@@ -1,13 +1,13 @@
+import { ApiProperty, IntersectionType } from "@nestjs/swagger";
+import { FriendCount } from "@overbookd/assignment";
+import { Category } from "@overbookd/festival-event-constants";
 import {
   AssignmentStat,
   AssignmentStats,
   VolunteerWithAssignmentStats,
 } from "@overbookd/http";
-import { ApiProperty, IntersectionType } from "@nestjs/swagger";
-import { Category } from "@overbookd/festival-event-constants";
-import { FriendCountResponseDto } from "./friend-count.response.dto";
-import { FriendCount } from "@overbookd/assignment";
 import { UserIdentifierResponseDto } from "../../../common/dto/user-identifier.response.dto";
+import { FriendCountResponseDto } from "./friend-count.response.dto";
 
 class AssignmentStatResponseDto implements AssignmentStat {
   @ApiProperty({

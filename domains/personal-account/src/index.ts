@@ -1,126 +1,127 @@
 // ALERTING
-export { PersonalAccountAlerting } from "./alerting/personal-account-alerting.js";
-export { PersonalAccountAlert } from "./alerting/personal-account-alert.js";
-export type { Adherents } from "./alerting/adherents.js";
+export type { Adherents } from "./alerting/adherents";
+export { PersonalAccountAlert } from "./alerting/personal-account-alert";
 export type {
   IAlertAboutPersonalAccount,
   Summary,
-} from "./alerting/personal-account-alert.js";
+} from "./alerting/personal-account-alert";
+export { PersonalAccountAlerting } from "./alerting/personal-account-alerting";
 
 // TRANSACTION
-export type {
-  MyTransaction,
-  TransactionType,
-  TransferIReceiveTransaction,
-  TransferISendTransaction,
-  MyDepositTransaction,
-  MyBarrelTransaction,
-  MyProvisionsTransaction,
-  MyExternalEventTransaction,
-  MyNegativeInitializationTransaction,
-  MyPositiveInitializationTransaction,
-  TransactionUser,
-  TransactionWithSenderAndReceiver,
-} from "./transaction/transaction.js";
 export {
-  BARREL,
-  DEPOSIT,
-  EXTERNAL_EVENT,
-  PROVISIONS,
-  TRANSFER,
-  SHARED_MEAL,
-  INITIALIZATION,
-  ONE_EURO_IN_CENTS,
-  doIReceive,
-  isCredit,
-  transactionTypes,
-} from "./transaction/transaction.js";
-export { Transfer } from "./transaction/transfer/transfer.js";
-export type {
-  Member,
-  TransferMembers,
-  Transfers,
-  TransferResponse,
-} from "./transaction/transfer/transfer.js";
-export { Payor } from "./transaction/transfer/payor.js";
-export type {
-  CreateTransferForm,
-  TransferForm,
-} from "./transaction/transfer/payor.js";
-export { TransferError } from "./transaction/transfer/transfer.error.js";
-export { SharedMeal as SharedMealPayment } from "./transaction/shared-meal/shared-meal.js";
-export type { SharedMealTransaction } from "./transaction/shared-meal/shared-meal.js";
-export {
-  type CreateDepositForm,
-  type Deposits,
-  type DepositTransaction,
-  type DepositTransactionForm,
-  Deposit,
-} from "./transaction/deposit/deposit.js";
-export {
-  type ExternalEventTransaction,
-  type ExternalEventTransactions,
-  type ExternalEventTransactionForm,
-  type NewExternalEventConsumption,
-  CreateExternalEventTransactions,
-} from "./transaction/external-event/create-external-event-transactions.js";
-export {
+  CreateBarrelTransactions,
   type BarrelTransaction,
   type BarrelTransactionForm,
   type BarrelTransactions,
   type CreateBarrelTransaction,
-  CreateBarrelTransactions,
-} from "./transaction/barrel/create-barrel-transactions.js";
+} from "./transaction/barrel/create-barrel-transactions";
 export {
+  Deposit,
+  type CreateDepositForm,
+  type DepositTransaction,
+  type DepositTransactionForm,
+  type Deposits,
+} from "./transaction/deposit/deposit";
+export {
+  CreateExternalEventTransactions,
+  type ExternalEventTransaction,
+  type ExternalEventTransactionForm,
+  type ExternalEventTransactions,
+  type NewExternalEventConsumption,
+} from "./transaction/external-event/create-external-event-transactions";
+export {
+  CreateProvisionsTransactions,
   type CreateProvisionsTransaction,
   type ProvisionsTransaction,
   type ProvisionsTransactionForm,
   type ProvisionsTransactions,
-  CreateProvisionsTransactions,
-} from "./transaction/provisions/create-provisions-transactions.js";
-export { TransactionError } from "./transaction/transaction.error.js";
+} from "./transaction/provisions/create-provisions-transactions";
+export { SharedMeal as SharedMealPayment } from "./transaction/shared-meal/shared-meal";
+export type { SharedMealTransaction } from "./transaction/shared-meal/shared-meal";
+export {
+  BARREL,
+  DEPOSIT,
+  EXTERNAL_EVENT,
+  INITIALIZATION,
+  ONE_EURO_IN_CENTS,
+  PROVISIONS,
+  SHARED_MEAL,
+  TRANSFER,
+  doIReceive,
+  isCredit,
+  transactionTypes,
+} from "./transaction/transaction";
+export type {
+  MyBarrelTransaction,
+  MyDepositTransaction,
+  MyExternalEventTransaction,
+  MyNegativeInitializationTransaction,
+  MyPositiveInitializationTransaction,
+  MyProvisionsTransaction,
+  MyTransaction,
+  TransactionType,
+  TransactionUser,
+  TransactionWithSenderAndReceiver,
+  TransferIReceiveTransaction,
+  TransferISendTransaction,
+} from "./transaction/transaction";
+export { TransactionError } from "./transaction/transaction.error";
+export { Payor } from "./transaction/transfer/payor";
+export type {
+  CreateTransferForm,
+  TransferForm,
+} from "./transaction/transfer/payor";
+export { Transfer } from "./transaction/transfer/transfer";
+export type {
+  Member,
+  TransferMembers,
+  TransferResponse,
+  Transfers,
+} from "./transaction/transfer/transfer";
+export { TransferError } from "./transaction/transfer/transfer.error";
 
 // BARREL PRICES
+export { DefineBarrelPrice } from "./barrel-prices/define-barrel-price";
 export type {
+  AdjustOpeningDate,
+  AdjustPrice,
   Barrels,
   ConfiguredBarrel,
   NewBarrel,
-  AdjustPrice,
-  AdjustOpeningDate,
-} from "./barrel-prices/define-barrel-price.js";
-export { DefineBarrelPrice } from "./barrel-prices/define-barrel-price.js";
+} from "./barrel-prices/define-barrel-price";
 export {
   BarrelNotConfigured,
   SimilarBarrelExist,
-} from "./barrel-prices/define-barrel-price.error.js";
+} from "./barrel-prices/define-barrel-price.error";
 
 // MEAL SHARING
-export { MealSharing, SOIR, MIDI } from "./meal-sharing/meal-sharing.js";
+export type { Adherent, Shotgun } from "./meal-sharing/adherent";
+export { MIDI, MealSharing, SOIR } from "./meal-sharing/meal-sharing";
 export type {
   MealDate,
-  Moment,
   Adherents as MealsAdherents,
-  SharedMeals,
+  Moment,
   SharedMealBuilder,
   SharedMealCreation,
-} from "./meal-sharing/meal-sharing.js";
-export type {
-  SharedMeal,
-  OnGoingSharedMeal,
-  PastSharedMeal,
-  AboutMeal,
-  Expense,
-  RecordExpense,
-} from "./meal-sharing/meals.model.js";
-export { isOnGoingMeal, isPastMeal } from "./meal-sharing/meals.model.js";
+  SharedMeals,
+} from "./meal-sharing/meal-sharing";
+export { MealSharingError } from "./meal-sharing/meal-sharing.error";
 export {
   MAX_PORTIONS_PER_GUEST,
   MAX_SHARED_MEAL_EXPENSE_AMOUNT,
-} from "./meal-sharing/meals.model.js";
-export type { Adherent, Shotgun } from "./meal-sharing/adherent.js";
-export { MealSharingError } from "./meal-sharing/meal-sharing.error.js";
-export { PastSharedMealBuilder } from "./meal-sharing/past-shared-meal.builder.js";
-export { OnGoingSharedMealBuilder } from "./meal-sharing/on-going-shared-meal.builder.js";
+  isOnGoingMeal,
+  isPastMeal,
+} from "./meal-sharing/meals.model";
+export type {
+  AboutMeal,
+  Expense,
+  OnGoingSharedMeal,
+  PastSharedMeal,
+  RecordExpense,
+  SharedMeal,
+} from "./meal-sharing/meals.model";
+export { OnGoingSharedMealBuilder } from "./meal-sharing/on-going-shared-meal.builder";
+export { PastSharedMealBuilder } from "./meal-sharing/past-shared-meal.builder";
 
 // BALANCE
-export { Balance, type TransactionsForBalance } from "./balance/balance.js";
+export { Balance, type TransactionsForBalance } from "./balance/balance";

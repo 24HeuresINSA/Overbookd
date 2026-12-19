@@ -101,20 +101,20 @@
 </template>
 
 <script lang="ts" setup>
+import { Money } from "@overbookd/money";
 import {
   type MyTransaction,
   type TransactionType,
   isCredit,
 } from "@overbookd/personal-account";
 import { formatDateWithExplicitMonthAndDay } from "@overbookd/time";
-import { Money } from "@overbookd/money";
 import { useElementSize } from "@vueuse/core";
 import {
+  byMostRecent,
+  formatAmount,
   getTransactionIcon,
   getTransactionTypeLabel,
-  formatAmount,
   getTransferMessage,
-  byMostRecent,
 } from "~/utils/transaction/transaction.utils";
 
 type TransactionMonth = {

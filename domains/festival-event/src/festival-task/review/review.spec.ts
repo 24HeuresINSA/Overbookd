@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it } from "vitest";
 import {
   APPROVED,
   IN_REVIEW,
+  LOCAL_24H,
+  MAGASIN,
   NOT_ASKING_TO_REVIEW,
   REFUSED,
   REJECTED,
@@ -9,13 +10,20 @@ import {
   VALIDATED,
   WILL_NOT_REVIEW,
 } from "@overbookd/festival-event-constants";
+import { HUMAIN, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
+import { beforeEach, describe, expect, it } from "vitest";
+import { Approval, Reviewer, getNameFromReviewer } from "../../common/review";
 import {
-  deuxTables,
-  troisMarteaux,
-  george,
-  lea,
-  noel,
-} from "../festival-task.test-util.js";
+  AlreadyApproved,
+  NotAskingToReview,
+  ShouldAssignDrive,
+} from "../../common/review.error";
+import { isDraft } from "../../festival-event";
+import {
+  CannotIgnoreFestivalTask,
+  CannotIgnoreFestivalTaskWithInquiryRequests,
+} from "../festival-task.error";
+import { getFactory } from "../festival-task.factory";
 import {
   approvedByHumainAndElecRejectedByMatos,
   approvedByHumainAndMatos,
@@ -26,28 +34,19 @@ import {
   rejectedByElec,
   serveWaterOnJustDance,
   uninstallPreventionVillage,
-} from "../festival-task.fake.js";
+} from "../festival-task.fake";
 import {
-  Approval,
-  Reviewer,
-  getNameFromReviewer,
-} from "../../common/review.js";
-import { NotAskingToReview } from "../../common/review.error.js";
-import { Review } from "./review.js";
-import { InMemoryFestivalTasksForReview } from "./festival-tasks-for-review.inmemory.js";
-import { FestivalTaskTranslator } from "../volunteer-conflicts.js";
-import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory.js";
-import { LOCAL_24H, MAGASIN } from "@overbookd/festival-event-constants";
-import { getFactory } from "../festival-task.factory.js";
-import { ShouldAssignDrive } from "../../common/review.error.js";
-import { AlreadyApproved } from "../../common/review.error.js";
-import {
-  CannotIgnoreFestivalTask,
-  CannotIgnoreFestivalTaskWithInquiryRequests,
-} from "../festival-task.error.js";
-import { PrepareFestivalTask } from "../prepare/prepare.js";
-import { isDraft } from "../../festival-event.js";
-import { HUMAIN, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
+  deuxTables,
+  george,
+  lea,
+  noel,
+  troisMarteaux,
+} from "../festival-task.test-util";
+import { PrepareFestivalTask } from "../prepare/prepare";
+import { FestivalTaskTranslator } from "../volunteer-conflicts";
+import { InMemoryVolunteerConflicts } from "../volunteer-conflicts.inmemory";
+import { InMemoryFestivalTasksForReview } from "./festival-tasks-for-review.inmemory";
+import { Review } from "./review";
 
 const factory = getFactory();
 

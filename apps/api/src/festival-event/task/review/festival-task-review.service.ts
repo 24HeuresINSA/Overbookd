@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { FestivalTask as FestivalTaskEvents } from "@overbookd/domain-events";
 import {
   AskForReviewTask,
   Categorize,
@@ -9,17 +10,16 @@ import {
   PrepareFestivalTask,
   ReviewTask,
 } from "@overbookd/festival-event";
-import { FestivalTask as FestivalTaskEvents } from "@overbookd/domain-events";
 import {
   PublishFeedbackForm,
   ReviewApproval,
   ReviewIgnoreTask,
   ReviewRejection,
 } from "@overbookd/http";
-import { Adherents } from "../common/festival-task-common.model";
+import { RequestHydratedUser } from "../../../authentication-zitadel/request-hydrated-user";
 import { DomainEventService } from "../../../domain-event/domain-event.service";
 import { checkMembership } from "../../../team/team.utils";
-import { RequestHydratedUser } from "../../../authentication-zitadel/request-hydrated-user";
+import { Adherents } from "../common/festival-task-common.model";
 
 type UseCases = {
   prepare: Readonly<PrepareFestivalTask>;

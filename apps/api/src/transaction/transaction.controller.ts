@@ -1,15 +1,14 @@
 import {
   Body,
   Controller,
-  Get,
-  Param,
-  Post,
   Delete,
-  ParseIntPipe,
+  Get,
   HttpCode,
+  Param,
+  ParseIntPipe,
+  Post,
   UseFilters,
 } from "@nestjs/common";
-import { TransactionService } from "./transaction.service";
 import {
   ApiBearerAuth,
   ApiBody,
@@ -18,18 +17,23 @@ import {
   ApiTags,
   getSchemaPath,
 } from "@nestjs/swagger";
-import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
-import { TransactionResponseDto } from "./dto/transaction.response.dto";
 import {
   HAVE_PERSONAL_ACCOUNT,
   MANAGE_PERSONAL_ACCOUNTS,
 } from "@overbookd/permission";
-import { TransferService } from "./transfer.service";
 import {
   CreateTransferForm,
   MyTransaction,
   TransactionWithSenderAndReceiver,
 } from "@overbookd/personal-account";
+import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
+import { AuthenticatedUser } from "../authentication-zitadel/decorators/authenticated-user.decorator";
+import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
+import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
+import { CreateBarrelTransactionsRequestDto } from "./dto/create-barrel-transactions.request.dto";
+import { CreateDepositRequestDto } from "./dto/create-deposit.request.dto";
+import { CreateExternalEventTransactionsRequestDto } from "./dto/create-external-event-transactions.request.dto";
+import { CreateProvisionsTransactionsRequestDto } from "./dto/create-provisions-transactions.request.dto";
 import { CreateTransferRequestDto } from "./dto/create-transfer.request.dto";
 import {
   MyBarrelTransactionResponseDto,
@@ -41,14 +45,10 @@ import {
   TransferIReceiveTransactionResponseDto,
   TransferISendTransactionResponseDto,
 } from "./dto/my-transaction.response.dto";
+import { TransactionResponseDto } from "./dto/transaction.response.dto";
 import { TransactionErrorFilter } from "./transaction-error.filter";
-import { CreateDepositRequestDto } from "./dto/create-deposit.request.dto";
-import { CreateBarrelTransactionsRequestDto } from "./dto/create-barrel-transactions.request.dto";
-import { CreateProvisionsTransactionsRequestDto } from "./dto/create-provisions-transactions.request.dto";
-import { CreateExternalEventTransactionsRequestDto } from "./dto/create-external-event-transactions.request.dto";
-import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
-import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
-import { AuthenticatedUser } from "../authentication-zitadel/decorators/authenticated-user.decorator";
+import { TransactionService } from "./transaction.service";
+import { TransferService } from "./transfer.service";
 
 @Controller("transactions")
 @ApiTags("transactions")

@@ -1,10 +1,10 @@
 import {
   canReadConfiguration,
   EVENT_DATE_KEY,
+  LAST_EDITION_FESTIVAL_EVENT_STATS_KEY,
   ORGA_WEEK_DATE_KEY,
   REGISTRATION_FORM_KEY,
   USEFUL_LINKS_KEY,
-  LAST_EDITION_FESTIVAL_EVENT_STATS_KEY,
   type Configuration,
   type FestivalEventStatsConfigValue,
   type RegistrationFormConfigValue,
@@ -12,8 +12,8 @@ import {
 } from "@overbookd/configuration";
 import { updateItemToList } from "@overbookd/list";
 import {
-  defaultVolunteerCommitmentPresentation,
   defaultStaffCommitmentPresentation,
+  defaultVolunteerCommitmentPresentation,
 } from "@overbookd/registration";
 import { Duration, OverDate } from "@overbookd/time";
 import { ConfigurationRepository } from "~/repositories/configuration.repository";

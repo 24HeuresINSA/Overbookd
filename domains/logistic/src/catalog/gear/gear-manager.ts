@@ -1,8 +1,8 @@
 import { SlugifyService } from "@overbookd/slugify";
-import { CatalogGear, GearLinkedItems, SavedCatalogGear } from "./gear";
-import { CatalogCategory } from "../category/category";
 import { GearNotFound } from "../../logistic.error";
 import { GearAlreadyExists, GearHasLinkedItems } from "../catalog.error";
+import { CatalogCategory } from "../category/category";
+import { CatalogGear, GearLinkedItems, SavedCatalogGear } from "./gear";
 
 type CatalogGearToAdd = {
   name: string;

@@ -1,7 +1,7 @@
 import { updateItemToList } from "@overbookd/list";
-import { ReviewableWithoutConflicts } from "../volunteer-conflicts.js";
-import { FestivalTaskNotFound } from "../festival-task.error.js";
-import { FestivalTasksForReview } from "./review.js";
+import { FestivalTaskNotFound } from "../festival-task.error";
+import { ReviewableWithoutConflicts } from "../volunteer-conflicts";
+import { FestivalTasksForReview } from "./review";
 
 export class InMemoryFestivalTasksForReview implements FestivalTasksForReview {
   constructor(private tasks: ReviewableWithoutConflicts[]) {}

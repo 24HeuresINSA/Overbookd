@@ -1,98 +1,98 @@
+export { AssignTaskToVolunteer } from "./assign-task-to-volunteer/assign-task-to-volunteer";
 export type {
-  Volunteers,
-  VolunteerWithAssignments,
-  VolunteerWithAssignmentDuration,
-} from "./assign-volunteer-to-task/assign-volunteer-to-task.js";
-export { AssignVolunteerToTask } from "./assign-volunteer-to-task/assign-volunteer-to-task.js";
-export type {
-  Tasks,
   AssignableVolunteers,
   AssignmentSpecification,
-} from "./assign-task-to-volunteer/assign-task-to-volunteer.js";
-export type {
-  Assignee,
-  TeamMemberForDetails,
-  Assignment,
-  AssignmentIdentifier,
-  AssignmentTeam,
-  AssignmentSummary,
-  BaseAssigneeForDetails,
-  TeamDemanded,
-  TeamMember,
-  AssignmentWithDetails,
-  AssigneeForDetails,
-  NamelyDemandedForDetails,
-} from "./assign-task-to-volunteer/assignment.js";
-export {
-  isTeamMember,
-  isWithDetails,
-} from "./assign-task-to-volunteer/assignment.js";
-export type {
-  Task,
-  TaskForAssignment,
-  TaskCategorized,
-  TaskCategorizedForPlanning,
-  TaskIdentifier,
-  TaskWithAssignmentsSummary,
-} from "./assign-task-to-volunteer/task.js";
+  Tasks,
+} from "./assign-task-to-volunteer/assign-task-to-volunteer";
 export type {
   AssignableVolunteer,
   StoredAssignableVolunteer,
-} from "./assign-task-to-volunteer/assignable-volunteer.js";
-export { AssignTaskToVolunteer } from "./assign-task-to-volunteer/assign-task-to-volunteer.js";
+} from "./assign-task-to-volunteer/assignable-volunteer";
+export {
+  isTeamMember,
+  isWithDetails,
+} from "./assign-task-to-volunteer/assignment";
+export type {
+  Assignee,
+  AssigneeForDetails,
+  Assignment,
+  AssignmentIdentifier,
+  AssignmentSummary,
+  AssignmentTeam,
+  AssignmentWithDetails,
+  BaseAssigneeForDetails,
+  NamelyDemandedForDetails,
+  TeamDemanded,
+  TeamMember,
+  TeamMemberForDetails,
+} from "./assign-task-to-volunteer/assignment";
+export {
+  Candidate,
+  CandidateFactory,
+} from "./assign-task-to-volunteer/funnel/candidate";
+export type {
+  CandidateFulfillingDemand,
+  IDefineCandidate,
+} from "./assign-task-to-volunteer/funnel/candidate";
+export type {
+  BreakPeriods as AssignmentBreakPeriods,
+  AssignmentEvent,
+  Availabilities,
+  Friends,
+  Planning,
+  PlanningEvent,
+  PlanningEventTask,
+} from "./assign-task-to-volunteer/funnel/planning";
+export type {
+  Task,
+  TaskCategorized,
+  TaskCategorizedForPlanning,
+  TaskForAssignment,
+  TaskIdentifier,
+  TaskWithAssignmentsSummary,
+} from "./assign-task-to-volunteer/task";
+export { AssignVolunteerToTask } from "./assign-volunteer-to-task/assign-volunteer-to-task";
+export type {
+  VolunteerWithAssignmentDuration,
+  VolunteerWithAssignments,
+  Volunteers,
+} from "./assign-volunteer-to-task/assign-volunteer-to-task";
 export {
   AssignmentError,
   TaskNotFoundError,
   VolunteerNotFoundError,
-} from "./assignment.error.js";
-export {
-  Candidate,
-  CandidateFactory,
-} from "./assign-task-to-volunteer/funnel/candidate.js";
-export type {
-  IDefineCandidate,
-  CandidateFulfillingDemand,
-} from "./assign-task-to-volunteer/funnel/candidate.js";
-export type {
-  Planning,
-  PlanningEvent,
-  AssignmentEvent,
-  PlanningEventTask,
-  Availabilities,
-  Friends,
-  BreakPeriods as AssignmentBreakPeriods,
-} from "./assign-task-to-volunteer/funnel/planning.js";
+} from "./assignment.error";
 
-export type {
-  Assignments,
-  VolunteersForAssignment,
-} from "./assign-task-to-volunteer/repositories/assignments.js";
-export type {
-  VolunteerForAssignment,
-  VolunteersForAssignmentRepository,
-} from "./assign-task-to-volunteer/repositories/volunteers-for-assignment.js";
-export { Assign } from "./assign-task-to-volunteer/assign.js";
-export { Unassign } from "./assign-task-to-volunteer/unassign.js";
-export {
-  isAssignableOn,
-  assertCanBeAssignedOn,
-} from "./assign-task-to-volunteer/assignable-on-period.js";
-export { AssignWholeTeam } from "./assign-task-to-volunteer/assign-whole-team/assign-whole-team.js";
+export { Assign } from "./assign-task-to-volunteer/assign";
+export { AssignWholeTeam } from "./assign-task-to-volunteer/assign-whole-team/assign-whole-team";
 export type {
   AssignmentIdentifierWithTeam,
   TeamAssignments,
-} from "./assign-task-to-volunteer/assign-whole-team/assign-whole-team.js";
-export { countAssigneesInTeam } from "./count-assignees-in-team.js";
-export { groupAssigneesByPeriod } from "./assignees-by-period.js";
-export { AssignVolunteerFunnel } from "./assign-task-to-volunteer/funnel/assign-volunteer-funnel.js";
-export { ReadyToStart } from "./assign-task-to-volunteer/funnel/startup-funnel.js";
-export type { IActAsFunnel } from "./assign-task-to-volunteer/funnel/funnel.js";
-export { retrieveImplicitTeams, extendOneOfTeams } from "./candidate-teams.js";
-export { BreakPeriods } from "./break-periods/break-periods.js";
+} from "./assign-task-to-volunteer/assign-whole-team/assign-whole-team";
+export {
+  assertCanBeAssignedOn,
+  isAssignableOn,
+} from "./assign-task-to-volunteer/assignable-on-period";
+export { AssignVolunteerFunnel } from "./assign-task-to-volunteer/funnel/assign-volunteer-funnel";
+export type { IActAsFunnel } from "./assign-task-to-volunteer/funnel/funnel";
+export { ReadyToStart } from "./assign-task-to-volunteer/funnel/startup-funnel";
 export type {
-  Breaks,
-  BreakPeriod,
+  Assignments,
+  VolunteersForAssignment,
+} from "./assign-task-to-volunteer/repositories/assignments";
+export type {
+  VolunteerForAssignment,
+  VolunteersForAssignmentRepository,
+} from "./assign-task-to-volunteer/repositories/volunteers-for-assignment";
+export { Unassign } from "./assign-task-to-volunteer/unassign";
+export { groupAssigneesByPeriod } from "./assignees-by-period";
+export { BreakPeriods } from "./break-periods/break-periods";
+export type {
   BreakDefinition,
   BreakIdentifier,
-} from "./break-periods/break-periods.js";
-export type { FriendCount } from "./friends.js";
+  BreakPeriod,
+  Breaks,
+} from "./break-periods/break-periods";
+export { extendOneOfTeams, retrieveImplicitTeams } from "./candidate-teams";
+export { countAssigneesInTeam } from "./count-assignees-in-team";
+export type { FriendCount } from "./friends";

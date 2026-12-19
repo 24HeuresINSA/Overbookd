@@ -1,29 +1,29 @@
 import {
-  UseFilters,
-  Controller,
   Body,
+  Controller,
   Param,
   ParseIntPipe,
   Patch,
+  UseFilters,
 } from "@nestjs/common";
 import {
   ApiBearerAuth,
-  ApiTags,
   ApiBody,
   ApiParam,
   ApiResponse,
+  ApiTags,
   getSchemaPath,
 } from "@nestjs/swagger";
-import { GeneralSectionService } from "./general-section.service";
-import { FestivalTaskErrorFilter } from "../../common/festival-task-error.filter";
-import { DraftFestivalTaskResponseDto } from "../../common/dto/draft/draft-festival-task.response.dto";
-import { WRITE_FT } from "@overbookd/permission";
-import { Permissions } from "../../../../authentication-zitadel/decorators/permissions-auth.decorator";
 import { FestivalTask } from "@overbookd/festival-event";
-import { GeneralTaskRequestDto } from "./dto/update-general.request.dto";
-import { FestivalEventErrorFilter } from "../../../common/festival-event-error.filter";
-import { InReviewFestivalTaskResponseDto } from "../../common/dto/reviewable/reviewable-festival-task.response.dto";
+import { WRITE_FT } from "@overbookd/permission";
 import { ApiSwaggerResponse } from "../../../../api-swagger-response.decorator";
+import { Permissions } from "../../../../authentication-zitadel/decorators/permissions-auth.decorator";
+import { FestivalEventErrorFilter } from "../../../common/festival-event-error.filter";
+import { DraftFestivalTaskResponseDto } from "../../common/dto/draft/draft-festival-task.response.dto";
+import { InReviewFestivalTaskResponseDto } from "../../common/dto/reviewable/reviewable-festival-task.response.dto";
+import { FestivalTaskErrorFilter } from "../../common/festival-task-error.filter";
+import { GeneralTaskRequestDto } from "./dto/update-general.request.dto";
+import { GeneralSectionService } from "./general-section.service";
 
 @Controller("festival-tasks")
 @ApiTags("festival-tasks")

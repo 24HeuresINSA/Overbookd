@@ -138,16 +138,16 @@
 
 <script lang="ts" setup>
 import type {
-  Mobilization,
-  UpdateMobilization,
-  TeamMobilization,
-  Volunteer,
   FestivalTaskWithConflicts,
+  Mobilization,
+  TeamMobilization,
+  UpdateMobilization,
+  Volunteer,
 } from "@overbookd/festival-event";
-import { formatDateWithMinutes } from "@overbookd/time";
 import type { AddMobilizationForm } from "@overbookd/http";
-import type { TableHeaders } from "~/utils/vuetify/component-props";
+import { formatDateWithMinutes } from "@overbookd/time";
 import { formatTeamCount } from "~/utils/assignment/assignment-team";
+import type { TableHeaders } from "~/utils/vuetify/component-props";
 
 const ftStore = useFestivalTaskStore();
 const layoutStore = useLayoutStore();

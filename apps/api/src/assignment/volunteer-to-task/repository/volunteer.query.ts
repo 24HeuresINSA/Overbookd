@@ -1,11 +1,11 @@
 import { IProvidePeriod } from "@overbookd/time";
+import { SELECT_PERIOD } from "../../../common/query/period.query";
+import { SELECT_USER_IDENTIFIER } from "../../../common/query/user.query";
+import { IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER } from "../../../user/user.query";
 import {
   DatabaseFriendCount,
   SELECT_USER_FRIENDS_FOR_COUNT,
 } from "../../common/repository/friend.query";
-import { SELECT_PERIOD } from "../../../common/query/period.query";
-import { SELECT_USER_IDENTIFIER } from "../../../common/query/user.query";
-import { IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER } from "../../../user/user.query";
 import {
   DatabaseVolunteer,
   SELECT_VOLUNTEER,

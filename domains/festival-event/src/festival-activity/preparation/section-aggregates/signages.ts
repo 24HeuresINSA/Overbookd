@@ -1,16 +1,16 @@
+import { updateItemToList } from "@overbookd/list";
 import { SlugifyService } from "@overbookd/slugify";
-import { Signage } from "../../sections/signa.js";
 import {
   FestivalActivityError,
   SignageAlreadyExists,
   SignageNotFound,
-} from "../../festival-activity.error.js";
+} from "../../festival-activity.error";
+import { Signage } from "../../sections/signa";
 import {
   LinkSignageCatalogItem,
   PrepareSignageCreation,
   PrepareSignageUpdate,
-} from "../prepare-festival-activity.model.js";
-import { updateItemToList } from "@overbookd/list";
+} from "../prepare-festival-activity.model";
 
 export class LocationIsRequired extends FestivalActivityError {
   constructor() {

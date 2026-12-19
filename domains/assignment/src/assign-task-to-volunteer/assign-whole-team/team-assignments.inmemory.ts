@@ -1,15 +1,11 @@
+import { ALL_TEAM_MEMBERS } from "@overbookd/festival-event-constants";
 import { updateItemToList } from "@overbookd/list";
-import {
-  Assignment,
-  AssignmentIdentifier,
-  isTeamMember,
-} from "../assignment.js";
+import { Volunteer } from "../../volunteer";
+import { Assignment, AssignmentIdentifier, isTeamMember } from "../assignment";
 import {
   AssignmentIdentifierWithTeam,
   TeamAssignments,
-} from "./assign-whole-team.js";
-import { Volunteer } from "../../volunteer.js";
-import { ALL_TEAM_MEMBERS } from "@overbookd/festival-event-constants";
+} from "./assign-whole-team";
 
 export class InMemoryTeamAssignments implements TeamAssignments {
   constructor(

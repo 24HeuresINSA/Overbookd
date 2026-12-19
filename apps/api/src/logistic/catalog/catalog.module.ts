@@ -1,20 +1,20 @@
 import { Module } from "@nestjs/common";
-import { CatalogGearService } from "./gear/gear.service";
-import { CatalogCategoryService } from "./category/category.service";
-import { CategoryController } from "./category/category.controller";
-import { CatalogGearController } from "./gear/gear.controller";
-import { PrismaService } from "../../prisma.service";
-import { PrismaCatalogGears } from "./gear/repositories/catalog-gears.prisma";
-import { PrismaCatalogTeams } from "./category/repositories/catalog-teams.prisma";
 import {
   CatalogCategoryManager,
   CatalogGearManager,
 } from "@overbookd/logistic";
-import { PrismaFindCatalogCategories } from "./gear/repositories/find-catalog-categories.prisma";
-import { PrismaCatalogCategories } from "./category/repositories/catalog-categories.prisma";
-import { PrismaSearchGears } from "../common/search-gears.prisma";
-import { SearchGears } from "../common/search-gears";
 import { PrismaModule } from "../../prisma.module";
+import { PrismaService } from "../../prisma.service";
+import { SearchGears } from "../common/search-gears";
+import { PrismaSearchGears } from "../common/search-gears.prisma";
+import { CategoryController } from "./category/category.controller";
+import { CatalogCategoryService } from "./category/category.service";
+import { PrismaCatalogCategories } from "./category/repositories/catalog-categories.prisma";
+import { PrismaCatalogTeams } from "./category/repositories/catalog-teams.prisma";
+import { CatalogGearController } from "./gear/gear.controller";
+import { CatalogGearService } from "./gear/gear.service";
+import { PrismaCatalogGears } from "./gear/repositories/catalog-gears.prisma";
+import { PrismaFindCatalogCategories } from "./gear/repositories/find-catalog-categories.prisma";
 
 @Module({
   providers: [

@@ -1,11 +1,11 @@
-import type { Adherent, Shotgun } from "./adherent.js";
-import { Shotguns } from "./adherent.js";
-import type { PastSharedMeal, AboutMeal, Expense } from "./meals.model.js";
+import type { Adherent, Shotgun } from "./adherent";
+import { Shotguns } from "./adherent";
+import { SharedMealBuilder } from "./meal-sharing";
 import {
   MealSharingError,
   RecordExpenseOnPastMeal,
-} from "./meal-sharing.error.js";
-import { SharedMealBuilder } from "./meal-sharing.js";
+} from "./meal-sharing.error";
+import type { AboutMeal, Expense, PastSharedMeal } from "./meals.model";
 
 export const ADD_PORTION_PAST_MEAL_ERROR =
   "Ce repas partagé a été cloturé, il n'est plus possible de shotgun une portion";

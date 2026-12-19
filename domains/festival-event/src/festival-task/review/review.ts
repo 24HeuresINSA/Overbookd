@@ -8,27 +8,27 @@ import {
   VALIDATED,
   WILL_NOT_REVIEW,
 } from "@overbookd/festival-event-constants";
-import { FestivalTask, Validated } from "../festival-task.js";
-import { Approval, Rejection, Reviewer } from "../../common/review.js";
-import { FestivalTaskKeyEvents } from "../festival-task.event.js";
+import { HUMAIN, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
+import { Approval, Rejection, Reviewer } from "../../common/review";
+import {
+  AlreadyApproved,
+  NotAskingToReview,
+  ShouldAssignDrive,
+} from "../../common/review.error";
+import { FestivalTask, Validated } from "../festival-task";
+import {
+  CannotIgnoreFestivalTask,
+  CannotIgnoreFestivalTaskWithInquiryRequests,
+  FestivalTaskNotFound,
+} from "../festival-task.error";
+import { FestivalTaskKeyEvents } from "../festival-task.event";
 import {
   FestivalTaskTranslator,
   RefusedWithConflicts,
   RefusedWithoutConflicts,
   ReviewableWithoutConflicts,
   ValidatedWithoutConflicts,
-} from "../volunteer-conflicts.js";
-import {
-  CannotIgnoreFestivalTask,
-  CannotIgnoreFestivalTaskWithInquiryRequests,
-  FestivalTaskNotFound,
-} from "../festival-task.error.js";
-import {
-  AlreadyApproved,
-  NotAskingToReview,
-  ShouldAssignDrive,
-} from "../../common/review.error.js";
-import { HUMAIN, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
+} from "../volunteer-conflicts";
 
 export type FestivalTasksForReview = {
   findById(

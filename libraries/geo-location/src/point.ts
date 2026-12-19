@@ -1,10 +1,5 @@
-import { distanceBetweenPoints } from "./distance.js";
-import {
-  Coordinate,
-  ManageLocation,
-  POINT,
-  PointLocation,
-} from "./location.js";
+import { distanceBetweenPoints } from "./distance";
+import { Coordinate, ManageLocation, POINT, PointLocation } from "./location";
 
 export class Point implements PointLocation, ManageLocation {
   private constructor(private _coordinates: Coordinate) {}

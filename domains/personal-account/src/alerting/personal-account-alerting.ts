@@ -1,5 +1,5 @@
-import { Adherents } from "./adherents.js";
-import { InDebtAlert } from "./in-debt-alert.js";
+import { Adherents } from "./adherents";
+import { InDebtAlert } from "./in-debt-alert";
 
 export class PersonalAccountAlerting {
   constructor(private readonly adherents: Adherents) {}

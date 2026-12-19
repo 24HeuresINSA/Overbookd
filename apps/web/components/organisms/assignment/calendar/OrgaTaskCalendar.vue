@@ -30,11 +30,6 @@
 </template>
 
 <script lang="ts" setup>
-import type { IProvidePeriod, Period } from "@overbookd/time";
-import {
-  createCalendarEvent,
-  type CalendarEvent,
-} from "~/utils/calendar/event";
 import type {
   AssignmentEvent,
   VolunteerWithAssignmentDuration,
@@ -44,16 +39,21 @@ import type {
   AssignmentSummaryWithTask,
   PlanningTask,
 } from "@overbookd/http";
-import { getColorByStatus } from "~/domain/common/status-color";
+import type { IProvidePeriod, Period } from "@overbookd/time";
+import { buildUserNameWithNickname } from "@overbookd/user";
+import { FT_URL } from "@overbookd/web-page";
 import {
+  isBreakEvent,
   toCalendarBreak,
   type BreakEvent,
-  isBreakEvent,
 } from "~/domain/common/break-events";
-import { buildUserNameWithNickname } from "@overbookd/user";
+import { getColorByStatus } from "~/domain/common/status-color";
 import type { CalendarEventWithIdentifier } from "~/utils/assignment/calendar-event";
-import { FT_URL } from "@overbookd/web-page";
 import type { SelectableCategory } from "~/utils/assignment/task-category";
+import {
+  createCalendarEvent,
+  type CalendarEvent,
+} from "~/utils/calendar/event";
 import {
   getAssignmentColor,
   shouldBeHighlighted,

@@ -1,12 +1,12 @@
+import type { CatalogGearForm } from "@overbookd/http";
 import type {
-  CategoryForm,
-  CategorySearchOptions,
-  CatalogGear,
-  GearSearchOptions,
   CatalogCategory,
   CatalogCategoryTree,
+  CatalogGear,
+  CategoryForm,
+  CategorySearchOptions,
+  GearSearchOptions,
 } from "@overbookd/logistic";
-import type { CatalogGearForm } from "@overbookd/http";
 import { HttpClient } from "~/utils/http/http-client";
 
 export class GearsRepository {

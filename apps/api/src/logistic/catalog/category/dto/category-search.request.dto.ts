@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsOptional, IsString, MinLength } from "class-validator";
 import { CategorySearchOptions } from "@overbookd/logistic";
+import { IsOptional, IsString, MinLength } from "class-validator";
 
 export class CategorySearchRequestDto implements CategorySearchOptions {
   @ApiProperty({

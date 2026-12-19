@@ -1,5 +1,5 @@
-import { Adherent } from "./adherent.js";
-import { MAX_PORTIONS_PER_GUEST, SharedMeal } from "./meals.model.js";
+import { Adherent } from "./adherent";
+import { MAX_PORTIONS_PER_GUEST, SharedMeal } from "./meals.model";
 
 export class MealSharingError extends Error {}
 

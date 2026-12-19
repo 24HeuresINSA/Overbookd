@@ -5,29 +5,6 @@ import {
   REJECTED,
   VALIDATED,
 } from "@overbookd/festival-event-constants";
-import { FestivalActivity, Refused, Reviewable } from "../festival-activity.js";
-import {
-  isValidatedReviews,
-  Reviews,
-  isRefusedReviews,
-  Reviewer,
-  Rejection,
-} from "../../common/review.js";
-import { FestivalActivityNotFound } from "../festival-activity.error.js";
-import { InquiryOwner } from "../sections/inquiry.js";
-import {
-  InDraft,
-  AlreadyRejected,
-  ShouldLinkCatalogItem,
-} from "./reviewing.error.js";
-import {
-  AlreadyApproved,
-  ShouldAssignDrive,
-} from "../../common/review.error.js";
-import { Adherent } from "../../common/adherent.js";
-import { FestivalActivityKeyEvents } from "../festival-activity.event.js";
-import { isLinkedToCatalogItem } from "../sections/signa.js";
-import { isDraft } from "../../festival-event.js";
 import {
   BARRIERES,
   COMMUNICATION,
@@ -37,6 +14,26 @@ import {
   SECU,
   SIGNA,
 } from "@overbookd/team-code";
+import { Adherent } from "../../common/adherent";
+import {
+  isRefusedReviews,
+  isValidatedReviews,
+  Rejection,
+  Reviewer,
+  Reviews,
+} from "../../common/review";
+import { AlreadyApproved, ShouldAssignDrive } from "../../common/review.error";
+import { isDraft } from "../../festival-event";
+import { FestivalActivity, Refused, Reviewable } from "../festival-activity";
+import { FestivalActivityNotFound } from "../festival-activity.error";
+import { FestivalActivityKeyEvents } from "../festival-activity.event";
+import { InquiryOwner } from "../sections/inquiry";
+import { isLinkedToCatalogItem } from "../sections/signa";
+import {
+  AlreadyRejected,
+  InDraft,
+  ShouldLinkCatalogItem,
+} from "./reviewing.error";
 
 export type ReviewingFestivalActivities = {
   findById(id: FestivalActivity["id"]): Promise<FestivalActivity | null>;

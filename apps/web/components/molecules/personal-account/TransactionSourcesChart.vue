@@ -38,8 +38,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { ChartData, ChartOptions } from "chart.js";
-import { Doughnut } from "vue-chartjs";
+import { Money } from "@overbookd/money";
 import {
   type MyTransaction,
   type TransactionType,
@@ -52,7 +51,8 @@ import {
   TRANSFER,
   isCredit,
 } from "@overbookd/personal-account";
-import { Money } from "@overbookd/money";
+import type { ChartData, ChartOptions } from "chart.js";
+import { Doughnut } from "vue-chartjs";
 import { getTransactionTypeLabel } from "~/utils/transaction/transaction.utils";
 
 const TYPE_ORDER: TransactionType[] = [

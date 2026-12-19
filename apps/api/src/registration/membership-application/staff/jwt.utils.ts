@@ -1,5 +1,5 @@
-import jwt from "jsonwebtoken";
 import { JWT_EXPIRES_IN } from "@overbookd/registration";
+import jwt from "jsonwebtoken";
 import { jwtConstants } from "../../../jwt-constants";
 
 export function checkStaffInvitationTokenValidity(token: string): boolean {

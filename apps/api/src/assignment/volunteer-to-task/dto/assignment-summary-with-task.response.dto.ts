@@ -1,3 +1,4 @@
+import { ApiProperty } from "@nestjs/swagger";
 import {
   AssignmentTeam,
   TaskCategorizedForPlanning,
@@ -5,7 +6,6 @@ import {
 import { Category, Status } from "@overbookd/festival-event-constants";
 import { AssignmentSummaryWithTask } from "@overbookd/http";
 import { AssignmentIdentifierResponseDto } from "../../common/dto/assignment-identifier.response.dto";
-import { ApiProperty } from "@nestjs/swagger";
 import { AssignmentTeamResponseDto } from "../../common/dto/assignment-team.response.dto";
 
 class TaskCategorizedForPlanningDto implements TaskCategorizedForPlanning {

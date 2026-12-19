@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeAll } from "vitest";
-import { Adherents } from "./adherents.js";
-import { PersonalAccountAlerting } from "./personal-account-alerting.js";
-import { InMemoryAdhrents } from "./adherents.in-memory.js";
-import { NEGATIVE_BALANCE } from "./in-debt-alerting.constant.js";
+import { beforeAll, describe, expect, it } from "vitest";
+import { Adherents } from "./adherents";
+import { InMemoryAdhrents } from "./adherents.in-memory";
+import { NEGATIVE_BALANCE } from "./in-debt-alerting.constant";
+import { PersonalAccountAlerting } from "./personal-account-alerting";
 
 const adherentWithCredit = { id: 1, balance: 13 };
 const adherentWithEmptyAccount = { id: 2, balance: 0 };

@@ -15,14 +15,14 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
+import { MANAGE_USERS } from "@overbookd/permission";
+import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
+import { AuthenticatedUser } from "../authentication-zitadel/decorators/authenticated-user.decorator";
+import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
+import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
 import { CreateFriendRequestDto } from "./dto/create-friend.request.dto";
 import { FriendResponseDto } from "./dto/friend.response.dto";
 import { FriendService } from "./friend.service";
-import { MANAGE_USERS } from "@overbookd/permission";
-import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
-import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
-import { AuthenticatedUser } from "../authentication-zitadel/decorators/authenticated-user.decorator";
-import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
 
 @Controller("friends")
 @ApiTags("friends")

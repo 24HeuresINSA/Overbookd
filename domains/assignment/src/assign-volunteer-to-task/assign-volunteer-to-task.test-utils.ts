@@ -1,11 +1,11 @@
-import { ONE_HOUR_IN_MS, QUARTER_IN_MS, Period } from "@overbookd/time";
+import { HARD, VIEUX } from "@overbookd/team-code";
+import { ONE_HOUR_IN_MS, Period, QUARTER_IN_MS } from "@overbookd/time";
+import { defaultFriendCount } from "../friends";
 import {
   VolunteerWithAssignmentDuration,
   VolunteerWithAssignments,
   VolunteerWithFriendFilter,
-} from "./assign-volunteer-to-task.js";
-import { HARD, VIEUX } from "@overbookd/team-code";
-import { defaultFriendCount } from "../friends.js";
+} from "./assign-volunteer-to-task";
 
 const friday08hTo10h = Period.init({
   start: new Date("2022-07-01T08:00:00Z"),

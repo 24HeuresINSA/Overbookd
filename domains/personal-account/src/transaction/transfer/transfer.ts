@@ -1,3 +1,5 @@
+import { ONE_EURO_IN_CENTS } from "../transaction";
+import { TransferForm } from "./payor";
 import {
   AmountTooHigh,
   InsufficientAmount,
@@ -6,9 +8,7 @@ import {
   PayeeNotHavePersonalAccount,
   PayorNotHavePersonalAccount,
   TransferToYourself,
-} from "./transfer.error.js";
-import { TransferForm } from "./payor.js";
-import { ONE_EURO_IN_CENTS } from "../transaction.js";
+} from "./transfer.error";
 
 type NonAdherent = {
   havePersonalAccount: false;

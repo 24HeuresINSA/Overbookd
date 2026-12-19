@@ -1,19 +1,19 @@
 import { Injectable } from "@nestjs/common";
 import {
+  AssignmentEvent,
+  BreakDefinition,
+  BreakPeriods,
+} from "@overbookd/assignment";
+import {
   MultiPlanningVolunteer,
   PlanningTask,
   VolunteerForPlanningLeaflet,
 } from "@overbookd/http";
 import { IProvidePeriod, Period } from "@overbookd/time";
-import {
-  AssignmentEvent,
-  BreakDefinition,
-  BreakPeriods,
-} from "@overbookd/assignment";
-import { Planning } from "./domain/planning";
-import { SubscriptionService } from "./subscription.service";
-import { PlanningRenderStrategy } from "./render/render-strategy";
 import { UserWithTeams } from "@overbookd/user";
+import { Planning } from "./domain/planning";
+import { PlanningRenderStrategy } from "./render/render-strategy";
+import { SubscriptionService } from "./subscription.service";
 
 export type PlanningVolunteers = {
   allForLeaflets(): Promise<VolunteerForPlanningLeaflet[]>;

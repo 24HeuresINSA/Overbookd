@@ -1,23 +1,23 @@
-import { Draft } from "../festival-activity.js";
-import { getFactory } from "../festival-activity.factory.js";
-import {
-  friday09hToMonday08h,
-  saturday19hToSunday01h,
-  robocop,
-  dixCadenasPompier,
-  uneBouilloire,
-  faker,
-  uneMultiprise,
-  agora,
-  local24h,
-  george,
-} from "../festival-activity.fake.js";
 import {
   APPROVED,
   REJECTED,
   REVIEWING,
 } from "@overbookd/festival-event-constants";
 import { PLAIZIR } from "@overbookd/team-code";
+import { Draft } from "../festival-activity";
+import { getFactory } from "../festival-activity.factory";
+import {
+  agora,
+  dixCadenasPompier,
+  faker,
+  friday09hToMonday08h,
+  george,
+  local24h,
+  robocop,
+  saturday19hToSunday01h,
+  uneBouilloire,
+  uneMultiprise,
+} from "../festival-activity.fake";
 
 const factory = getFactory();
 

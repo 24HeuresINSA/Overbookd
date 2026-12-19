@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { Money } from "./money.js";
+import { describe, expect, it } from "vitest";
+import { Money } from "./money";
 
 describe("Converting cents and euros", () => {
   describe.each`

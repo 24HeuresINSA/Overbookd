@@ -6,16 +6,16 @@ import {
   UseFilters,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
-import { VolunteerToTaskService } from "./volunteer-to-task.service";
-import { Permissions } from "../../authentication-zitadel/decorators/permissions-auth.decorator";
-import { AFFECT_VOLUNTEER } from "@overbookd/permission";
 import { VolunteerWithAssignmentDuration } from "@overbookd/assignment";
-import { VolunteerWithAssignmentDurationResponseDto } from "./dto/volunteer-with-assignment-duration.response.dto";
-import { AssignmentErrorFilter } from "../assignment.filter";
 import { AssignmentFriend, AssignmentSummaryWithTask } from "@overbookd/http";
-import { AssignmentSummaryWithTaskResponseDto } from "./dto/assignment-summary-with-task.response.dto";
+import { AFFECT_VOLUNTEER } from "@overbookd/permission";
 import { ApiSwaggerResponse } from "../../api-swagger-response.decorator";
+import { Permissions } from "../../authentication-zitadel/decorators/permissions-auth.decorator";
+import { AssignmentErrorFilter } from "../assignment.filter";
 import { AssignmentFriendResponseDto } from "./dto/assignment-friend.response.dto";
+import { AssignmentSummaryWithTaskResponseDto } from "./dto/assignment-summary-with-task.response.dto";
+import { VolunteerWithAssignmentDurationResponseDto } from "./dto/volunteer-with-assignment-duration.response.dto";
+import { VolunteerToTaskService } from "./volunteer-to-task.service";
 
 @Controller("assignments/volunteer-to-task")
 @ApiTags("assignments/volunteer-to-task")

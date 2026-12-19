@@ -1,6 +1,6 @@
-import { Draft } from "../festival-task.js";
-import { ReadyForReviewError } from "../../common/ready-for-review.error.js";
-import { InReviewSpecification } from "./in-review-specification.js";
+import { ReadyForReviewError } from "../../common/ready-for-review.error";
+import { Draft } from "../festival-task";
+import { InReviewSpecification } from "./in-review-specification";
 
 export class AskForReviewError extends ReadyForReviewError {
   constructor(task: Draft) {

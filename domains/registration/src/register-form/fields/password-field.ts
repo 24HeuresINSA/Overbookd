@@ -1,6 +1,6 @@
-import { AccountStatus, accountStatuses } from "../fulfilled-registration.js";
-import { Field } from "./field.js";
-import { Rule } from "./rule.js";
+import { AccountStatus, accountStatuses } from "../fulfilled-registration";
+import { Field } from "./field";
+import { Rule } from "./rule";
 
 // eslint-disable-next-line no-useless-escape
 export const SPECIAL_CHARS_REGEX_PATTERN = "[!@#$%^&*+=_.,;:?{}()\/\|\\\-]";
