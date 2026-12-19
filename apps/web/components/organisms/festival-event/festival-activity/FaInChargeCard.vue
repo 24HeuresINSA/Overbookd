@@ -16,7 +16,7 @@
     <v-card-text class="d-flex flex-column ga-4">
       <SearchUser
         v-model="inCharge.adherent"
-        label="Adhérent"
+        label="Adhérent·e"
         :list="adherents"
         hide-details
         @update:model-value="updateAdherent"
