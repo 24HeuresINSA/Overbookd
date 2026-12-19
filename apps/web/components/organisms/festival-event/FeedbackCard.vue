@@ -77,7 +77,7 @@ const layoutStore = useLayoutStore();
 const headers: TableHeaders = [
   { title: "", value: "action", width: "15px" },
   { title: "Date", value: "at", width: "15%", sortable: true },
-  { title: "Auteur·ice", value: "by", width: "20%" },
+  { title: "Auteur·rice", value: "by", width: "20%" },
   { title: "Commentaire", value: "description" },
 ];
 const isMobile = computed<boolean>(() => layoutStore.isMobile);
