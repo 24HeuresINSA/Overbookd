@@ -4,10 +4,18 @@
       {{ taskName }}
       <v-icon
         icon="mdi-open-in-new"
-        aria-label="Ouvrir dans un nouvel onglet"
-        title="Ouvrir dans un nouvel onglet"
+        aria-label="Ouvrir la FT dans un nouvel onglet"
+        title="Ouvrir la FT dans un nouvel onglet"
         size="x-small"
         @click="openTaskInNewTab"
+      />
+      <v-icon
+        v-if="isOrgaTask"
+        icon="mdi-open-in-new"
+        aria-label="Ouvrir la tâche orga dans un nouvel onglet"
+        title="Ouvrir la tâche orga"
+        size="x-small"
+        @click="openTaskOrgaInNewTab"
       />
     </template>
 
@@ -156,10 +164,18 @@ import {
 import { AFFECT_VOLUNTEER } from "@overbookd/permission";
 import { Duration, formatDateToHumanReadable } from "@overbookd/time";
 import { buildUserName } from "@overbookd/user";
-import { FT_URL, PLANNING_URL } from "@overbookd/web-page";
+import {
+  ASSIGNMENT_TASK_ORGA_URL,
+  FT_URL,
+  PLANNING_URL,
+} from "@overbookd/web-page";
 import { formatTeamCount } from "~/utils/assignment/assignment-team";
+import { SELECTED_TASK_QUERY_PARAM } from "~/utils/assignment/filters/assignment-filters.constant";
 import { isOrgaTaskMode } from "~/utils/assignment/mode";
-import { openPageWithIdInNewTab } from "~/utils/navigation/router.utils";
+import {
+  openPageInNewTab,
+  openPageWithIdInNewTab,
+} from "~/utils/navigation/router.utils";
 import type { TableHeaders } from "~/utils/vuetify/component-props";
 
 const route = useRoute();
@@ -181,6 +197,11 @@ const selectedAssigneeId = ref<number | undefined>();
 
 const openTaskInNewTab = () => {
   openPageWithIdInNewTab(FT_URL, props.assignmentDetails.taskId);
+};
+
+const openTaskOrgaInNewTab = () => {
+  const query = `${SELECTED_TASK_QUERY_PARAM}=${props.assignmentDetails.taskId}`;
+  openPageInNewTab(`${ASSIGNMENT_TASK_ORGA_URL}?${query}`);
 };
 
 const taskName = computed<string>(
