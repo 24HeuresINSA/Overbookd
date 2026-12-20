@@ -9,7 +9,5 @@ export function getSelectedTaskFromRouteQuery(
   const selectedTaskId = stringifyQueryParam(query[SELECTED_TASK_QUERY_PARAM]);
   if (!selectedTaskId) return undefined;
   const selectedTask = Number(selectedTaskId);
-  return Number.isSafeInteger(selectedTask) && selectedTask > 0
-    ? selectedTask
-    : undefined;
+  return isNaN(selectedTask) ? undefined : selectedTask;
 }
