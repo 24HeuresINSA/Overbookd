@@ -2,19 +2,23 @@
   <DialogCard without-actions @close="close">
     <template #title>
       {{ taskName }}
-      <v-icon
+      <v-btn
         icon="mdi-open-in-new"
         aria-label="Ouvrir la FT dans un nouvel onglet"
         title="Ouvrir la FT dans un nouvel onglet"
         size="x-small"
+        density="comfortable"
+        variant="flat"
         @click="openTaskInNewTab"
       />
-      <v-icon
+      <v-btn
         v-if="isOrgaTask"
-        icon="mdi-open-in-new"
+        icon="mdi-account-check"
         aria-label="Ouvrir la tâche orga dans un nouvel onglet"
         title="Ouvrir la tâche orga"
         size="x-small"
+        density="comfortable"
+        variant="flat"
         @click="openTaskOrgaInNewTab"
       />
     </template>
