@@ -23,6 +23,7 @@ type DatabaseAssignment = IProvidePeriod & {
 };
 
 type DatabaseMobilization = IProvidePeriod & {
+  teams: { teamCode: string }[];
   assignments: DatabaseAssignment[];
 };
 
@@ -108,6 +109,7 @@ export class TimelineService {
         where: overlapPeriodCondition,
         select: {
           ...SELECT_PERIOD,
+          teams: { select: { teamCode: true } },
           assignments: {
             where: overlapPeriodCondition,
             select: {
@@ -167,6 +169,7 @@ function formatMobilization(
   return {
     start: mobilization.start,
     end: mobilization.end,
+    teams: mobilization.teams.map(({ teamCode }) => teamCode),
     assignments: mobilization.assignments.map(formatAssignment),
   };
 }

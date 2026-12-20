@@ -16,6 +16,7 @@ import {
 import { TimelineRepository } from "~/repositories/timeline.repository";
 import { castPeriodWithDate } from "~/utils/http/cast-date/period.utils";
 import { isHttpError } from "~/utils/http/http-error.utils";
+import { filterEventsByRequiredTeams } from "~/utils/timeline/timeline-event.filter";
 
 type WithName = {
   name: string;
@@ -27,6 +28,7 @@ type State = {
   end: Date;
   search: string;
   teams: Team[];
+  requiredTeams: Team[];
 };
 
 export const useTimelineStore = defineStore("timeline", {
@@ -36,6 +38,7 @@ export const useTimelineStore = defineStore("timeline", {
     end: defaultPeriod().end,
     search: "",
     teams: [],
+    requiredTeams: [],
   }),
   getters: {
     period(state): Period {
@@ -43,11 +46,15 @@ export const useTimelineStore = defineStore("timeline", {
     },
     filteredEvents(state): TimelineEvent[] {
       const activitiesMatchingTeams = filterActivitiesMatchingTeams(state);
-      const activitiesMatchingSearch = activitiesMatchingTeams.filter(
+      const activitiesMatchingRequiredTeams = filterEventsByRequiredTeams(
+        activitiesMatchingTeams,
+        state.requiredTeams,
+      );
+      const activitiesMatchingSearch = activitiesMatchingRequiredTeams.filter(
         ({ activity }) => isMatchingSearchedName(activity, state.search),
       );
       const tasksMatchingSearch = filterActivitiesWithTasksMatchingSearch(
-        activitiesMatchingTeams,
+        activitiesMatchingRequiredTeams,
         state.search,
       );
       return [...activitiesMatchingSearch, ...tasksMatchingSearch].sort(
@@ -71,6 +78,9 @@ export const useTimelineStore = defineStore("timeline", {
     },
     updateTeams(teams: Team[]) {
       this.teams = teams;
+    },
+    updateRequiredTeams(requiredTeams: Team[]) {
+      this.requiredTeams = requiredTeams;
     },
     async resetToDefaultPeriod() {
       const { start, end } = defaultPeriod();

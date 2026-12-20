@@ -86,6 +86,14 @@ class TimelineMobilizationDto
   implements TimelineMobilization
 {
   @ApiProperty({
+    required: true,
+    description: "The team codes required by the mobilization",
+    type: String,
+    isArray: true,
+  })
+  teams: string[];
+
+  @ApiProperty({
     description: "The assignment periods of the mobilization",
     type: PeriodDto,
     isArray: true,

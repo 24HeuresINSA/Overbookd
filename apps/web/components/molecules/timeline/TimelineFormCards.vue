@@ -48,11 +48,21 @@
           hide-details
         />
         <SearchTeams
-          v-model="teams"
-          label="Filtrer par équipe"
+          v-if="isTimeline"
+          v-model="requiredTeams"
+          label="Filtrer par équipe requise"
           closable-chips
           hide-details
-          @update:model-value="updateTeamsParam"
+          @update:model-value="updateRequiredTeamsParam"
+        />
+        <SearchTeams
+          v-model="responsibleTeams"
+          :label="
+            isTimeline ? 'Filtrer par équipe responsable' : 'Filtrer par équipe'
+          "
+          closable-chips
+          hide-details
+          @update:model-value="updateResponsibleTeamsParam"
         />
       </v-card-text>
     </v-card>
@@ -74,7 +84,8 @@ import { TimelineFilterBuilder } from "~/utils/timeline/timeline.filter";
 const route = useRoute();
 const isTimeline = isTimelineMode(route.path);
 
-const store = isTimeline ? useTimelineStore() : useNeedHelpStore();
+const timelineStore = useTimelineStore();
+const store = isTimeline ? timelineStore : useNeedHelpStore();
 
 const loading = defineModel<boolean>("loading", { default: false });
 
@@ -89,9 +100,13 @@ const search = computed<string | null>({
   get: () => store.search,
   set: (value) => store.updateSearch(value),
 });
-const teams = computed<Team[]>({
+const responsibleTeams = computed<Team[]>({
   get: () => store.teams,
   set: (value) => store.updateTeams(value),
+});
+const requiredTeams = computed<Team[]>({
+  get: () => timelineStore.requiredTeams,
+  set: (value) => timelineStore.updateRequiredTeams(value),
 });
 
 const emit = defineEmits(["apply"]);
@@ -132,9 +147,13 @@ const updateSearchParam = useDebounceFn((newSearch: string | null) => {
   search.value = newSearch;
   updateQueryParams("search", newSearch);
 }, 200);
-const updateTeamsParam = (newTeams: Team[]) => {
+const updateResponsibleTeamsParam = (newTeams: Team[]) => {
   const teamsCode = newTeams.map(({ code }) => code);
   updateQueryParams("teams", teamsCode);
+};
+const updateRequiredTeamsParam = (newTeams: Team[]) => {
+  const requiredTeamsCode = newTeams.map(({ code }) => code);
+  updateQueryParams("requiredTeams", requiredTeamsCode);
 };
 
 onMounted(() => {
@@ -147,7 +166,10 @@ onMounted(() => {
     refreshToNow();
   }
   if (filters.search) search.value = filters.search;
-  if (filters.teams) teams.value = filters.teams;
+  if (filters.teams) responsibleTeams.value = filters.teams;
+  if (isTimeline && filters.requiredTeams) {
+    requiredTeams.value = filters.requiredTeams;
+  }
 });
 </script>
 

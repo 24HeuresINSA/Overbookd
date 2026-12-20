@@ -19,6 +19,7 @@ export type TimelineAssignment = IProvidePeriod & {
 };
 
 export type TimelineMobilization = IProvidePeriod & {
+  teams: string[];
   assignments: TimelineAssignment[];
 };
 

@@ -11,6 +11,7 @@ export type TimelineFilters = {
   end?: Date;
   search?: string;
   teams?: Team[];
+  requiredTeams?: Team[];
 };
 
 export class TimelineFilterBuilder {
@@ -19,7 +20,8 @@ export class TimelineFilterBuilder {
     const end = this.extractQueryParamsValue(query, "end");
     const search = this.extractQueryParamsValue(query, "search");
     const teams = this.extractQueryParamsValue(query, "teams");
-    return { ...start, ...end, ...search, ...teams };
+    const requiredTeams = this.extractQueryParamsValue(query, "requiredTeams");
+    return { ...start, ...end, ...search, ...teams, ...requiredTeams };
   }
 
   private static extractQueryParamsValue(
@@ -58,6 +60,11 @@ export class TimelineFilterBuilder {
         const codes = stringifyArrayQueryParam(params.teams);
         const teams = this.toTeams(codes);
         return teams.length > 0 ? { teams } : {};
+      }
+      case "requiredTeams": {
+        const codes = stringifyArrayQueryParam(params.requiredTeams);
+        const requiredTeams = this.toTeams(codes);
+        return requiredTeams.length > 0 ? { requiredTeams } : {};
       }
     }
   }
