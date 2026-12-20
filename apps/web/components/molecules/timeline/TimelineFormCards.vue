@@ -56,13 +56,13 @@
           @update:model-value="updateRequiredTeamsParam"
         />
         <SearchTeams
-          v-model="responsibleTeams"
+          v-model="teams"
           :label="
             isTimeline ? 'Filtrer par équipe responsable' : 'Filtrer par équipe'
           "
           closable-chips
           hide-details
-          @update:model-value="updateResponsibleTeamsParam"
+          @update:model-value="updateTeamsParam"
         />
       </v-card-text>
     </v-card>
@@ -100,7 +100,7 @@ const search = computed<string | null>({
   get: () => store.search,
   set: (value) => store.updateSearch(value),
 });
-const responsibleTeams = computed<Team[]>({
+const teams = computed<Team[]>({
   get: () => store.teams,
   set: (value) => store.updateTeams(value),
 });
@@ -147,7 +147,7 @@ const updateSearchParam = useDebounceFn((newSearch: string | null) => {
   search.value = newSearch;
   updateQueryParams("search", newSearch);
 }, 200);
-const updateResponsibleTeamsParam = (newTeams: Team[]) => {
+const updateTeamsParam = (newTeams: Team[]) => {
   const teamsCode = newTeams.map(({ code }) => code);
   updateQueryParams("teams", teamsCode);
 };
@@ -166,7 +166,7 @@ onMounted(() => {
     refreshToNow();
   }
   if (filters.search) search.value = filters.search;
-  if (filters.teams) responsibleTeams.value = filters.teams;
+  if (filters.teams) teams.value = filters.teams;
   if (isTimeline && filters.requiredTeams) {
     requiredTeams.value = filters.requiredTeams;
   }

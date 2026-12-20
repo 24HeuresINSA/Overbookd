@@ -16,7 +16,6 @@ import {
 import { TimelineRepository } from "~/repositories/timeline.repository";
 import { castPeriodWithDate } from "~/utils/http/cast-date/period.utils";
 import { isHttpError } from "~/utils/http/http-error.utils";
-import { filterEventsByRequiredTeams } from "~/utils/timeline/timeline-event.filter";
 
 type WithName = {
   name: string;
@@ -111,6 +110,28 @@ function filterActivitiesMatchingTeams({ teams, events }: State) {
       ? [...events]
       : events.filter(({ activity }) => teamsCode.includes(activity.team));
   return activityMatchingTeams;
+}
+
+function filterEventsByRequiredTeams(
+  events: TimelineEvent[],
+  requiredTeams: Team[],
+): TimelineEvent[] {
+  const requiredTeamCodes = requiredTeams.map(({ code }) => code);
+  if (requiredTeamCodes.length === 0) return [...events];
+
+  return events
+    .map((event) => ({
+      ...event,
+      tasks: event.tasks
+        .map((task) => ({
+          ...task,
+          mobilizations: task.mobilizations.filter(({ teams }) =>
+            requiredTeamCodes.some((code) => teams.includes(code)),
+          ),
+        }))
+        .filter(({ mobilizations }) => mobilizations.length > 0),
+    }))
+    .filter(({ tasks }) => tasks.length > 0);
 }
 
 function filterActivitiesWithTasksMatchingSearch(
