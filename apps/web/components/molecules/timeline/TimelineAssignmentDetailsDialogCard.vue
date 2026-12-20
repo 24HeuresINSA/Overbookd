@@ -2,21 +2,32 @@
   <DialogCard without-actions @close="close">
     <template #title>
       [{{ task.id }}] {{ task.name }}
-      <v-icon
+      <v-btn
         icon="mdi-open-in-new"
-        aria-label="Ouvrir dans un nouvel onglet"
-        title="Ouvrir dans un nouvel onglet"
-        size="small"
-        @click="openFtInNewTab"
+        aria-label="Ouvrir la FT dans un nouvel onglet"
+        title="Ouvrir la FT dans un nouvel onglet"
+        variant="flat"
+        density="comfortable"
+        @click="openTaskInNewTab"
       />
     </template>
 
     <template #content>
       <div class="assignment-metadata">
-        <v-chip color="primary" variant="flat" prepend-icon="mdi-map-marker">
+        <v-chip
+          color="primary"
+          variant="elevated"
+          class="assignment-metadata__chip"
+        >
+          <v-icon icon="mdi-map-marker" />
           {{ task.appointment }}
         </v-chip>
-        <v-chip color="secondary" variant="flat" prepend-icon="mdi-clock">
+        <v-chip
+          color="primary"
+          variant="elevated"
+          class="assignment-metadata__chip"
+        >
+          <v-icon icon="mdi-clock" />
           {{ timetable }}
         </v-chip>
       </div>
@@ -91,7 +102,7 @@ const headers: TableHeaders = [
 ];
 const isMobile = computed<boolean>(() => layoutStore.isMobile);
 
-const props = defineProps({
+const { task, assignment } = defineProps({
   task: {
     type: Object as PropType<TimelineTask>,
     required: true,
@@ -103,24 +114,29 @@ const props = defineProps({
 });
 
 const timetable = computed<string>(() => {
-  const start = formatDateToHumanReadable(props.assignment.start);
-  const end = formatDateToHumanReadable(props.assignment.end);
+  const start = formatDateToHumanReadable(assignment.start);
+  const end = formatDateToHumanReadable(assignment.end);
   return `${start} - ${end}`;
 });
 
 const emit = defineEmits(["close"]);
 const close = () => emit("close");
 
-const openFtInNewTab = () => {
-  openPageWithIdInNewTab(FT_URL, props.task.id);
+const openTaskInNewTab = () => {
+  openPageWithIdInNewTab(FT_URL, task.id);
 };
 </script>
 
 <style lang="scss" scoped>
 .assignment-metadata {
   display: flex;
-  gap: 10px;
+  gap: 15px;
   justify-content: center;
+  &__chip {
+    .v-icon {
+      margin-right: 5px;
+    }
+  }
 }
 
 .assignees {

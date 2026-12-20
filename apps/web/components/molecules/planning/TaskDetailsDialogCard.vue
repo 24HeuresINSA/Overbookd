@@ -2,13 +2,14 @@
   <DialogCard without-actions @close="close">
     <template #title>
       [{{ selectedTask.id }}] {{ selectedTask.name }}
-      <v-icon
+      <v-btn
         v-if="canReadFT"
         icon="mdi-open-in-new"
-        aria-label="Ouvrir dans un nouvel onglet"
-        title="Ouvrir dans un nouvel onglet"
-        size="x-small"
-        @click="openAssignmentInNewTab"
+        aria-label="Ouvrir la FT dans un nouvel onglet"
+        title="Ouvrir la FT dans un nouvel onglet"
+        variant="flat"
+        density="comfortable"
+        @click="openTaskInNewTab"
       />
     </template>
     <template #content>
@@ -120,7 +121,7 @@ import { openPageWithIdInNewTab } from "~/utils/navigation/router.utils";
 const myStore = useMyStore();
 const locationStore = useLocationStore();
 
-const props = defineProps({
+const { selectedTask } = defineProps({
   selectedTask: {
     type: Object as PropType<TaskForCalendar>,
     required: true,
@@ -129,8 +130,8 @@ const props = defineProps({
 
 const canReadFT = computed<boolean>(() => myStore.can(READ_FT));
 
-const openAssignmentInNewTab = () => {
-  openPageWithIdInNewTab(FT_URL, props.selectedTask.id);
+const openTaskInNewTab = () => {
+  openPageWithIdInNewTab(FT_URL, selectedTask.id);
 };
 
 const formatPeriodHours = ({ start, end }: IProvidePeriod) =>
@@ -142,7 +143,7 @@ const retrieveGeo = (geoLocation: GeoLocation): Coordinate => {
 };
 
 const mapsUrl = computed<string | undefined>(() => {
-  const appointment = props.selectedTask.appointment;
+  const appointment = selectedTask.appointment;
   if (!appointment) return undefined;
   const location = locationStore.getLocationById(appointment.id);
   if (!location?.geoLocation) return undefined;
@@ -169,8 +170,8 @@ if (locationStore.all.length === 0) locationStore.fetchAllLocations();
 
 .assignment-metadata {
   display: flex;
-  justify-content: center;
   gap: 15px;
+  justify-content: center;
   flex-wrap: wrap;
 
   &__chip {
