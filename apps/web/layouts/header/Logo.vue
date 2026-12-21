@@ -7,7 +7,7 @@
         alt="Logo OverBookd"
         @click="onClick"
         @mouseenter="onLogoEnter"
-        @mousemove="creditsSequence?.restart()"
+        @mousemove="onLogoMove"
         @mouseleave="onLogoLeave"
       />
       <span class="version">{{ versionString }}</span>
@@ -23,7 +23,7 @@
 
 <script lang="ts" setup>
 import { HOME_URL } from "@overbookd/web-page";
-import { useTimeoutFn } from "@vueuse/core";
+import { useEventListener, useTimeoutFn } from "@vueuse/core";
 import { useTheme } from "vuetify";
 import { TICKER_APPEAR_DELAY_MS } from "~/utils/easter-egg/developers/developers-ticker";
 import { playJauneAudio } from "~/utils/easter-egg/jaune-audio";
@@ -63,6 +63,8 @@ const onClick = () => {
 
   const currentTheme = theme.global.name.value;
   theme.change(pickRandomTheme(currentTheme));
+
+  if (layoutStore.isMobile) startDevelopersShow();
 };
 
 const creditsSequence = useTemplateRef("creditsSequence");
@@ -74,15 +76,30 @@ const tickerAppearTimeout = useTimeoutFn(
   { immediate: false },
 );
 
-const onLogoEnter = () => {
-  if (layoutStore.isDesktop) tickerAppearTimeout.start();
+const startDevelopersShow = () => {
+  tickerAppearTimeout.start();
+  creditsSequence.value?.restart();
 };
 
-const onLogoLeave = () => {
+const stopDevelopersShow = () => {
   tickerAppearTimeout.stop();
   isTickerVisible.value = false;
   creditsSequence.value?.cancel();
 };
+
+const onLogoEnter = () => {
+  if (layoutStore.isDesktop) tickerAppearTimeout.start();
+};
+const onLogoMove = () => {
+  if (layoutStore.isDesktop) creditsSequence.value?.restart();
+};
+const onLogoLeave = () => {
+  if (layoutStore.isDesktop) stopDevelopersShow();
+};
+const onScreenTouched = () => {
+  if (layoutStore.isMobile) stopDevelopersShow();
+};
+useEventListener("pointerdown", onScreenTouched, { capture: true });
 </script>
 
 <style lang="scss" scoped>

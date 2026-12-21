@@ -34,6 +34,8 @@ const showNextDeveloper = () => {
 </script>
 
 <style lang="scss" scoped>
+$mobile-logo-and-profile-width: 120px;
+
 .developers-ticker {
   position: absolute;
   left: calc(100% + 4px);
@@ -45,6 +47,13 @@ const showNextDeveloper = () => {
   color: rgb(var(--v-theme-on-surface));
   pointer-events: none;
   mask-image: linear-gradient(to right, black 75%, transparent 100%);
+  @media screen and (max-width: $mobile-max-width) {
+    inset-block: 0;
+    align-content: center;
+    width: calc(100vw - $mobile-logo-and-profile-width);
+    background-color: rgb(var(--v-theme-surface));
+    mask-image: none;
+  }
 
   &__name {
     display: inline-block;
