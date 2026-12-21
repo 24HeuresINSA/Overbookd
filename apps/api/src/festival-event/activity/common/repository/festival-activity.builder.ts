@@ -95,7 +95,7 @@ type DatabaseFestivalActivity = DatabaseGeneral &
     reviews: DatabaseReview[];
     feedbacks: FestivalActivity["feedbacks"];
     events: DatabaseKeyEvent[];
-    festivalTasks: FestivalTaskChild[];
+    festivalTasks?: FestivalTaskChild[];
   };
 
 type VisualizeFestivalActivity<
@@ -159,7 +159,7 @@ export class FestivalActivityBuilder<T extends FestivalActivity> {
       inquiry: this.formatInquiry(activityData),
       feedbacks: activityData.feedbacks,
       history: this.formatHistory(activityData.events),
-      tasks: activityData.festivalTasks,
+      tasks: activityData.festivalTasks ?? [],
     };
     return activityWithoutStatus;
   }

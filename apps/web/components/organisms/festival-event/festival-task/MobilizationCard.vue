@@ -30,6 +30,7 @@ import type {
   UpdateMobilization,
 } from "@overbookd/festival-event";
 import type { AddMobilizationForm } from "@overbookd/http";
+import { CALENDAR_SECTIONS } from "~/utils/festival-event/festival-event.constant";
 
 const ftStore = useFestivalTaskStore();
 
@@ -41,7 +42,8 @@ defineProps({
 });
 
 const emit = defineEmits(["open:calendar"]);
-const openCalendar = () => emit("open:calendar");
+const openCalendar = () =>
+  emit("open:calendar", [CALENDAR_SECTIONS.MOBILIZATION]);
 
 const addMobilization = (mobilization: AddMobilizationForm) => {
   ftStore.addMobilization(mobilization);

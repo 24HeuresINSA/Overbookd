@@ -23,17 +23,11 @@
               class="my-n2"
             />
             <v-switch
-              v-if="!isReadyToAssign(selectedTask)"
               v-model="displayMobilizationOrAssignmentEvents"
               color="tertiary"
-              label="Mobilisations"
-              class="my-n2"
-            />
-            <v-switch
-              v-else
-              v-model="displayMobilizationOrAssignmentEvents"
-              :color="READY_TO_ASSIGN_COLOR"
-              label="Affectations"
+              :label="
+                isReadyToAssign(selectedTask) ? 'Affectations' : 'Mobilisations'
+              "
               class="my-n2"
             />
           </div>
@@ -59,6 +53,7 @@ import {
   type FestivalTask,
   type Mobilization,
 } from "@overbookd/festival-event";
+import { getColorByStatus } from "~/domain/common/status-color";
 import type { UnassignForm } from "~/utils/assignment/assignment";
 import {
   hasAssignmentIdentifier,
@@ -66,9 +61,21 @@ import {
 } from "~/utils/assignment/calendar-event";
 import {
   createCalendarEvent,
+  findEarliestEvent,
   type CalendarEvent,
 } from "~/utils/calendar/event";
+import {
+  CALENDAR_SECTIONS,
+  type CalendarSection,
+} from "~/utils/festival-event/festival-event.constant";
 import { READY_TO_ASSIGN_COLOR } from "~/utils/vuetify/theme/common";
+
+const { initialSections } = defineProps({
+  initialSections: {
+    type: Array as PropType<CalendarSection[]>,
+    required: true,
+  },
+});
 
 const configurationStore = useConfigurationStore();
 const ftStore = useFestivalTaskStore();
@@ -76,18 +83,15 @@ const ftStore = useFestivalTaskStore();
 const selectedTask = computed<FestivalTask>(() => ftStore.selectedTask);
 
 const calendarMarker = ref<Date>(configurationStore.eventStartDate);
-const displayActivityEvents = ref<boolean>(false);
-const displayInquiryEvents = ref<boolean>(false);
-const displayMobilizationOrAssignmentEvents = ref<boolean>(true);
-
-const filteredAllTimeWindowEvents = computed<CalendarEvent[]>(() => {
-  return [
-    ...filteredActivityEvents.value,
-    ...filteredInquiryEvents.value,
-    ...filteredMobilizationEvents.value,
-    ...filteredAssignmentEvents.value,
-  ];
-});
+const displayActivityEvents = ref<boolean>(
+  initialSections.includes(CALENDAR_SECTIONS.ACTIVITY),
+);
+const displayInquiryEvents = ref<boolean>(
+  initialSections.includes(CALENDAR_SECTIONS.INQUIRY),
+);
+const displayMobilizationOrAssignmentEvents = ref<boolean>(
+  initialSections.includes(CALENDAR_SECTIONS.MOBILIZATION),
+);
 
 const filteredActivityEvents = computed<CalendarEvent[]>(() => {
   if (!displayActivityEvents.value) return [];
@@ -131,7 +135,7 @@ const filteredMobilizationEvents = computed<CalendarEvent[]>(() => {
       start,
       end,
       name: selectedTask.value.general.name,
-      color: "tertiary",
+      color: getColorByStatus(selectedTask.value.status),
     };
     return createCalendarEvent(event);
   });
@@ -168,6 +172,18 @@ const filteredAssignmentEvents = computed<CalendarEventWithIdentifier[]>(() => {
     },
   );
 });
+
+const filteredAllTimeWindowEvents = computed<CalendarEvent[]>(() => {
+  return [
+    ...filteredActivityEvents.value,
+    ...filteredInquiryEvents.value,
+    ...filteredMobilizationEvents.value,
+    ...filteredAssignmentEvents.value,
+  ];
+});
+
+const firstEvent = findEarliestEvent(filteredAllTimeWindowEvents.value);
+if (firstEvent) calendarMarker.value = firstEvent.start;
 
 const emit = defineEmits(["close"]);
 const closeCalendar = () => emit("close");

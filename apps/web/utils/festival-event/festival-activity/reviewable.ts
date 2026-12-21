@@ -6,6 +6,7 @@ import type {
 } from "@overbookd/festival-event";
 import type { HttpStringified } from "@overbookd/http";
 import {
+  castFestivalTaskChildWithDate,
   castTimeWindowWithDate,
   withAtLeastOneTimeWindowWithDate,
 } from "../cast-time-windows";
@@ -34,6 +35,7 @@ export class CastReviewable {
       inquiry: this.inquiryWithDate(reviewable.inquiry),
       feedbacks: this.feedbacksWithDate(reviewable.feedbacks),
       history: this.historyWithDate(reviewable.history),
+      tasks: reviewable.tasks.map(castFestivalTaskChildWithDate),
     };
   }
 

@@ -18,20 +18,15 @@
           :festival-event="selectedActivity"
           @publish="publishFeedback"
         />
-        <ChildFtCard id="ft" />
+        <ChildFtCard id="ft" @open:calendar="openCalendar" />
       </article>
     </div>
 
     <v-dialog v-model="isCalendarDialogOpen" max-width="1000">
-      <DialogCard without-actions @close="closeCalendar">
-        <template #title> Créneaux de l'activité </template>
-        <template #content>
-          <OverCalendar
-            v-model="calendarMarker"
-            :events="allTimeWindowEvents"
-          />
-        </template>
-      </DialogCard>
+      <FaCalendarDialogCard
+        :initial-sections="calendarSections"
+        @close="closeCalendar"
+      />
     </v-dialog>
   </div>
 </template>
@@ -46,13 +41,12 @@ import type { FestivalActivity } from "@overbookd/festival-event";
 import { FA_URL } from "@overbookd/web-page";
 import { useLiveNotification } from "~/composable/useLiveNotification";
 import {
-  createCalendarEvent,
-  type CalendarEvent,
-} from "~/utils/calendar/event";
+  CALENDAR_SECTIONS,
+  type CalendarSection,
+} from "~/utils/festival-event/festival-event.constant";
 
 const route = useRoute();
 const faStore = useFestivalActivityStore();
-const configurationStore = useConfigurationStore();
 const { listen } = useLiveNotification();
 const teamStore = useTeamStore();
 
@@ -66,8 +60,6 @@ const headTitle = computed<string>(() => {
   return `FA ${activityIdFromUrl.value}${displayedName}`;
 });
 
-const calendarMarker = ref<Date>(configurationStore.eventStartDate);
-
 useHead({ title: headTitle.value });
 watch(name, () => (document.title = headTitle.value));
 
@@ -78,9 +70,6 @@ onMounted(async () => {
     return navigateTo(FA_URL);
 
   loading.value = false;
-
-  const firstTimeWindow = allTimeWindowEvents.value?.at(0);
-  if (firstTimeWindow) calendarMarker.value = firstTimeWindow.start;
 
   listen(FESTIVAL_ACTIVITY_READY_TO_REVIEW, ({ data }) => {
     faStore.updateSelectedActivityStatus(data.festivalActivity);
@@ -101,24 +90,12 @@ const publishFeedback = (content: string) => {
 };
 
 const isCalendarDialogOpen = ref<boolean>(false);
-const openCalendar = () => (isCalendarDialogOpen.value = true);
+const calendarSections = ref<CalendarSection[]>([CALENDAR_SECTIONS.ACTIVITY]);
+const openCalendar = (sections: CalendarSection[]) => {
+  calendarSections.value = sections;
+  isCalendarDialogOpen.value = true;
+};
 const closeCalendar = () => (isCalendarDialogOpen.value = false);
-
-const allTimeWindowEvents = computed<CalendarEvent[]>(() => {
-  const generalTimeWindows = selectedActivity.value.general.timeWindows;
-  const generalEvents = generalTimeWindows.map(({ start, end }) => {
-    const event = { start, end, name: "Animation", color: "primary" };
-    return createCalendarEvent(event);
-  });
-
-  const inquiryTimeWindows = selectedActivity.value.inquiry.timeWindows;
-  const inquiryEvents = inquiryTimeWindows.map(({ start, end }) => {
-    const event = { start, end, name: "Matos", color: "secondary" };
-    return createCalendarEvent(event);
-  });
-
-  return [...generalEvents, ...inquiryEvents];
-});
 </script>
 
 <style lang="scss" scoped>

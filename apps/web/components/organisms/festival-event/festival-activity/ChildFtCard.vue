@@ -1,6 +1,17 @@
 <template>
   <v-card>
-    <v-card-title>FT associées</v-card-title>
+    <v-card-title class="d-flex align-center ga-2">
+      <span>FT associées</span>
+      <v-btn
+        icon="mdi-calendar-blank"
+        aria-label="Ouvrir le planning"
+        title="Ouvrir le planning"
+        color="secondary"
+        rounded="pill"
+        density="comfortable"
+        @click="openCalendar"
+      />
+    </v-card-title>
     <v-card-text>
       <v-data-table
         :headers="headers"
@@ -38,6 +49,7 @@ import {
   statusLabels,
   type StatusLabel,
 } from "@overbookd/festival-event-constants";
+import { CALENDAR_SECTIONS } from "~/utils/festival-event/festival-event.constant";
 import {
   openTaskFromDataTable,
   openTaskInNewTabFromDataTable,
@@ -46,6 +58,14 @@ import type { TableHeaders } from "~/utils/vuetify/component-props";
 
 const faStore = useFestivalActivityStore();
 const layoutStore = useLayoutStore();
+
+const emit = defineEmits(["open:calendar"]);
+const openCalendar = () =>
+  emit("open:calendar", [
+    CALENDAR_SECTIONS.ACTIVITY,
+    CALENDAR_SECTIONS.INQUIRY,
+    CALENDAR_SECTIONS.MOBILIZATION,
+  ]);
 
 const headers: TableHeaders = [
   { title: "Numéro", value: "id", sortable: true },

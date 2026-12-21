@@ -56,7 +56,10 @@
     </div>
 
     <v-dialog v-model="isCalendarDialogOpen" max-width="1000">
-      <FtCalendarDialogCard @close="closeCalendar" />
+      <FtCalendarDialogCard
+        :initial-sections="calendarSections"
+        @close="closeCalendar"
+      />
     </v-dialog>
 
     <v-dialog v-model="isEnableAssignmentOpen" width="600">
@@ -86,6 +89,10 @@ import { AFFECT_VOLUNTEER } from "@overbookd/permission";
 import { FT_URL } from "@overbookd/web-page";
 import { useLiveNotification } from "~/composable/useLiveNotification";
 import { AUCUNE } from "~/utils/assignment/task-category";
+import {
+  CALENDAR_SECTIONS,
+  type CalendarSection,
+} from "~/utils/festival-event/festival-event.constant";
 
 const route = useRoute();
 const myStore = useMyStore();
@@ -167,7 +174,13 @@ const publishFeedback = (content: string) => {
 };
 
 const isCalendarDialogOpen = ref<boolean>(false);
-const openCalendar = () => (isCalendarDialogOpen.value = true);
+const calendarSections = ref<CalendarSection[]>([
+  CALENDAR_SECTIONS.MOBILIZATION,
+]);
+const openCalendar = (sections: CalendarSection[]) => {
+  calendarSections.value = sections;
+  isCalendarDialogOpen.value = true;
+};
 const closeCalendar = () => (isCalendarDialogOpen.value = false);
 </script>
 

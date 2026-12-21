@@ -11,7 +11,7 @@ import { PrismaService } from "../../../../prisma.service";
 import { PreviewForSigna } from "../../preview/signa-preview";
 import { Previews } from "../festival-activity-common.model";
 import { FestivalActivityBuilder } from "./festival-activity.builder";
-import { SELECT_FESTIVAL_ACTIVITY } from "./festival-activity.query";
+import { SELECT_FESTIVAL_ACTIVITY_PREVIEW } from "./festival-activity.query";
 import {
   DatabasePreviewForLogistic,
   IS_PUBLIC,
@@ -29,7 +29,7 @@ export class PrismaPreviews implements Previews {
   async byAdherentId(adherentId: number): Promise<PreviewFestivalActivity[]> {
     const activities = await this.prisma.festivalActivity.findMany({
       where: { ...IS_NOT_DELETED, adherentId },
-      select: SELECT_FESTIVAL_ACTIVITY,
+      select: SELECT_FESTIVAL_ACTIVITY_PREVIEW,
       orderBy: { id: "asc" },
     });
     return activities.map(

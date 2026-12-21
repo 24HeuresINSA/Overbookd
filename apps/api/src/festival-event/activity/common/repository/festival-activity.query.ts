@@ -150,12 +150,20 @@ const SELECT_FESTIVAL_TASKS = {
       id: true,
       name: true,
       status: true,
+      mobilizations: {
+        select: SELECT_PERIOD_WITH_ID,
+        orderBy: ORDER_BY_PERIOD,
+      },
+      assignments: {
+        select: SELECT_PERIOD_WITH_ID,
+        orderBy: ORDER_BY_PERIOD,
+      },
     },
     where: IS_NOT_DELETED,
   },
 };
 
-export const SELECT_FESTIVAL_ACTIVITY = {
+export const SELECT_FESTIVAL_ACTIVITY_PREVIEW = {
   id: true,
   status: true,
   reviews: { select: SELECT_REVIEW },
@@ -167,6 +175,10 @@ export const SELECT_FESTIVAL_ACTIVITY = {
   ...SELECT_INQUIRY,
   ...SELECT_FEEDBACKS,
   ...SELECT_HISTORY,
+};
+
+export const SELECT_FESTIVAL_ACTIVITY = {
+  ...SELECT_FESTIVAL_ACTIVITY_PREVIEW,
   ...SELECT_FESTIVAL_TASKS,
 };
 

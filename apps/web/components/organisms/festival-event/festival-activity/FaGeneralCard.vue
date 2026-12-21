@@ -101,6 +101,7 @@ import type { IProvidePeriod } from "@overbookd/time";
 import { useDebounceFn } from "@vueuse/core";
 import { useDebouncedModel } from "~/composable/useDebouncedModel";
 import { activityCategories } from "~/utils/festival-event/festival-activity/festival-activity.model";
+import { CALENDAR_SECTIONS } from "~/utils/festival-event/festival-event.constant";
 import { COMMUNICATION_EMAIL, HUMAINS_EMAIL } from "~/utils/mail/mail.constant";
 import { CTMA_URL } from "~/utils/navigation/url.constant";
 
@@ -122,7 +123,7 @@ const contact = computed<string>(() =>
 );
 
 const emit = defineEmits(["open:calendar"]);
-const openCalendar = () => emit("open:calendar");
+const openCalendar = () => emit("open:calendar", [CALENDAR_SECTIONS.ACTIVITY]);
 
 const name = useDebouncedModel<string>(
   () => general.value.name,

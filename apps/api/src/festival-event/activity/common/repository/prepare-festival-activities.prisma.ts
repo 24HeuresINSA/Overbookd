@@ -9,6 +9,7 @@ import { FestivalActivityBuilder } from "./festival-activity.builder";
 import {
   FestivalActivityQueryBuilder,
   SELECT_FESTIVAL_ACTIVITY,
+  SELECT_FESTIVAL_ACTIVITY_PREVIEW,
   buildFestivalActivityCondition,
 } from "./festival-activity.query";
 
@@ -18,7 +19,7 @@ export class PrismaPrepareFestivalActivities implements PrepareFestivalActivityR
   async findAll(): Promise<PreviewFestivalActivity[]> {
     const activities = await this.prisma.festivalActivity.findMany({
       where: IS_NOT_DELETED,
-      select: SELECT_FESTIVAL_ACTIVITY,
+      select: SELECT_FESTIVAL_ACTIVITY_PREVIEW,
       orderBy: { id: "asc" },
     });
     return activities.map(

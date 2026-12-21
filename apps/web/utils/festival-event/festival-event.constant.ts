@@ -20,6 +20,14 @@ export const REVIEWER_QUERY_PARAM = "reviewer";
 export const NEED_SUPPLY_QUERY_PARAM = "needSupply";
 export const ITEMS_PER_PAGE_QUERY_PARAM = "itemsPerPage";
 
+export const CALENDAR_SECTIONS = {
+  ACTIVITY: "activity",
+  INQUIRY: "inquiry",
+  MOBILIZATION: "mobilization",
+} as const;
+export type CalendarSection =
+  (typeof CALENDAR_SECTIONS)[keyof typeof CALENDAR_SECTIONS];
+
 export function findStatusByLabel(
   status: string,
 ): FestivalActivity["status"] | FestivalTask["status"] | undefined {

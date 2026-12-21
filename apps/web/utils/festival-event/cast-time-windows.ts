@@ -1,4 +1,4 @@
-import type { TimeWindow } from "@overbookd/festival-event";
+import type { FestivalTaskChild, TimeWindow } from "@overbookd/festival-event";
 import type { HttpStringified } from "@overbookd/http";
 import type { WithAtLeastOneItem } from "@overbookd/list";
 
@@ -9,6 +9,16 @@ export function castTimeWindowWithDate(
     ...timeWindow,
     start: new Date(timeWindow.start),
     end: new Date(timeWindow.end),
+  };
+}
+
+export function castFestivalTaskChildWithDate(
+  task: HttpStringified<FestivalTaskChild>,
+): FestivalTaskChild {
+  return {
+    ...task,
+    mobilizations: task.mobilizations.map(castTimeWindowWithDate),
+    assignments: task.assignments.map(castTimeWindowWithDate),
   };
 }
 

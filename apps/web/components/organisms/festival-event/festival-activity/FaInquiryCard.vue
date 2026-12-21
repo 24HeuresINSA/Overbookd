@@ -156,6 +156,7 @@ import {
 import type { CatalogGear } from "@overbookd/logistic";
 import { BARRIERES, LOG_ELEC, LOG_MATOS } from "@overbookd/team-code";
 import type { IProvidePeriod } from "@overbookd/time";
+import { CALENDAR_SECTIONS } from "~/utils/festival-event/festival-event.constant";
 
 const faStore = useFestivalActivityStore();
 
@@ -209,7 +210,11 @@ const removeInquiry = (inquiry: InquiryRequest) => {
 };
 
 const emit = defineEmits(["open:calendar"]);
-const openCalendar = () => emit("open:calendar");
+const openCalendar = () =>
+  emit("open:calendar", [
+    CALENDAR_SECTIONS.ACTIVITY,
+    CALENDAR_SECTIONS.INQUIRY,
+  ]);
 
 const shouldHideDrive = computed<boolean>(() => {
   return isDraft(selectedActivity.value);

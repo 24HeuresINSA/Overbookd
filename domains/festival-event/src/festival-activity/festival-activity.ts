@@ -12,6 +12,7 @@ import {
   RefusedReviews,
   ValidatedReviews,
 } from "../common/review";
+import type { TimeWindow } from "../common/time-window";
 import { DraftGeneral, General } from "./sections/general";
 import { DraftInCharge, InCharge } from "./sections/in-charge";
 import { Inquiry } from "./sections/inquiry";
@@ -125,4 +126,6 @@ export type FestivalTaskChild = {
     | typeof REFUSED
     | typeof VALIDATED
     | typeof READY_TO_ASSIGN;
+  mobilizations: TimeWindow[];
+  assignments: TimeWindow[];
 };

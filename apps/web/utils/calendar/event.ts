@@ -25,3 +25,12 @@ export function createCalendarEvent<T extends BaseCalendarEvent>(
   const uniqueId = nanoid();
   return { id: uniqueId, ...event };
 }
+
+export function findEarliestEvent(
+  events: CalendarEvent[],
+): CalendarEvent | undefined {
+  return events.reduce<CalendarEvent | undefined>((earliest, event) => {
+    if (!earliest) return event;
+    return event.start < earliest.start ? event : earliest;
+  }, undefined);
+}

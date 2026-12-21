@@ -1,5 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { FestivalTaskChild } from "@overbookd/festival-event";
+import { FestivalTaskChild, TimeWindow } from "@overbookd/festival-event";
+import { TimeWindowResponseDto } from "../../../common/dto/time-window.response.dto";
 
 export class FestivalTaskResponseDto implements FestivalTaskChild {
   @ApiProperty({ required: true })
@@ -10,4 +11,10 @@ export class FestivalTaskResponseDto implements FestivalTaskChild {
 
   @ApiProperty({ required: true })
   status: FestivalTaskChild["status"];
+
+  @ApiProperty({ required: true, isArray: true, type: TimeWindowResponseDto })
+  mobilizations: TimeWindow[];
+
+  @ApiProperty({ required: true, isArray: true, type: TimeWindowResponseDto })
+  assignments: TimeWindow[];
 }

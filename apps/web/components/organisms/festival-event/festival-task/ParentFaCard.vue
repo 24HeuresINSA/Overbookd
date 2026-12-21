@@ -30,7 +30,7 @@
             color="secondary"
             rounded="pill"
             density="comfortable"
-            @click="openCalendar"
+            @click="openCalendar([CALENDAR_SECTIONS.ACTIVITY])"
           />
         </div>
         <FaTimeWindowTable :time-windows="activity.timeWindows" disabled />
@@ -46,7 +46,7 @@
             color="secondary"
             rounded="pill"
             density="comfortable"
-            @click="openCalendar"
+            @click="openCalendar([CALENDAR_SECTIONS.INQUIRY])"
           />
         </div>
         <FaTimeWindowTable
@@ -70,6 +70,10 @@
 import type { AssignDrive, FestivalTask } from "@overbookd/festival-event";
 import { LOG_MATOS } from "@overbookd/team-code";
 import { FA_URL } from "@overbookd/web-page";
+import {
+  CALENDAR_SECTIONS,
+  type CalendarSection,
+} from "~/utils/festival-event/festival-event.constant";
 
 const ftStore = useFestivalTaskStore();
 
@@ -78,7 +82,8 @@ const activity = computed<FestivalTask["festivalActivity"]>(
 );
 
 const emit = defineEmits(["open:calendar"]);
-const openCalendar = () => emit("open:calendar");
+const openCalendar = (sections: CalendarSection[]) =>
+  emit("open:calendar", sections);
 
 const linkDrive = (link: AssignDrive) => {
   ftStore.linkDriveFromParentActivity(link);
