@@ -104,15 +104,15 @@ const { readonly } = defineProps({
     default: undefined,
   },
   rules: {
-    type: Array<ValidationRule>,
+    type: Array as PropType<ValidationRule[]>,
     default: () => [],
   },
   messages: {
-    type: Array<string>,
+    type: Array as PropType<string[]>,
     default: () => [],
   },
   errorMessages: {
-    type: Array<string>,
+    type: Array as PropType<string[]>,
     default: () => [],
   },
 });
