@@ -48,8 +48,18 @@
           hide-details
         />
         <SearchTeams
+          v-if="isTimeline"
+          v-model="requiredTeams"
+          label="Filtrer par équipe requise"
+          closable-chips
+          hide-details
+          @update:model-value="updateRequiredTeamsParam"
+        />
+        <SearchTeams
           v-model="teams"
-          label="Filtrer par équipe"
+          :label="
+            isTimeline ? 'Filtrer par équipe responsable' : 'Filtrer par équipe'
+          "
           closable-chips
           hide-details
           @update:model-value="updateTeamsParam"
@@ -74,7 +84,8 @@ import { TimelineFilterBuilder } from "~/utils/timeline/timeline.filter";
 const route = useRoute();
 const isTimeline = isTimelineMode(route.path);
 
-const store = isTimeline ? useTimelineStore() : useNeedHelpStore();
+const timelineStore = useTimelineStore();
+const store = isTimeline ? timelineStore : useNeedHelpStore();
 
 const loading = defineModel<boolean>("loading", { default: false });
 
@@ -92,6 +103,10 @@ const search = computed<string | null>({
 const teams = computed<Team[]>({
   get: () => store.teams,
   set: (value) => store.updateTeams(value),
+});
+const requiredTeams = computed<Team[]>({
+  get: () => timelineStore.requiredTeams,
+  set: (value) => timelineStore.updateRequiredTeams(value),
 });
 
 const emit = defineEmits(["apply"]);
@@ -136,6 +151,10 @@ const updateTeamsParam = (newTeams: Team[]) => {
   const teamsCode = newTeams.map(({ code }) => code);
   updateQueryParams("teams", teamsCode);
 };
+const updateRequiredTeamsParam = (newTeams: Team[]) => {
+  const requiredTeamsCode = newTeams.map(({ code }) => code);
+  updateQueryParams("requiredTeams", requiredTeamsCode);
+};
 
 onMounted(() => {
   const filters = TimelineFilterBuilder.getFromRouteQuery(route.query);
@@ -148,6 +167,9 @@ onMounted(() => {
   }
   if (filters.search) search.value = filters.search;
   if (filters.teams) teams.value = filters.teams;
+  if (isTimeline && filters.requiredTeams) {
+    requiredTeams.value = filters.requiredTeams;
+  }
 });
 </script>
 

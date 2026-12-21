@@ -27,6 +27,7 @@ type State = {
   end: Date;
   search: string;
   teams: Team[];
+  requiredTeams: Team[];
 };
 
 export const useTimelineStore = defineStore("timeline", {
@@ -36,6 +37,7 @@ export const useTimelineStore = defineStore("timeline", {
     end: defaultPeriod().end,
     search: "",
     teams: [],
+    requiredTeams: [],
   }),
   getters: {
     period(state): Period {
@@ -43,11 +45,15 @@ export const useTimelineStore = defineStore("timeline", {
     },
     filteredEvents(state): TimelineEvent[] {
       const activitiesMatchingTeams = filterActivitiesMatchingTeams(state);
-      const activitiesMatchingSearch = activitiesMatchingTeams.filter(
+      const activitiesMatchingRequiredTeams = filterEventsByRequiredTeams(
+        activitiesMatchingTeams,
+        state.requiredTeams,
+      );
+      const activitiesMatchingSearch = activitiesMatchingRequiredTeams.filter(
         ({ activity }) => isMatchingSearchedName(activity, state.search),
       );
       const tasksMatchingSearch = filterActivitiesWithTasksMatchingSearch(
-        activitiesMatchingTeams,
+        activitiesMatchingRequiredTeams,
         state.search,
       );
       return [...activitiesMatchingSearch, ...tasksMatchingSearch].sort(
@@ -71,6 +77,9 @@ export const useTimelineStore = defineStore("timeline", {
     },
     updateTeams(teams: Team[]) {
       this.teams = teams;
+    },
+    updateRequiredTeams(requiredTeams: Team[]) {
+      this.requiredTeams = requiredTeams;
     },
     async resetToDefaultPeriod() {
       const { start, end } = defaultPeriod();
@@ -101,6 +110,28 @@ function filterActivitiesMatchingTeams({ teams, events }: State) {
       ? [...events]
       : events.filter(({ activity }) => teamsCode.includes(activity.team));
   return activityMatchingTeams;
+}
+
+function filterEventsByRequiredTeams(
+  events: TimelineEvent[],
+  requiredTeams: Team[],
+): TimelineEvent[] {
+  const requiredTeamCodes = requiredTeams.map(({ code }) => code);
+  if (requiredTeamCodes.length === 0) return [...events];
+
+  return events
+    .map((event) => ({
+      ...event,
+      tasks: event.tasks
+        .map((task) => ({
+          ...task,
+          mobilizations: task.mobilizations.filter(({ teams }) =>
+            requiredTeamCodes.some((code) => teams.includes(code)),
+          ),
+        }))
+        .filter(({ mobilizations }) => mobilizations.length > 0),
+    }))
+    .filter(({ tasks }) => tasks.length > 0);
 }
 
 function filterActivitiesWithTasksMatchingSearch(

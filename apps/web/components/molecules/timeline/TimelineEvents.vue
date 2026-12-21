@@ -1,5 +1,8 @@
 <template>
   <div class="timeline-events">
+    <p v-if="events.length === 0" class="timeline-events__no-result">
+      Aucun résultat ne correspond aux filtres
+    </p>
     <div
       v-for="event in events"
       :key="event.activity.id"
@@ -170,6 +173,9 @@ const closeAssignmentDetailsDialog = () => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  &__no-result {
+    text-align: center;
+  }
   .timeline-event {
     border-radius: 10px;
     background-color: rgba(var(--v-theme-primary), 0.2);
