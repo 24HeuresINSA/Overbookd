@@ -36,13 +36,22 @@ import type {
   AssignmentWithDetails,
 } from "@overbookd/assignment";
 import type { UnassignForm } from "~/utils/assignment/assignment";
+import { getSelectedTaskFromRouteQuery } from "~/utils/assignment/filters/task-orga.filter";
 
 useHead({ title: "Affect Tâche-Orga" });
 
+const route = useRoute();
 const assignTaskToVolunteerStore = useAssignTaskToVolunteerStore();
 
-assignTaskToVolunteerStore.fetchAssignableTasks();
-assignTaskToVolunteerStore.fetchAllTasks();
+onMounted(async () => {
+  await Promise.all([
+    assignTaskToVolunteerStore.fetchAssignableTasks(),
+    assignTaskToVolunteerStore.fetchAllTasks(),
+  ]);
+  const taskId = getSelectedTaskFromRouteQuery(route.query);
+  if (taskId === undefined) return;
+  await assignTaskToVolunteerStore.selectTask(taskId);
+});
 
 const volunteer = computed<AssignableVolunteer | null>(
   () => assignTaskToVolunteerStore.selectedVolunteer,

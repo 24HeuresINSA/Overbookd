@@ -71,8 +71,10 @@ const decimalToHex = (decimal: number): string => {
 };
 const defineEventColor = (team: AssignmentTeam): string => {
   const color = teamStore.getTeamByCode(team.team)?.color ?? "#000000";
-  const demand = team.demand === ALL_TEAM_MEMBERS ? 1 : team.demand;
-  const spread = (180 * team.assigned) / demand + 75;
+  const isAllTeamDemanded = team.demand === ALL_TEAM_MEMBERS;
+  const demand = isAllTeamDemanded ? 1 : team.demand;
+  const assigned = isAllTeamDemanded ? 1 : team.assigned;
+  const spread = (180 * assigned) / demand + 75;
   return color + decimalToHex(spread);
 };
 const isSelected = (assignmentId: string) =>

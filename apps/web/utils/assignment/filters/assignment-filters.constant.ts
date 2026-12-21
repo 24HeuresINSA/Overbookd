@@ -12,3 +12,4 @@ export const PAST_ASSIGNMENTS_QUERY_PARAM = "pastAssignments";
 export const COMPLETED_TASKS_QUERY_PARAM = "completedTasks";
 
 export const SELECTED_VOLUNTEER_QUERY_PARAM = "selectedVolunteer";
+export const SELECTED_TASK_QUERY_PARAM = "selectedTask";

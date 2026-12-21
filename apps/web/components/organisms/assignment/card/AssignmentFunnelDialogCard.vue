@@ -2,11 +2,12 @@
   <DialogCard @close="close">
     <template #title>
       {{ taskTitle }}
-      <v-icon
+      <v-btn
         icon="mdi-open-in-new"
-        aria-label="Ouvrir dans un nouvel onglet"
-        title="Ouvrir dans un nouvel onglet"
-        size="small"
+        aria-label="Ouvrir la FT dans un nouvel onglet"
+        title="Ouvrir la FT dans un nouvel onglet"
+        variant="flat"
+        density="comfortable"
         @click="openTaskInNewTab"
       />
     </template>

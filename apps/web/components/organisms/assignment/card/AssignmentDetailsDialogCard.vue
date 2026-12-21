@@ -1,13 +1,23 @@
 <template>
   <DialogCard without-actions @close="close">
     <template #title>
-      {{ taskName }}
-      <v-icon
+      {{ taskTitle }}
+      <v-btn
         icon="mdi-open-in-new"
-        aria-label="Ouvrir dans un nouvel onglet"
-        title="Ouvrir dans un nouvel onglet"
-        size="x-small"
+        aria-label="Ouvrir la FT dans un nouvel onglet"
+        title="Ouvrir la FT dans un nouvel onglet"
+        variant="flat"
+        density="comfortable"
         @click="openTaskInNewTab"
+      />
+      <v-btn
+        v-if="isOrgaTask"
+        icon="mdi-human-greeting"
+        aria-label="Ouvrir en tâche-orga"
+        title="Ouvrir en tâche-orga"
+        variant="flat"
+        density="comfortable"
+        @click="openTaskOrgaInNewTab"
       />
     </template>
 
@@ -156,17 +166,25 @@ import {
 import { AFFECT_VOLUNTEER } from "@overbookd/permission";
 import { Duration, formatDateToHumanReadable } from "@overbookd/time";
 import { buildUserName } from "@overbookd/user";
-import { FT_URL, PLANNING_URL } from "@overbookd/web-page";
+import {
+  ASSIGNMENT_TASK_ORGA_URL,
+  FT_URL,
+  PLANNING_URL,
+} from "@overbookd/web-page";
 import { formatTeamCount } from "~/utils/assignment/assignment-team";
+import { SELECTED_TASK_QUERY_PARAM } from "~/utils/assignment/filters/assignment-filters.constant";
 import { isOrgaTaskMode } from "~/utils/assignment/mode";
-import { openPageWithIdInNewTab } from "~/utils/navigation/router.utils";
+import {
+  openPageInNewTab,
+  openPageWithIdInNewTab,
+} from "~/utils/navigation/router.utils";
 import type { TableHeaders } from "~/utils/vuetify/component-props";
 
 const route = useRoute();
 const myStore = useMyStore();
 const assignVolunteerToTaskStore = useAssignVolunteerToTaskStore();
 
-const props = defineProps({
+const { assignmentDetails, highlightedAssigneeId } = defineProps({
   assignmentDetails: {
     type: Object as PropType<AssignmentWithDetails>,
     required: true,
@@ -180,21 +198,26 @@ const props = defineProps({
 const selectedAssigneeId = ref<number | undefined>();
 
 const openTaskInNewTab = () => {
-  openPageWithIdInNewTab(FT_URL, props.assignmentDetails.taskId);
+  openPageWithIdInNewTab(FT_URL, assignmentDetails.taskId);
 };
 
-const taskName = computed<string>(
-  () => `[${props.assignmentDetails.taskId}] ${props.assignmentDetails.name}`,
+const openTaskOrgaInNewTab = () => {
+  const query = `${SELECTED_TASK_QUERY_PARAM}=${assignmentDetails.taskId}`;
+  openPageInNewTab(`${ASSIGNMENT_TASK_ORGA_URL}?${query}`);
+};
+
+const taskTitle = computed<string>(
+  () => `[${assignmentDetails.taskId}] ${assignmentDetails.name}`,
 );
-const location = computed<string>(() => props.assignmentDetails.appointment);
+const location = computed<string>(() => assignmentDetails.appointment);
 const timetable = computed<string>(() => {
-  const start = formatDateToHumanReadable(props.assignmentDetails.start);
-  const end = formatDateToHumanReadable(props.assignmentDetails.end);
+  const start = formatDateToHumanReadable(assignmentDetails.start);
+  const end = formatDateToHumanReadable(assignmentDetails.end);
   return `${start} - ${end}`;
 });
 const requestedTeams = computed<AssignmentTeam[]>(() =>
-  props.assignmentDetails.demands.map(({ demand, team }) => {
-    const assigned = props.assignmentDetails.assignees.filter(
+  assignmentDetails.demands.map(({ demand, team }) => {
+    const assigned = assignmentDetails.assignees.filter(
       (assignee) => "as" in assignee && assignee.as === team,
     ).length;
     return { team, demand, assigned };
@@ -202,23 +225,23 @@ const requestedTeams = computed<AssignmentTeam[]>(() =>
 );
 
 const shouldHighlight = (assigneeId: number): boolean => {
-  return props.highlightedAssigneeId === assigneeId;
+  return highlightedAssigneeId === assigneeId;
 };
 function prioritizeHighlighted<T extends { id: number }>(list: T[]): T[] {
-  if (props.highlightedAssigneeId === undefined) return list;
+  if (highlightedAssigneeId === undefined) return list;
   return list.sort((a, b) =>
     shouldHighlight(a.id) ? -1 : shouldHighlight(b.id) ? 1 : 0,
   );
 }
 
 const requiredVolunteers = computed<NamelyDemandedForDetails[]>(() => {
-  const list = props.assignmentDetails.assignees.filter(
+  const list = assignmentDetails.assignees.filter(
     (a): a is NamelyDemandedForDetails => !isTeamMember(a),
   );
   return prioritizeHighlighted(list);
 });
 const assignees = computed<TeamMemberForDetails[]>(() => {
-  const list = props.assignmentDetails.assignees.filter(
+  const list = assignmentDetails.assignees.filter(
     (a): a is TeamMemberForDetails => isTeamMember(a),
   );
   return prioritizeHighlighted(list);
@@ -267,9 +290,9 @@ const canUnassignVolunteer = computed<boolean>(() =>
 
 const unassignVolunteer = (teamMember: TeamMemberForDetails) => {
   const assignmentIdentifier = {
-    assignmentId: props.assignmentDetails.assignmentId,
-    taskId: props.assignmentDetails.taskId,
-    mobilizationId: props.assignmentDetails.mobilizationId,
+    assignmentId: assignmentDetails.assignmentId,
+    taskId: assignmentDetails.taskId,
+    mobilizationId: assignmentDetails.mobilizationId,
   };
   emit("unassign", { assignmentIdentifier, assigneeId: teamMember.id });
 };
@@ -289,6 +312,7 @@ const formatDuration = (duration: number): string => {
 .assignment-metadata {
   display: flex;
   gap: 15px;
+  justify-content: center;
   &__chip {
     .v-icon {
       margin-right: 5px;
