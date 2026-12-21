@@ -38,8 +38,6 @@ const SWITCHING_OFF = "switching-off";
 
 type SequenceState = typeof IDLE | typeof RUNNING | typeof SWITCHING_OFF;
 
-const layoutStore = useLayoutStore();
-
 const state = ref<SequenceState>(IDLE);
 const isMatrixRaining = ref<boolean>(false);
 const areCreditsRolling = ref<boolean>(false);
@@ -70,7 +68,6 @@ const endSwitchOff = () => {
 
 const restart = () => {
   switchOff();
-  if (!layoutStore.isDesktop) return;
   stillnessTimer.restart();
 };
 
@@ -97,6 +94,13 @@ defineExpose({ restart, cancel, areCreditsRolling });
 
   &--running {
     opacity: 1;
+  }
+
+  &--running,
+  &--switching-off {
+    @media screen and (max-width: $mobile-max-width) {
+      pointer-events: auto;
+    }
   }
 
   &--credits {
