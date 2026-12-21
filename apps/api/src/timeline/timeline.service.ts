@@ -109,7 +109,7 @@ export class TimelineService {
         where: overlapPeriodCondition,
         select: {
           ...SELECT_PERIOD,
-          teams: { select: { teamCode: true } },
+          ...SELECT_TEAM_CODES,
           assignments: {
             where: overlapPeriodCondition,
             select: {
