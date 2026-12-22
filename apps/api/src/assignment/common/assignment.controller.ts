@@ -126,10 +126,11 @@ export class AssignmentController {
     @Param("taskId", ParseIntPipe) taskId: number,
     @Param("mobilizationId") mobilizationId: string,
     @Param("assignmentId") assignmentId: string,
+    @AuthenticatedUser() user: RequestHydratedUser,
     @Query("withDetails") withDetails?: string,
   ): Promise<AssignmentResponseDto | AssignmentWithDetailsResponseDto> {
     const identifier = { taskId, mobilizationId, assignmentId };
-    return this.assignment.findOne(identifier, withDetails === "true");
+    return this.assignment.findOne(identifier, withDetails === "true", user);
   }
 
   @Get("volunteers/:volunteerId/planning")
