@@ -15,6 +15,8 @@ import {
   TaskForCalendar,
   VolunteerWithAssignmentStats,
 } from "@overbookd/http";
+import { AFFECT_VOLUNTEER } from "@overbookd/permission";
+import { RequestHydratedUser } from "../../authentication-zitadel/request-hydrated-user";
 import { DomainEventService } from "../../domain-event/domain-event.service";
 
 export type AssignmentRepository = Assignments & {
@@ -25,6 +27,7 @@ export type AssignmentRepository = Assignments & {
   findOne<T extends boolean>(
     identifier: AssignmentIdentifier,
     withDetails: T,
+    canReadNotes: boolean,
   ): Promise<Assignment<{ withDetails: T }>>;
 };
 
@@ -73,8 +76,10 @@ export class AssignmentService implements OnApplicationBootstrap {
   async findOne<T extends boolean>(
     identifier: AssignmentIdentifier,
     withDetails: T,
+    reader: RequestHydratedUser,
   ): Promise<Assignment<{ withDetails: T }>> {
-    return this.assignments.findOne<T>(identifier, withDetails);
+    const canReadNotes = reader.can(AFFECT_VOLUNTEER);
+    return this.assignments.findOne<T>(identifier, withDetails, canReadNotes);
   }
 
   async getPlanning(volunteerId: number): Promise<PlanningEvent[]> {
@@ -85,7 +90,7 @@ export class AssignmentService implements OnApplicationBootstrap {
     assignment: identifier,
     volunteers,
   }: VolunteersForAssignment): Promise<Assignment> {
-    const assignment = await this.assignments.findOne(identifier, false);
+    const assignment = await this.assignments.findOne(identifier, false, false);
     return this.assignVolunteers.volunteers(assignment, volunteers);
   }
 

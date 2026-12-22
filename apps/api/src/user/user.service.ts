@@ -157,12 +157,9 @@ export class UserService {
 
   async getById(
     id: number,
-    currentUser?: RequestHydratedUser,
+    currentUser: RequestHydratedUser,
   ): Promise<UserPersonalData | null> {
-    const select =
-      currentUser && currentUser.can(MANAGE_USERS)
-        ? SELECT_USER_PERSONAL_DATA_FOR_USER_MANAGER
-        : SELECT_USER_PERSONAL_DATA;
+    const select = UserService.selectPersonalDataFor(currentUser);
 
     const [user, charismaPeriods] = await Promise.all([
       this.prisma.user.findUnique({ where: { id }, select }),
@@ -228,13 +225,11 @@ export class UserService {
   async getVolunteers(
     currentUser: RequestHydratedUser,
   ): Promise<UserPersonalData[]> {
-    const select = currentUser.can(MANAGE_USERS)
-      ? SELECT_USER_PERSONAL_DATA_FOR_USER_MANAGER
-      : SELECT_USER_PERSONAL_DATA;
+    const select = UserService.selectPersonalDataFor(currentUser);
     const [volunteers, charismaPeriods] = await Promise.all([
       this.prisma.user.findMany({
         where: { ...IS_NOT_DELETED, ...hasPermission(BE_AFFECTED) },
-        select: select,
+        select,
         orderBy: { id: "asc" },
       }),
       this.selectCharismaPeriods(),
@@ -330,7 +325,10 @@ export class UserService {
     const [user, charismaPeriods] = await Promise.all([
       this.prisma.user.update({
         where: { id: targetId },
-        select: { ...SELECT_USER_PERSONAL_DATA, zitadelId: true },
+        select: {
+          ...UserService.selectPersonalDataFor(author),
+          zitadelId: true,
+        },
         data: userData,
       }),
       this.selectCharismaPeriods(),
@@ -371,6 +369,12 @@ export class UserService {
     return this.prisma.charismaPeriod.findMany({
       select: SELECT_CHARISMA_PERIOD,
     });
+  }
+
+  private static selectPersonalDataFor(reader: RequestHydratedUser) {
+    return reader.can(MANAGE_USERS)
+      ? SELECT_USER_PERSONAL_DATA_FOR_USER_MANAGER
+      : SELECT_USER_PERSONAL_DATA;
   }
 
   static formatToPersonalData(

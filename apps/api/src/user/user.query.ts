@@ -16,7 +16,6 @@ const SELECT_USER = {
   phoneNumber: true,
   comment: true,
   profilePicture: true,
-  note: true,
 };
 
 export const SELECT_USER_TEAMS = {

@@ -23,6 +23,7 @@ import {
   DatabaseAssignee,
   DatabaseAssignment,
   SELECT_ASSIGNMENT,
+  SELECT_ASSIGNMENT_WITH_ASSIGNEES_NOTE,
   uniqueAssignment,
   updateAssigneesOnAssignment,
 } from "./assignment.query";
@@ -98,10 +99,13 @@ export class PrismaAssignments implements AssignmentRepository {
   async findOne<T extends boolean>(
     identifier: AssignmentIdentifier,
     withDetails: T,
+    canReadNotes: boolean,
   ): Promise<Assignment<{ withDetails: T }>> {
     const assignment = await this.prisma.assignment.findUnique({
       where: uniqueAssignment(identifier),
-      select: SELECT_ASSIGNMENT,
+      select: canReadNotes
+        ? SELECT_ASSIGNMENT_WITH_ASSIGNEES_NOTE
+        : SELECT_ASSIGNMENT,
     });
 
     if (!withDetails) {

@@ -46,7 +46,6 @@ export type DatabaseAssignmentIdentifier = {
 const SELECT_ASSIGNEE_PERSONAL_DATA = {
   ...SELECT_USER_WITH_TEAM_CODES,
   comment: true,
-  note: true,
   friends: { select: { requestor: { select: SELECT_USER_IDENTIFIER } } },
   friendRequestors: {
     select: { friend: { select: SELECT_USER_IDENTIFIER } },
@@ -67,6 +66,11 @@ const SELECT_ASSIGNEE = {
   personalData: { select: SELECT_ASSIGNEE_PERSONAL_DATA },
 };
 
+const SELECT_ASSIGNEE_WITH_NOTE = {
+  teamCode: true,
+  personalData: { select: { ...SELECT_ASSIGNEE_PERSONAL_DATA, note: true } },
+};
+
 const SELECT_MOBILIZATION = {
   id: true,
   teams: { select: SELECT_TEAM_DEMANDS },
@@ -78,6 +82,11 @@ export const SELECT_ASSIGNMENT = {
   festivalTask: { select: SELECT_TASK },
   assignees: { select: SELECT_ASSIGNEE },
   mobilization: { select: SELECT_MOBILIZATION },
+};
+
+export const SELECT_ASSIGNMENT_WITH_ASSIGNEES_NOTE = {
+  ...SELECT_ASSIGNMENT,
+  assignees: { select: SELECT_ASSIGNEE_WITH_NOTE },
 };
 
 export const SELECT_ASSIGNMENT_IDENTIFIER = {
