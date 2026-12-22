@@ -66,10 +66,23 @@ export class VolunteerAvailabilityController {
     return this.volunteerAvailabilityService.saveOverClicScore(user.id, score);
   }
 
-  @Post(":userId")
+  @Get("me")
+  @ApiResponse({
+    status: 200,
+    description: "Current user's availability periods",
+    type: PeriodResponseDto,
+    isArray: true,
+  })
+  findMine(
+    @AuthenticatedUser() user: RequestHydratedUser,
+  ): Promise<PeriodResponseDto[]> {
+    return this.volunteerAvailabilityService.findUserAvailabilities(user.id);
+  }
+
+  @Post("me")
   @ApiResponse({
     status: 201,
-    description: "Volunteer's availability periods successfully created.",
+    description: "Current user's availability periods successfully created.",
     type: PeriodResponseDto,
     isArray: true,
   })
@@ -77,23 +90,18 @@ export class VolunteerAvailabilityController {
     type: AvailabilitiesRequestDto,
     description: "The availability periods to add.",
   })
-  @ApiParam({
-    name: "userId",
-    description: "The id of the user to add the availability periods to.",
-    type: Number,
-    required: true,
-  })
-  add(
-    @Param("userId", ParseIntPipe) userId: number,
+  addMine(
     @Body() { availabilities }: AvailabilitiesRequestDto,
+    @AuthenticatedUser() user: RequestHydratedUser,
   ): Promise<PeriodResponseDto[]> {
     return this.volunteerAvailabilityService.addAvailabilities(
-      userId,
+      user.id,
       availabilities,
     );
   }
 
   @Get(":userId")
+  @Permissions(AFFECT_VOLUNTEER)
   @ApiResponse({
     status: 200,
     description: "Volunteer's availability periods",

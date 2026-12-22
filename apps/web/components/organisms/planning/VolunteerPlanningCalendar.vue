@@ -124,6 +124,7 @@ const canViewVolunteerDetails = computed<boolean>(() =>
 const canAssignVolunteer = computed<boolean>(() =>
   myStore.can(AFFECT_VOLUNTEER),
 );
+const isMe = computed<boolean>(() => myStore.loggedUser?.id === volunteerId);
 const canReadFt = computed<boolean>(() => myStore.can(READ_FT));
 const isDesktop = computed<boolean>(() => layoutStore.isDesktop);
 const shouldShowStats = computed<boolean>(
@@ -131,7 +132,11 @@ const shouldShowStats = computed<boolean>(
 );
 
 onMounted(() => {
-  availabilityStore.fetchVolunteerAvailabilities(volunteerId);
+  availabilityStore.clearVolunteerAvailabilities();
+  if (isMe.value) availabilityStore.fetchMyAvailabilities();
+  else if (canAssignVolunteer.value) {
+    availabilityStore.fetchVolunteerAvailabilities(volunteerId);
+  }
   planningStore.fetchVolunteerTasks(volunteerId);
   planningStore.fetchVolunteerAssignments(volunteerId);
   if (canViewVolunteerDetails) {

@@ -207,9 +207,8 @@ const closeValidationDialog = () => (isValidationDialogOpen.value = false);
 const isSaving = ref<boolean>(false);
 const saveAvailabilities = async () => {
   closeValidationDialog();
-  if (!myStore.loggedUser) return;
   isSaving.value = true;
-  await availabilityStore.updateVolunteerAvailabilities(myStore.loggedUser.id);
+  await availabilityStore.updateMyAvailabilities();
   isSaving.value = false;
 };
 </script>
