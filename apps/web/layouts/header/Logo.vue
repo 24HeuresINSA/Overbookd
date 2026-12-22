@@ -6,9 +6,7 @@
         :src="`/img/logo/${logo}`"
         alt="Logo OverBookd"
         @click="onClick"
-        @mouseenter="onLogoEnter"
-        @mousemove="onLogoMove"
-        @mouseleave="onLogoLeave"
+        v-on="logoTriggers"
       />
       <span class="version">{{ versionString }}</span>
       <Transition name="fade">
@@ -87,19 +85,21 @@ const stopDevelopersShow = () => {
   creditsSequence.value?.cancel();
 };
 
-const onLogoEnter = () => {
-  if (layoutStore.isDesktop) tickerAppearTimeout.start();
+const desktopTriggers = {
+  mouseenter: () => tickerAppearTimeout.start(),
+  mousemove: () => creditsSequence.value?.restart(),
+  mouseleave: stopDevelopersShow,
 };
-const onLogoMove = () => {
-  if (layoutStore.isDesktop) creditsSequence.value?.restart();
-};
-const onLogoLeave = () => {
-  if (layoutStore.isDesktop) stopDevelopersShow();
-};
-const onScreenTouched = () => {
-  if (layoutStore.isMobile) stopDevelopersShow();
-};
-useEventListener("pointerdown", onScreenTouched, { capture: true });
+const logoTriggers = computed(() =>
+  layoutStore.isDesktop ? desktopTriggers : {},
+);
+
+const touchTarget = computed<Window | null>(() =>
+  layoutStore.isMobile ? window : null,
+);
+useEventListener(touchTarget, "pointerdown", stopDevelopersShow, {
+  capture: true,
+});
 </script>
 
 <style lang="scss" scoped>
