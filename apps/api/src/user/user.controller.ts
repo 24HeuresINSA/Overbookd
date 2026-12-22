@@ -12,10 +12,12 @@ import {
   UseFilters,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { Consumer, TransferPayee } from "@overbookd/http";
 import {
   AFFECT_TEAM,
   HAVE_PERSONAL_ACCOUNT,
   MANAGE_CONFIG,
+  MANAGE_PERSONAL_ACCOUNTS,
   MANAGE_USERS,
   PAY_CONTRIBUTION,
   READ_FA,
@@ -41,13 +43,13 @@ import { ForgetMemberErrorFilter } from "../registration/index/registration-erro
 import { TeamService } from "../team/team.service";
 import { ConsumerResponseDto } from "./dto/consumer.response.dto";
 import { MyUserInformationResponseDto } from "./dto/my-user-information.response.dto";
+import { TransferPayeeResponseDto } from "./dto/transfer-payee.response.dto";
 import { UpdateProfileRequestDto } from "./dto/update-profile.request.dto";
 import { UpdateUserRequestDto } from "./dto/update-user.request.dto";
 import { UserPersonalDataResponseDto } from "./dto/user-personal-data.response.dto";
 import { UserWithAccountStatusResponseDto } from "./dto/user-with-account-status.response.dto";
 import { PlanningTaskResponseDto } from "./planning/dto/planning-task.response.dto";
 import { PlanningService } from "./planning/planning.service";
-import { Consumer } from "./user.model";
 import { UserService } from "./user.service";
 
 @Controller("users")
@@ -187,15 +189,27 @@ export class UserController {
   }
 
   @Get("personal-account-consumers")
-  @Permissions(HAVE_PERSONAL_ACCOUNT)
+  @Permissions(MANAGE_PERSONAL_ACCOUNTS)
   @ApiResponse({
     status: 200,
     description: "Get all consumers",
     type: ConsumerResponseDto,
     isArray: true,
   })
-  async getUsernamesWithValidCP(): Promise<Consumer[]> {
+  getAllPersonalAccountConsumers(): Promise<Consumer[]> {
     return this.userService.getAllPersonalAccountConsumers();
+  }
+
+  @Get("transfer-payees")
+  @Permissions(HAVE_PERSONAL_ACCOUNT)
+  @ApiResponse({
+    status: 200,
+    description: "Get all users who can receive a transfer",
+    type: TransferPayeeResponseDto,
+    isArray: true,
+  })
+  getTransferPayees(): Promise<TransferPayee[]> {
+    return this.userService.getTransferPayees();
   }
 
   @Get(":id")

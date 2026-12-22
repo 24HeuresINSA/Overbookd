@@ -41,6 +41,7 @@ export type {
   CreateBarrelTransactionsForm,
   CreateProvisionsTransactionsForm,
 } from "./personal-account/transaction";
+export type { TransferPayee } from "./personal-account/transfer-payee";
 
 // LOGISTIC
 export type { AddGearRequestForm } from "./logistic/borrow";

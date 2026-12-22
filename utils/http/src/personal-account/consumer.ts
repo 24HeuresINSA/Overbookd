@@ -1,3 +1,3 @@
-import { UserPersonalData } from "@overbookd/user";
+import type { UserWithTeams } from "@overbookd/user";
 
-export type Consumer = UserPersonalData & { balance: number };
+export type Consumer = UserWithTeams & { email: string; balance: number };

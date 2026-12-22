@@ -5,6 +5,7 @@ import {
 } from "@nestjs/common";
 import { AssignmentEvent } from "@overbookd/assignment";
 import { Charisma } from "@overbookd/charisma";
+import { Consumer, TransferPayee } from "@overbookd/http";
 import { OverbookdOidcRole, oidcRoles } from "@overbookd/oidc";
 import {
   BE_AFFECTED,
@@ -33,7 +34,6 @@ import {
   SELECT_CHARISMA_PERIOD,
 } from "../common/query/charisma.query";
 import { IS_NOT_DELETED } from "../common/query/not-deleted.query";
-import { SELECT_TRANSACTIONS_FOR_BALANCE } from "../common/query/transaction.query";
 import {
   SELECT_TEAM_CODES,
   SELECT_USER_IDENTIFIER,
@@ -42,13 +42,13 @@ import { PrismaService } from "../prisma.service";
 import { extractTeamCodes } from "../team/team.utils";
 import { retrievePermissions } from "../team/utils/permissions";
 import {
-  Consumer,
-  DatabaseConsumer,
   DatabaseMyUserInformation,
   DatabaseUserPersonalData,
 } from "./user.model";
 import {
+  SELECT_CONSUMER,
   SELECT_MY_USER_INFORMATION,
+  SELECT_TRANSFER_PAYEE,
   SELECT_USER_PERSONAL_DATA,
   SELECT_USER_PERSONAL_DATA_FOR_USER_MANAGER,
   hasPermission,
@@ -272,19 +272,24 @@ export class UserService {
   }
 
   async getAllPersonalAccountConsumers(): Promise<Consumer[]> {
-    const [consumers, charismaPeriods] = await Promise.all([
-      this.prisma.user.findMany({
-        where: { ...IS_NOT_DELETED, ...hasPermission(HAVE_PERSONAL_ACCOUNT) },
-        select: {
-          ...SELECT_USER_PERSONAL_DATA,
-          ...SELECT_TRANSACTIONS_FOR_BALANCE,
-        },
+    const consumers = await this.prisma.user.findMany({
+      where: { ...IS_NOT_DELETED, ...hasPermission(HAVE_PERSONAL_ACCOUNT) },
+      select: SELECT_CONSUMER,
+    });
+    return consumers.map(
+      ({ teams, transactionsFrom, transactionsTo, ...consumer }) => ({
+        ...consumer,
+        teams: teams.map(({ teamCode }) => teamCode),
+        balance: Balance.calculate({ transactionsFrom, transactionsTo }),
       }),
-      this.selectCharismaPeriods(),
-    ]);
-    return consumers.map((consumer) =>
-      UserService.formatToConsumer(consumer, charismaPeriods),
     );
+  }
+
+  getTransferPayees(): Promise<TransferPayee[]> {
+    return this.prisma.user.findMany({
+      where: { ...IS_NOT_DELETED, ...hasPermission(HAVE_PERSONAL_ACCOUNT) },
+      select: SELECT_TRANSFER_PAYEE,
+    });
   }
 
   async getVolunteerAssignments(
@@ -400,17 +405,6 @@ export class UserService {
       preference: preference
         ? { assignment: preference.assignment }
         : undefined,
-    };
-  }
-
-  static formatToConsumer(
-    user: DatabaseConsumer,
-    charismaPeriods: MinimalCharismaPeriod[],
-  ): Consumer {
-    const { transactionsFrom, transactionsTo, ...personalData } = user;
-    return {
-      ...this.formatToPersonalData(personalData, charismaPeriods),
-      balance: Balance.calculate({ transactionsFrom, transactionsTo }),
     };
   }
 

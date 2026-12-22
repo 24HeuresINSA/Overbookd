@@ -20,7 +20,7 @@
       <section class="who">
         <SearchUser
           v-model="payee"
-          :list="adherents"
+          :list="payees"
           label="Bénéficiaire"
           prepend-inner-icon="mdi-account-search"
           hide-details
@@ -82,7 +82,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Consumer } from "@overbookd/http";
+import type { TransferPayee } from "@overbookd/http";
 import { Money } from "@overbookd/money";
 import {
   type MyTransaction,
@@ -102,7 +102,7 @@ const MAX_RECENT_PAYEES = 6;
 const myStore = useMyStore();
 const userStore = useUserStore();
 const transactionStore = useTransactionStore();
-userStore.fetchPersonalAccountConsumers();
+userStore.fetchTransferPayees();
 
 const amount = ref<number>(ONE_EURO_IN_CENTS);
 const payee = ref<User | undefined>(undefined);
@@ -115,10 +115,8 @@ const isTransferValid = computed<boolean>(
     payee.value !== undefined &&
     context.value.trim() !== "",
 );
-const adherents = computed<Consumer[]>(() =>
-  userStore.personalAccountConsumers.filter(
-    (consumer) => consumer.id !== myStore.loggedUser?.id,
-  ),
+const payees = computed<TransferPayee[]>(() =>
+  userStore.transferPayees.filter(({ id }) => id !== myStore.loggedUser?.id),
 );
 
 const balanceAfter = computed<number>(
@@ -135,7 +133,7 @@ const isTransferISend = (
 ): transaction is TransferISendTransaction =>
   transaction.type === TRANSFER && "to" in transaction;
 
-const recentPayees = computed<Consumer[]>(() => {
+const recentPayees = computed<TransferPayee[]>(() => {
   const payeeIds = transactionStore.myTransactions
     .toSorted(byMostRecent)
     .filter(isTransferISend)
@@ -143,8 +141,8 @@ const recentPayees = computed<Consumer[]>(() => {
   const uniquePayeeIds = [...new Set(payeeIds)];
 
   return uniquePayeeIds
-    .map((id) => adherents.value.find((adherent) => adherent.id === id))
-    .filter((adherent): adherent is Consumer => adherent !== undefined)
+    .map((id) => payees.value.find((payee) => payee.id === id))
+    .filter((payee): payee is TransferPayee => payee !== undefined)
     .slice(0, MAX_RECENT_PAYEES);
 });
 

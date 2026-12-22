@@ -1,5 +1,5 @@
 import type { AssignmentEvent } from "@overbookd/assignment";
-import type { Consumer, PlanningTask } from "@overbookd/http";
+import type { Consumer, PlanningTask, TransferPayee } from "@overbookd/http";
 import type {
   Friend,
   MyUserInformation,
@@ -63,6 +63,10 @@ export class UserRepository {
     return HttpClient.get<Consumer[]>(
       `${this.basePath}/personal-account-consumers`,
     );
+  }
+
+  static getTransferPayees() {
+    return HttpClient.get<TransferPayee[]>(`${this.basePath}/transfer-payees`);
   }
 
   static updateUser(userId: number, userData: UserUpdateForm) {

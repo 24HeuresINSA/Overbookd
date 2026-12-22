@@ -6,6 +6,7 @@ import { SELECT_TRANSACTIONS_FOR_BALANCE } from "../common/query/transaction.que
 import {
   IS_MEMBER_OF_VOLUNTEER_TEAM,
   SELECT_USER_IDENTIFIER,
+  SELECT_USER_WITH_TEAM_CODES,
 } from "../common/query/user.query";
 
 const SELECT_USER = {
@@ -65,6 +66,17 @@ export const SELECT_MY_USER_INFORMATION = {
   ...SELECT_CURRENT_MEMBERSHIP_APPLICATION,
   hasApprovedEULA: true,
   hasSignedVolunteerCharter: true,
+};
+
+export const SELECT_CONSUMER = {
+  ...SELECT_USER_WITH_TEAM_CODES,
+  ...SELECT_TRANSACTIONS_FOR_BALANCE,
+  email: true,
+};
+
+export const SELECT_TRANSFER_PAYEE = {
+  ...SELECT_USER_IDENTIFIER,
+  profilePicture: true,
 };
 
 export const SELECT_USER_PERSONAL_DATA = {

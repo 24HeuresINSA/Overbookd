@@ -33,12 +33,3 @@ export type DatabaseUserPersonalData = Omit<
   UserDataForCharisma & {
     teams: DatabaseTeamCode[];
   };
-
-type WithBalance = {
-  balance: number;
-};
-
-export type Consumer = UserPersonalData & WithBalance;
-
-export type DatabaseConsumer = DatabaseUserPersonalData &
-  WithTransactionsForBalance;
