@@ -5,17 +5,18 @@ import { HttpClient } from "~/utils/http/http-client";
 export class VolunteerAvailabilityRepository {
   private static readonly basePath = "volunteer-availability";
 
-  static async getVolunteerAvailabilities(userId: number) {
-    return HttpClient.get<IProvidePeriod[]>(`${this.basePath}/${userId}`);
+  static async getMyAvailabilities() {
+    return HttpClient.get<IProvidePeriod[]>(`${this.basePath}/me`);
   }
 
-  static async updateVolunteerAvailabilities(
-    userId: number,
-    availabilities: IProvidePeriod[],
-  ) {
-    return HttpClient.post<IProvidePeriod[]>(`${this.basePath}/${userId}`, {
+  static async updateMyAvailabilities(availabilities: IProvidePeriod[]) {
+    return HttpClient.post<IProvidePeriod[]>(`${this.basePath}/me`, {
       availabilities,
     });
+  }
+
+  static async getVolunteerAvailabilities(userId: number) {
+    return HttpClient.get<IProvidePeriod[]>(`${this.basePath}/${userId}`);
   }
 
   static async overrideVolunteerAvailabilities(

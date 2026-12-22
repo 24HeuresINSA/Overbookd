@@ -33,21 +33,24 @@ export const useVolunteerAvailabilityStore = defineStore(
         this.overClics = 0;
       },
 
-      async fetchVolunteerAvailabilities(userId: number) {
+      async fetchMyAvailabilities() {
         const myStore = useMyStore();
         this.currentCharisma = myStore.loggedUser?.charisma ?? 0;
         this.expectedCharisma = this.currentCharisma;
 
+        const res = await repo.getMyAvailabilities();
+        if (isHttpError(res)) return;
+        this._initAvailabilities(castPeriodsWithDate(res));
+      },
+
+      async fetchVolunteerAvailabilities(userId: number) {
         const res = await repo.getVolunteerAvailabilities(userId);
         if (isHttpError(res)) return;
         this._initAvailabilities(castPeriodsWithDate(res));
       },
 
-      async updateVolunteerAvailabilities(userId: number) {
-        const res = await repo.updateVolunteerAvailabilities(
-          userId,
-          this.availabilities.list,
-        );
+      async updateMyAvailabilities() {
+        const res = await repo.updateMyAvailabilities(this.availabilities.list);
         if (isHttpError(res)) return;
         sendSuccessNotification("Disponibilitiés sauvegardées 🥳");
         this._initAvailabilities(castPeriodsWithDate(res));

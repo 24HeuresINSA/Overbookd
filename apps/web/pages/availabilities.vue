@@ -54,7 +54,6 @@ import { COOL, EVIL, EVIL_CHARISMA } from "~/utils/easter-egg/evil-charisma";
 
 useHead({ title: "Mes dispos" });
 
-const myStore = useMyStore();
 const availabilityStore = useVolunteerAvailabilityStore();
 const charismaPeriodStore = useCharismaPeriodStore();
 const layoutStore = useLayoutStore();
@@ -63,14 +62,13 @@ const openedInformations = ref<string[]>(
   layoutStore.isDesktop ? ["informations"] : [],
 );
 
-const volunteerId = computed<number>(() => myStore.loggedUser?.id ?? 0);
 const charisma = computed<number>(() => availabilityStore.currentCharisma ?? 0);
 const charismaEmoji = computed<string>(() =>
   charisma.value === EVIL_CHARISMA ? EVIL.emoji : COOL.emoji,
 );
 
 charismaPeriodStore.fetchCharismaPeriods();
-availabilityStore.fetchVolunteerAvailabilities(volunteerId.value);
+availabilityStore.fetchMyAvailabilities();
 </script>
 
 <style lang="scss" scoped>
