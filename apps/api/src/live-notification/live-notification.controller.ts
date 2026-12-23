@@ -1,6 +1,6 @@
 import { Controller, Sse } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { type LiveNotification } from "@overbookd/domain-events";
+import { LiveNotification } from "@overbookd/domain-events";
 import { Observable } from "rxjs";
 import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
 import { AuthenticatedUser } from "../authentication-zitadel/decorators/authenticated-user.decorator";

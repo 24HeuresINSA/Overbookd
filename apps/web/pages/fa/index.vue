@@ -304,15 +304,14 @@ const updateItemsPerPage = (itemsPerPage: number) => {
 };
 
 const { listen } = useLiveNotification();
-const { fetchAllActivities, addActivityToPreviews, updatePreviousPreview } =
-  faStore;
+const { fetchAllActivities, addPreview, updatePreviousPreview } = faStore;
 
 fetchAllActivities().then(() => (loading.value = false));
 if (teamStore.faReviewers.length === 0) teamStore.fetchFaReviewers();
 
 onMounted(() => {
   listen(FESTIVAL_ACTIVITY_CREATED, ({ data }) => {
-    addActivityToPreviews(data.festivalActivity);
+    addPreview(data.festivalActivity);
   });
   listen(FESTIVAL_ACTIVITY_READY_TO_REVIEW, ({ data }) => {
     updatePreviousPreview(data.festivalActivity);

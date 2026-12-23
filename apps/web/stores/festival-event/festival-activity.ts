@@ -87,7 +87,7 @@ export const useFestivalActivityStore = defineStore("festival-activity", {
       this.activities.mine = res;
     },
 
-    addActivityToPreviews(preview: PreviewFestivalActivityDraft) {
+    addPreview(preview: PreviewFestivalActivityDraft) {
       const exists = this.activities.forAll.some(({ id }) => preview.id === id);
       if (exists) return;
       this.activities.forAll = [...this.activities.forAll, preview];

@@ -113,7 +113,7 @@ export const useFestivalTaskStore = defineStore("festival-task", {
       this.selectedTask = castTaskWithDate(res);
     },
 
-    addTaskToPreviews(preview: PreviewFestivalTaskDraft) {
+    addPreview(preview: PreviewFestivalTaskDraft) {
       const exists = this.tasks.forAll.some(({ id }) => preview.id === id);
       if (exists) return;
       this.tasks.forAll = [...this.tasks.forAll, preview];
