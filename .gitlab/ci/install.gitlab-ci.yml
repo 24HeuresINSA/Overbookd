@@ -15,8 +15,12 @@ install:
     - pnpm i
   artifacts:
     paths:
-      - .pnpm-store
       - pnpm-lock.yaml
       - node_modules
+      - apps/*/node_modules
+      - constants/*/node_modules
+      - domains/*/node_modules
+      - libraries/*/node_modules
+      - utils/*/node_modules
       - apps/web/.nuxt
     expire_in: 1 hour

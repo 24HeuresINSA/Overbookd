@@ -75,9 +75,7 @@ overbookd/prune:
         - utils/**/*
     - when: never
   before_script:
-    - npm install -g pnpm@12.29.0
-    - pnpm config set store-dir .pnpm-store
-    - pnpm i
+    - !reference [.setup-pnpm, before_script]
   script:
     - pnpm run prune
 
