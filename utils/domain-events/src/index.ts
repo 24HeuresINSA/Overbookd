@@ -1,5 +1,5 @@
-export { addEventListener, filterEvents } from "./domain-events";
-export type { DomainEvent, EventOf, HandleEvent } from "./domain-events";
+export { filterEvents } from "./domain-events";
+export type { DomainEvent, EventOf } from "./domain-events";
 export {
   FESTIVAL_ACTIVITY_APPROVED,
   FESTIVAL_ACTIVITY_CREATED,
@@ -32,6 +32,12 @@ export type {
   FestivalTaskReadyToReview,
   FestivalTaskRejected,
 } from "./festival-task";
+export {
+  addEventListener,
+  toFestivalActivityNotification,
+  toFestivalTaskNotification,
+} from "./live-notification";
+export type { HandleEvent, LiveNotification } from "./live-notification";
 export { STAFF_REGISTERED, VOLUNTEER_REGISTERED } from "./registration";
 export type {
   StaffRegisteredEvent,

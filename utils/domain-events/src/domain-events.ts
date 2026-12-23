@@ -52,9 +52,6 @@ export type EventOf<T extends DomainEvent["type"]> = Extract<
   { type: T }
 >;
 
-type DomainEventMessage<T extends DomainEvent["type"]> = MessageEvent<unknown> &
-  EventOf<T>;
-
 export function filterEvents<T extends DomainEvent["type"]>(
   type: T,
   $domainEvent: Observable<DomainEvent>,
@@ -62,21 +59,4 @@ export function filterEvents<T extends DomainEvent["type"]>(
   return $domainEvent.pipe(
     filter((event): event is EventOf<T> => event.type === type),
   );
-}
-
-export type HandleEvent<T extends DomainEvent["type"]> = (
-  event: DomainEventMessage<T>,
-) => void;
-
-export function addEventListener<T extends DomainEvent["type"]>(
-  eventSource: EventSource,
-  type: T,
-  handler: HandleEvent<T>,
-) {
-  const parseAndHandle = ((event: EventOf<T> & MessageEvent<string>) => {
-    const data: EventOf<T> = JSON.parse(event.data);
-    handler({ ...event, data });
-  }) as EventListenerOrEventListenerObject;
-
-  eventSource.addEventListener(type, parseAndHandle);
 }

@@ -1,41 +1,40 @@
-import { type DomainEvent } from "@overbookd/domain-events";
-import { ENROLL_HARD, type Permission } from "@overbookd/permission";
-import { filter, merge, Observable } from "rxjs";
+import {
+  toFestivalActivityNotification,
+  toFestivalTaskNotification,
+  type LiveNotification,
+} from "@overbookd/domain-events";
+import {
+  ENROLL_HARD,
+  READ_FA,
+  READ_FT,
+  type Permission,
+} from "@overbookd/permission";
+import { filter, map, merge, Observable } from "rxjs";
 import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
 import { DomainEventService } from "../domain-event/domain-event.service";
 
 type Identifiers = { teams: string[]; id: number };
 
 type PermissionBasedNotification = {
-  source: Observable<DomainEvent>;
+  source: Observable<LiveNotification>;
   permission: Permission;
 };
 
 export class LiveNotificationService {
   constructor(private readonly eventStore: DomainEventService) {}
 
-  all(user: RequestHydratedUser): Observable<DomainEvent> {
+  all(user: RequestHydratedUser): Observable<LiveNotification> {
     const { permissions, teams, id } = user;
 
     return merge(
       ...this.myPermissionBasedNotifications(permissions),
       ...this.myAccessManagmentNotifications({ teams, id }),
-      this.eventStore.festivalActivityCreated,
-      this.eventStore.festivalActivityReadyToReview,
-      this.eventStore.festivalActivityRejected,
-      this.eventStore.festivalActivityApproved,
-      this.eventStore.festivalTaskCreated,
-      this.eventStore.festivalTaskReadyToReview,
-      this.eventStore.festivalTaskRejected,
-      this.eventStore.festivalTaskApproved,
-      this.eventStore.festivalTaskIgnored,
-      this.eventStore.festivalTaskReadyToAssign,
     );
   }
 
   private myAccessManagmentNotifications(
     identifiers: Identifiers,
-  ): Observable<DomainEvent>[] {
+  ): Observable<LiveNotification>[] {
     const { teams, id } = identifiers;
     return [
       this.eventStore.permissionGranted.pipe(
@@ -58,9 +57,11 @@ export class LiveNotificationService {
 
   private myPermissionBasedNotifications(
     permissions: Permission[],
-  ): Observable<DomainEvent>[] {
+  ): Observable<LiveNotification>[] {
     const permissionBasedNotifications: PermissionBasedNotification[] = [
       this.staffRegistered,
+      ...this.festivalActivityNotifications,
+      ...this.festivalTaskNotifications,
     ];
 
     return permissionBasedNotifications
@@ -69,7 +70,79 @@ export class LiveNotificationService {
   }
 
   private get staffRegistered(): PermissionBasedNotification {
-    const staffRegistered = this.eventStore.staffsRegistered;
-    return { source: staffRegistered, permission: ENROLL_HARD };
+    return {
+      source: this.eventStore.staffsRegistered,
+      permission: ENROLL_HARD,
+    };
+  }
+
+  private get festivalActivityNotifications(): PermissionBasedNotification[] {
+    return [
+      {
+        source: this.eventStore.festivalActivityCreated.pipe(
+          map(toFestivalActivityNotification),
+        ),
+        permission: READ_FA,
+      },
+      {
+        source: this.eventStore.festivalActivityReadyToReview.pipe(
+          map(toFestivalActivityNotification),
+        ),
+        permission: READ_FA,
+      },
+      {
+        source: this.eventStore.festivalActivityRejected.pipe(
+          map(toFestivalActivityNotification),
+        ),
+        permission: READ_FA,
+      },
+      {
+        source: this.eventStore.festivalActivityApproved.pipe(
+          map(toFestivalActivityNotification),
+        ),
+        permission: READ_FA,
+      },
+    ];
+  }
+
+  private get festivalTaskNotifications(): PermissionBasedNotification[] {
+    return [
+      {
+        source: this.eventStore.festivalTaskCreated.pipe(
+          map(toFestivalTaskNotification),
+        ),
+        permission: READ_FT,
+      },
+      {
+        source: this.eventStore.festivalTaskReadyToReview.pipe(
+          map(toFestivalTaskNotification),
+        ),
+        permission: READ_FT,
+      },
+      {
+        source: this.eventStore.festivalTaskRejected.pipe(
+          map(toFestivalTaskNotification),
+        ),
+        permission: READ_FT,
+      },
+      {
+        source: this.eventStore.festivalTaskApproved.pipe(
+          map(toFestivalTaskNotification),
+        ),
+        permission: READ_FT,
+      },
+      {
+        source: this.eventStore.festivalTaskIgnored.pipe(
+          map(toFestivalTaskNotification),
+        ),
+        permission: READ_FT,
+      },
+      {
+        source: this.eventStore.festivalTaskReadyToAssign.pipe(
+          map(toFestivalTaskNotification),
+        ),
+        permission: READ_FT,
+      },
+    ];
   }
 }
