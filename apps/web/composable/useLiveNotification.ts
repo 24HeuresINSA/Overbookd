@@ -1,6 +1,6 @@
 import {
-  type DomainEvent,
   type HandleEvent,
+  type LiveNotification,
   addEventListener,
 } from "@overbookd/domain-events";
 import { useOidcUtils } from "./useOidcUtils";
@@ -17,7 +17,7 @@ export function useLiveNotification() {
     sharedSource = new EventSource(url.href);
   }
 
-  function listen<T extends DomainEvent["type"]>(
+  function listen<T extends LiveNotification["type"]>(
     type: T,
     handler: HandleEvent<T>,
   ): void {

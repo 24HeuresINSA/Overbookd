@@ -7,18 +7,17 @@ import {
   type AssignDrive,
   type Categorize,
   type Contact,
-  type FestivalTaskDraft,
-  type FestivalTaskReviewable,
   type FestivalTaskWithConflicts,
   type ForceInstructions,
   type InquiryRequest,
   type Mobilization,
   type PreviewFestivalTask,
+  type PreviewFestivalTaskDraft,
+  type PreviewFestivalTaskReviewable,
   type TeamMobilization,
   type UpdateMobilization,
   type Volunteer,
   getNameFromReviewer,
-  previewOfTask,
 } from "@overbookd/festival-event";
 import { DRAFT } from "@overbookd/festival-event-constants";
 import type {
@@ -114,29 +113,26 @@ export const useFestivalTaskStore = defineStore("festival-task", {
       this.selectedTask = castTaskWithDate(res);
     },
 
-    addTaskToPreviews(task: FestivalTaskDraft) {
-      const exists = this.tasks.forAll.some(({ id }) => task.id === id);
+    addPreview(preview: PreviewFestivalTaskDraft) {
+      const exists = this.tasks.forAll.some(({ id }) => preview.id === id);
       if (exists) return;
-      const preview = previewOfTask(task);
       this.tasks.forAll = [...this.tasks.forAll, preview];
     },
 
-    updatePreviousPreview(task: FestivalTaskReviewable) {
-      const preview = previewOfTask(task);
+    updatePreviousPreview(preview: PreviewFestivalTaskReviewable) {
       this.tasks.forAll = replaceExistingPreview(this.tasks.forAll, preview);
     },
 
-    updateMyPreview(task: FestivalTaskReviewable) {
-      const preview = previewOfTask(task);
+    updateMyPreview(preview: PreviewFestivalTaskReviewable) {
       this.tasks.mine = replaceExistingPreview(this.tasks.mine, preview);
     },
 
-    updateSelectedTaskStatus(task: FestivalTaskReviewable) {
-      if (this.selectedTask.id !== task.id) return;
+    updateSelectedTaskStatus(preview: PreviewFestivalTaskReviewable) {
+      if (this.selectedTask.id !== preview.id) return;
       this.selectedTask = {
         ...this.selectedTask,
-        status: task.status,
-        reviews: task.reviews,
+        status: preview.status,
+        reviews: preview.reviews,
       } as FestivalTaskWithConflicts;
     },
 

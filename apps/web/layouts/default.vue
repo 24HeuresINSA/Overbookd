@@ -57,7 +57,10 @@ import {
   FESTIVAL_TASK_READY_TO_REVIEW,
   FESTIVAL_TASK_REJECTED,
 } from "@overbookd/domain-events";
-import type { FestivalActivity, FestivalTask } from "@overbookd/festival-event";
+import type {
+  PreviewFestivalActivityReviewable,
+  PreviewFestivalTaskReviewable,
+} from "@overbookd/festival-event";
 import { MUST_SIGN_VOLUNTEER_CHARTER } from "@overbookd/permission";
 import { CANDIDATE_ENROLLED } from "@overbookd/registration";
 import { useFavicon } from "@vueuse/core";
@@ -86,10 +89,11 @@ const favicon = useFavicon();
 if (isPreProd()) favicon.value = "/favicon-preprod.ico";
 if (isCetaitMieuxAvant()) favicon.value = "/favicon-ctma.ico";
 
-const isMyFestivalActivity = (activity: FestivalActivity): boolean =>
-  activity.inCharge.adherent.id === myStore.loggedUser?.id;
-const isMyFestivalTask = (task: FestivalTask): boolean =>
-  task.general.administrator.id === myStore.loggedUser?.id;
+const isMyFestivalActivity = (
+  activity: PreviewFestivalActivityReviewable,
+): boolean => activity.adherent.id === myStore.loggedUser?.id;
+const isMyFestivalTask = (task: PreviewFestivalTaskReviewable): boolean =>
+  task.administrator.id === myStore.loggedUser?.id;
 
 onMounted(() => {
   theme.change(pickDefaultTheme());

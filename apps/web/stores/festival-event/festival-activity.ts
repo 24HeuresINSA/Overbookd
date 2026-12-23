@@ -5,8 +5,6 @@ import {
   defaultDraft,
   type ElectricitySupply,
   type FestivalActivity,
-  type FestivalActivityDraft,
-  type FestivalActivityReviewable,
   getNameFromReviewer,
   type InquiryRequest,
   type PrepareContractorCreation,
@@ -19,7 +17,8 @@ import {
   type PrepareSignageUpdate,
   type PrepareSupplyUpdate,
   type PreviewFestivalActivity,
-  previewOfActivity,
+  type PreviewFestivalActivityDraft,
+  type PreviewFestivalActivityReviewable,
   type Signage,
   type TimeWindow,
 } from "@overbookd/festival-event";
@@ -88,37 +87,32 @@ export const useFestivalActivityStore = defineStore("festival-activity", {
       this.activities.mine = res;
     },
 
-    addActivityToPreviews(activity: FestivalActivityDraft) {
-      const exists = this.activities.forAll.some(
-        ({ id }) => activity.id === id,
-      );
+    addPreview(preview: PreviewFestivalActivityDraft) {
+      const exists = this.activities.forAll.some(({ id }) => preview.id === id);
       if (exists) return;
-      const preview = previewOfActivity(activity);
       this.activities.forAll = [...this.activities.forAll, preview];
     },
 
-    updatePreviousPreview(activity: FestivalActivityReviewable) {
-      const preview = previewOfActivity(activity);
+    updatePreviousPreview(preview: PreviewFestivalActivityReviewable) {
       this.activities.forAll = replaceExistingPreview(
         this.activities.forAll,
         preview,
       );
     },
 
-    updateMyPreview(activity: FestivalActivityReviewable) {
-      const preview = previewOfActivity(activity);
+    updateMyPreview(preview: PreviewFestivalActivityReviewable) {
       this.activities.mine = replaceExistingPreview(
         this.activities.mine,
         preview,
       );
     },
 
-    updateSelectedActivityStatus(activity: FestivalActivityReviewable) {
-      if (this.selectedActivity.id !== activity.id) return;
+    updateSelectedActivityStatus(preview: PreviewFestivalActivityReviewable) {
+      if (this.selectedActivity.id !== preview.id) return;
       this.selectedActivity = {
         ...this.selectedActivity,
-        status: activity.status,
-        reviews: activity.reviews,
+        status: preview.status,
+        reviews: preview.reviews,
       } as FestivalActivity;
     },
 

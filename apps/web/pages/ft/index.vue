@@ -296,14 +296,14 @@ const updateItemsPerPage = (itemsPerPage: number) => {
 };
 
 const { listen } = useLiveNotification();
-const { fetchAllTasks, addTaskToPreviews, updatePreviousPreview } = ftStore;
+const { fetchAllTasks, addPreview, updatePreviousPreview } = ftStore;
 
 fetchAllTasks().then(() => (loading.value = false));
 if (teamStore.ftReviewers.length === 0) teamStore.fetchFtReviewers();
 
 onMounted(() => {
   listen(FESTIVAL_TASK_CREATED, ({ data }) => {
-    addTaskToPreviews(data.festivalTask);
+    addPreview(data.festivalTask);
   });
   listen(FESTIVAL_TASK_READY_TO_REVIEW, ({ data }) => {
     updatePreviousPreview(data.festivalTask);
