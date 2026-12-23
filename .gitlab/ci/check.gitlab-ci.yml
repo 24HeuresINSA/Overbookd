@@ -80,3 +80,22 @@ overbookd/prune:
     - pnpm i
   script:
     - pnpm run prune
+
+overbookd/typecheck:
+  extends: .check
+  image: node:26.15.1-alpine
+  needs: [install]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - apps/**/*
+        - libraries/**/*
+        - domains/**/*
+        - constants/**/*
+        - utils/**/*
+        - pnpm-lock.yaml
+    - when: never
+  before_script:
+    - !reference [.setup-pnpm, before_script]
+  script:
+    - pnpm run typecheck
