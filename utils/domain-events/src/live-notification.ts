@@ -77,10 +77,22 @@ type FestivalActivityNotification =
 export function toFestivalActivityNotification(
   event: FestivalActivityEvent,
 ): FestivalActivityNotification {
+  if (event.type === FESTIVAL_ACTIVITY_CREATED) {
+    return {
+      ...event,
+      data: {
+        festivalActivity: previewOfActivity<
+          PreviewFestivalActivityDraft["status"]
+        >(event.data.festivalActivity),
+      },
+    };
+  }
   return {
     ...event,
     data: {
-      festivalActivity: previewOfActivity(event.data.festivalActivity),
+      festivalActivity: previewOfActivity<
+        PreviewFestivalActivityReviewable["status"]
+      >(event.data.festivalActivity),
     },
   };
 }
@@ -141,10 +153,22 @@ type FestivalTaskNotification =
 export function toFestivalTaskNotification(
   event: FestivalTaskEvent,
 ): FestivalTaskNotification {
+  if (event.type === FESTIVAL_TASK_CREATED) {
+    return {
+      ...event,
+      data: {
+        festivalTask: previewOfTask<PreviewFestivalTaskDraft["status"]>(
+          event.data.festivalTask,
+        ),
+      },
+    };
+  }
   return {
     ...event,
     data: {
-      festivalTask: previewOfTask(event.data.festivalTask),
+      festivalTask: previewOfTask<PreviewFestivalTaskReviewable["status"]>(
+        event.data.festivalTask,
+      ),
     },
   };
 }
