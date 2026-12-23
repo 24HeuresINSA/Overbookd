@@ -105,11 +105,7 @@ export type {
   OrgaNeedRequest,
   OrgaNeedTask,
 } from "./orga-need";
-export type {
-  CreateOverClicScoreForm,
-  OverClicScore,
-  OverClicUser,
-} from "./overclic";
+export type { CreateOverClicScoreForm, OverClicScore } from "./overclic";
 export type { CreatePermissionForm, Permission } from "./permission";
 export { DEFAULT_PREFERENCE } from "./preference";
 export type {

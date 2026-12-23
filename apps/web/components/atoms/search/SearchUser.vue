@@ -39,14 +39,15 @@
 </template>
 
 <script lang="ts" setup>
-import { type User, buildUserNameWithNickname } from "@overbookd/user";
+import {
+  type UserWithProfilePicture,
+  buildUserNameWithNickname,
+} from "@overbookd/user";
 import { slugifiedFilter } from "~/utils/search/search.utils";
-
-type SearchableUser = User & { profilePicture?: string | null };
 
 const userStore = useUserStore();
 
-const user = defineModel<SearchableUser>({ required: false });
+const user = defineModel<UserWithProfilePicture>({ required: false });
 
 const props = defineProps({
   label: {
@@ -66,7 +67,7 @@ const props = defineProps({
     default: false,
   },
   list: {
-    type: Array as PropType<SearchableUser[] | null>,
+    type: Array as PropType<UserWithProfilePicture[] | null>,
     default: () => null,
   },
   withAvatar: {
@@ -77,7 +78,7 @@ const props = defineProps({
 
 if (!props.list) userStore.fetchVolunteers();
 
-const userList = computed<SearchableUser[]>(
+const userList = computed<UserWithProfilePicture[]>(
   () => props.list ?? userStore.volunteers,
 );
 </script>

@@ -8,6 +8,7 @@ import type {
   UserPersonalData,
   UserUpdateForm,
   UserWithAccountStatus,
+  UserWithProfilePicture,
   UserWithTeams,
 } from "@overbookd/user";
 import { HttpClient } from "~/utils/http/http-client";
@@ -62,6 +63,12 @@ export class UserRepository {
   static getAllPersonalAccountConsumers() {
     return HttpClient.get<Consumer[]>(
       `${this.basePath}/personal-account-consumers`,
+    );
+  }
+
+  static getTransferPayees() {
+    return HttpClient.get<UserWithProfilePicture[]>(
+      `${this.basePath}/transfer-payees`,
     );
   }
 

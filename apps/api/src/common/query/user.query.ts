@@ -9,6 +9,10 @@ export const SELECT_USER_IDENTIFIER = {
   ...SELECT_USER_NAME,
   id: true,
 };
+export const SELECT_USER_WITH_PROFILE_PICTURE = {
+  ...SELECT_USER_IDENTIFIER,
+  profilePicture: true,
+};
 export const SELECT_USER_ASSIGNMENT_PREFERENCE = {
   preference: {
     select: {

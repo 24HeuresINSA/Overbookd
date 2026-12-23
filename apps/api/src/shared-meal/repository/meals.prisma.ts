@@ -13,17 +13,11 @@ import {
   PastSharedMealBuilder,
 } from "@overbookd/personal-account";
 import { buildUserNameWithNickname } from "@overbookd/user";
+import { SELECT_USER_WITH_PROFILE_PICTURE } from "../../common/query/user.query";
 import { PrismaService } from "../../prisma.service";
 
-const SELECT_ADHERENT = {
-  id: true,
-  firstName: true,
-  lastName: true,
-  nickname: true,
-  profilePicture: true,
-};
 const SELECT_SHOTGUN = {
-  guest: { select: SELECT_ADHERENT },
+  guest: { select: SELECT_USER_WITH_PROFILE_PICTURE },
   date: true,
   portions: true,
 };
@@ -32,7 +26,7 @@ const SELECT_SHARED_MEAL = {
   createdAt: true,
   menu: true,
   date: true,
-  chef: { select: SELECT_ADHERENT },
+  chef: { select: SELECT_USER_WITH_PROFILE_PICTURE },
   amount: true,
   closedAt: true,
   areShotgunsOpen: true,

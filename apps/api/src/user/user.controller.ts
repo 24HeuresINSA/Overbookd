@@ -12,10 +12,12 @@ import {
   UseFilters,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { Consumer } from "@overbookd/http";
 import {
   AFFECT_TEAM,
   HAVE_PERSONAL_ACCOUNT,
   MANAGE_CONFIG,
+  MANAGE_PERSONAL_ACCOUNTS,
   MANAGE_USERS,
   PAY_CONTRIBUTION,
   READ_FA,
@@ -30,6 +32,7 @@ import {
   User,
   UserPersonalData,
   UserWithAccountStatus,
+  UserWithProfilePicture,
 } from "@overbookd/user";
 import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
 import { AssignmentEventResponseDto } from "../assignment/common/dto/assignment-event.response.dto";
@@ -37,6 +40,7 @@ import { AuthenticatedUser } from "../authentication-zitadel/decorators/authenti
 import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
 import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
 import { UserIdentifierResponseDto } from "../common/dto/user-identifier.response.dto";
+import { UserWithProfilePictureResponseDto } from "../common/dto/user-with-profile-picture.response.dto";
 import { ForgetMemberErrorFilter } from "../registration/index/registration-error.filter";
 import { TeamService } from "../team/team.service";
 import { ConsumerResponseDto } from "./dto/consumer.response.dto";
@@ -47,7 +51,6 @@ import { UserPersonalDataResponseDto } from "./dto/user-personal-data.response.d
 import { UserWithAccountStatusResponseDto } from "./dto/user-with-account-status.response.dto";
 import { PlanningTaskResponseDto } from "./planning/dto/planning-task.response.dto";
 import { PlanningService } from "./planning/planning.service";
-import { Consumer } from "./user.model";
 import { UserService } from "./user.service";
 
 @Controller("users")
@@ -187,15 +190,27 @@ export class UserController {
   }
 
   @Get("personal-account-consumers")
-  @Permissions(HAVE_PERSONAL_ACCOUNT)
+  @Permissions(MANAGE_PERSONAL_ACCOUNTS)
   @ApiResponse({
     status: 200,
     description: "Get all consumers",
     type: ConsumerResponseDto,
     isArray: true,
   })
-  async getUsernamesWithValidCP(): Promise<Consumer[]> {
+  getAllPersonalAccountConsumers(): Promise<Consumer[]> {
     return this.userService.getAllPersonalAccountConsumers();
+  }
+
+  @Get("transfer-payees")
+  @Permissions(HAVE_PERSONAL_ACCOUNT)
+  @ApiResponse({
+    status: 200,
+    description: "Get all users who can receive a transfer",
+    type: UserWithProfilePictureResponseDto,
+    isArray: true,
+  })
+  getTransferPayees(): Promise<UserWithProfilePicture[]> {
+    return this.userService.getTransferPayees();
   }
 
   @Get(":id")

@@ -1,12 +1,10 @@
-import type { User } from "@overbookd/user";
-
-export type OverClicUser = User & { profilePicture?: string | null };
+import type { UserWithProfilePicture } from "@overbookd/user";
 
 export type OverClicScore = {
   id: number;
   score: number;
   createdAt: Date;
-  user: OverClicUser;
+  user: UserWithProfilePicture;
 };
 
 export type CreateOverClicScoreForm = {

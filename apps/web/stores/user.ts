@@ -5,12 +5,12 @@ import type {
   UserPersonalData,
   UserUpdateForm,
   UserWithAccountStatus,
+  UserWithProfilePicture,
   UserWithTeams,
 } from "@overbookd/user";
 import { AssignmentsRepository } from "~/repositories/assignment/assignments.repository";
 import { UserRepository } from "~/repositories/user.repository";
 import {
-  castConsumerWithDate,
   castUserPersonalDataWithDate,
   castUserWithAccountStatusWithDate,
 } from "~/utils/http/cast-date/user.utils";
@@ -20,6 +20,7 @@ type State = {
   selectedUser?: UserPersonalData;
   selectedUserFriends: UserWithTeams[];
   personalAccountConsumers: Consumer[];
+  transferPayees: UserWithProfilePicture[];
   volunteers: UserPersonalData[];
   volunteersWithAssignmentStats: VolunteerWithAssignmentStats[];
   adherents: User[];
@@ -35,6 +36,7 @@ export const useUserStore = defineStore("user", {
     selectedUser: undefined,
     selectedUserFriends: [],
     personalAccountConsumers: [],
+    transferPayees: [],
     volunteers: [],
     volunteersWithAssignmentStats: [],
     adherents: [],
@@ -161,7 +163,13 @@ export const useUserStore = defineStore("user", {
     async fetchPersonalAccountConsumers() {
       const res = await UserRepository.getAllPersonalAccountConsumers();
       if (isHttpError(res)) return;
-      this.personalAccountConsumers = res.map(castConsumerWithDate);
+      this.personalAccountConsumers = res;
+    },
+
+    async fetchTransferPayees() {
+      const res = await UserRepository.getTransferPayees();
+      if (isHttpError(res)) return;
+      this.transferPayees = res;
     },
 
     async updateUser(id: number, user: UserUpdateForm) {
