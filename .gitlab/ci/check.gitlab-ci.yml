@@ -96,4 +96,5 @@ overbookd/typecheck:
   before_script:
     - !reference [.setup-pnpm, before_script]
   script:
+    - pnpm --recursive --filter '!@overbookd/web' --filter '!@overbookd/api' run build
     - pnpm run typecheck
