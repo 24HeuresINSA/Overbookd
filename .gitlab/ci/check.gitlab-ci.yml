@@ -97,4 +97,5 @@ overbookd/typecheck:
     - !reference [.setup-pnpm, before_script]
   script:
     - pnpm --recursive --filter '!@overbookd/web' --filter '!@overbookd/api' run build
+    - pnpm --filter @overbookd/api run prisma:generate
     - pnpm run typecheck
