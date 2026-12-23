@@ -327,6 +327,11 @@ export class UserService {
         "Tu ne peux pas modifier cet·te utilisateur·rice",
       );
     }
+    if (!!userData.note && !author.can(MANAGE_USERS)) {
+      throw new ForbiddenException(
+        "Tu ne peux pas modifier la note des humain·es",
+      );
+    }
 
     const [user, charismaPeriods] = await Promise.all([
       this.prisma.user.update({
