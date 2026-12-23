@@ -1,6 +1,6 @@
 {
   "name": "overbookd",
-  "version": "4.11.2-rc.9",
+  "version": "4.11.2-rc.10",
   "keywords": [],
   "license": "Apache-2.0",
   "private": true,
@@ -32,6 +32,7 @@
     "format": "pnpm --recursive run format",
     "lint": "pnpm --recursive run lint",
     "prune": "pnpm --recursive run prune",
+    "typecheck": "pnpm --recursive --filter '!@overbookd/web' exec tsc --noEmit",
     "preinstall": "npx only-allow pnpm",
     "release:candidate": "pnpm version prerelease --preid=rc --no-commit-hooks --no-git-checks --no-git-tag-version",
     "release": "npx commit-and-tag-version",

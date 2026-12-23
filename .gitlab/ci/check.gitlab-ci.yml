@@ -75,8 +75,27 @@ overbookd/prune:
         - utils/**/*
     - when: never
   before_script:
-    - npm install -g pnpm@12.29.0
-    - pnpm config set store-dir .pnpm-store
-    - pnpm i
+    - !reference [.setup-pnpm, before_script]
   script:
     - pnpm run prune
+
+overbookd/typecheck:
+  extends: .check
+  image: node:26.15.1-alpine
+  needs: [install]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - apps/**/*
+        - libraries/**/*
+        - domains/**/*
+        - constants/**/*
+        - utils/**/*
+        - pnpm-lock.yaml
+    - when: never
+  before_script:
+    - !reference [.setup-pnpm, before_script]
+  script:
+    - pnpm --recursive --filter '!@overbookd/web' --filter '!@overbookd/api' run build
+    - pnpm --filter @overbookd/api run prisma:generate
+    - pnpm run typecheck

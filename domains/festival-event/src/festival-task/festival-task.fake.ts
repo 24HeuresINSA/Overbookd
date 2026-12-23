@@ -70,6 +70,7 @@ import {
   troisMarteaux,
   valery,
 } from "./festival-task.test-util";
+import { DraftWithConflicts } from "./volunteer-conflicts";
 
 const factory = getFactory();
 
@@ -92,7 +93,7 @@ export const uninstallEscapeGame = factory
   .withInquiries([{ ...sacPoubelle, quantity: 2 }])
   .build();
 
-export const presentEscapeGame = factory
+export const presentEscapeGame: DraftWithConflicts = factory
   .draft("Present Escape Game")
   .withGeneral({ team: "sport" })
   .withFestivalActivity(escapeGame)
@@ -107,7 +108,7 @@ export const presentEscapeGame = factory
   .withMobilizations([saturday11hsaturday18hMobilization.mobilization])
   .build();
 
-export const guardEscapeGame = factory
+export const guardEscapeGame: DraftWithConflicts = factory
   .draft("Guard Escape Game")
   .withGeneral({ team: SPORTS })
   .withFestivalActivity(escapeGame)
@@ -125,7 +126,7 @@ export const guardEscapeGame = factory
   ])
   .build();
 
-export const installJustDance = factory
+export const installJustDance: DraftWithConflicts = factory
   .draft("Install Just Dance")
   .withGeneral({ team: PLAIZIR })
   .withFestivalActivity(justDance)
@@ -248,7 +249,7 @@ const twoVolunteersOnFriday10hToFriday11h = MobilizationBuilder.init({
   teams: [{ count: 2, team: PERSONNE }],
 });
 
-export const installPreventionVillage = factory
+export const installPreventionVillage: DraftWithConflicts = factory
   .draft("Install Prevention Village")
   .withGeneral({ team: DD })
   .withFestivalActivity(preventionVillage)
@@ -271,7 +272,7 @@ export const installPreventionVillage = factory
   ])
   .build();
 
-export const guardPreventionVillage = factory
+export const guardPreventionVillage: DraftWithConflicts = factory
   .draft("Guard Prevention Village")
   .withGeneral({ team: DD, administrator: noel })
   .withFestivalActivity(preventionVillage)
@@ -317,7 +318,7 @@ export const rejectedByHumainAndIgnoredByMatos = factory
   .withReviews({ humain: REJECTED, matos: WILL_NOT_REVIEW })
   .build();
 
-export const withNoTeamTask = factory
+export const withNoTeamTask: DraftWithConflicts = factory
   .draft("Task with NO TEAM")
   .withFestivalActivity(preventionVillage)
   .withInstructions({
@@ -331,7 +332,7 @@ export const withNoTeamTask = factory
   .withMobilizations([twoVolunteersOnFriday10hToFriday11h.mobilization])
   .build();
 
-export const withNoAppointmentTask = factory
+export const withNoAppointmentTask: DraftWithConflicts = factory
   .draft("Task with NO APPOINTMENT")
   .withGeneral({ team: "test" })
   .withFestivalActivity(preventionVillage)
@@ -347,7 +348,7 @@ export const withNoAppointmentTask = factory
   .withMobilizations([twoVolunteersOnFriday10hToFriday11h.mobilization])
   .build();
 
-export const withNoGlobalInstructionsTask = factory
+export const withNoGlobalInstructionsTask: DraftWithConflicts = factory
   .draft("Task with NO GLOBAL INSTRUCTIONS")
   .withGeneral({ team: "test" })
   .withFestivalActivity(preventionVillage)
@@ -363,7 +364,7 @@ export const withNoGlobalInstructionsTask = factory
   .withMobilizations([twoVolunteersOnFriday10hToFriday11h.mobilization])
   .build();
 
-export const withNotAnyContactTask = factory
+export const withNotAnyContactTask: DraftWithConflicts = factory
   .draft("Task with NOT ANY CONTACT")
   .withGeneral({ team: "test" })
   .withFestivalActivity(preventionVillage)
@@ -379,39 +380,41 @@ export const withNotAnyContactTask = factory
   .withMobilizations([twoVolunteersOnFriday10hToFriday11h.mobilization])
   .build();
 
-export const withInChargeVolunteerButWithNotInChargeInstruction = factory
-  .draft("Task with IN CHARGE VOLUNTEER BUT NOT IN CHARGE INSTRUCTIONS")
-  .withGeneral({ team: "test" })
-  .withFestivalActivity(preventionVillage)
-  .withInstructions({
-    appointment: mdeHall,
-    contacts: [noelContact],
-    global: "Some instructions for everyone",
-    inCharge: {
-      volunteers: [noel],
-      instruction: null,
-    },
-  })
-  .withMobilizations([twoVolunteersOnFriday10hToFriday11h.mobilization])
-  .build();
+export const withInChargeVolunteerButWithNotInChargeInstruction: DraftWithConflicts =
+  factory
+    .draft("Task with IN CHARGE VOLUNTEER BUT NOT IN CHARGE INSTRUCTIONS")
+    .withGeneral({ team: "test" })
+    .withFestivalActivity(preventionVillage)
+    .withInstructions({
+      appointment: mdeHall,
+      contacts: [noelContact],
+      global: "Some instructions for everyone",
+      inCharge: {
+        volunteers: [noel],
+        instruction: null,
+      },
+    })
+    .withMobilizations([twoVolunteersOnFriday10hToFriday11h.mobilization])
+    .build();
 
-export const withInChargeInstructionButWithNotInChargeVolunteer = factory
-  .draft("Task with IN CHARGE INSTRUCTIONS BUT NOT IN CHARGE VOLUNTEER")
-  .withGeneral({ team: "test" })
-  .withFestivalActivity(preventionVillage)
-  .withInstructions({
-    appointment: mdeHall,
-    contacts: [noelContact],
-    global: "Some instructions for everyone",
-    inCharge: {
-      volunteers: [],
-      instruction: "Some instructions for in charge only",
-    },
-  })
-  .withMobilizations([twoVolunteersOnFriday10hToFriday11h.mobilization])
-  .build();
+export const withInChargeInstructionButWithNotInChargeVolunteer: DraftWithConflicts =
+  factory
+    .draft("Task with IN CHARGE INSTRUCTIONS BUT NOT IN CHARGE VOLUNTEER")
+    .withGeneral({ team: "test" })
+    .withFestivalActivity(preventionVillage)
+    .withInstructions({
+      appointment: mdeHall,
+      contacts: [noelContact],
+      global: "Some instructions for everyone",
+      inCharge: {
+        volunteers: [],
+        instruction: "Some instructions for in charge only",
+      },
+    })
+    .withMobilizations([twoVolunteersOnFriday10hToFriday11h.mobilization])
+    .build();
 
-export const withoutAnyMobilization = factory
+export const withoutAnyMobilization: DraftWithConflicts = factory
   .draft("Task with NOT ANY MOBILIZATION")
   .withGeneral({ team: "test" })
   .withFestivalActivity(preventionVillage)
@@ -427,7 +430,7 @@ export const withoutAnyMobilization = factory
   .withMobilizations([])
   .build();
 
-export const withSomeMobilizationsWithoutRequest = factory
+export const withSomeMobilizationsWithoutRequest: DraftWithConflicts = factory
   .draft("Task with SOME MOBILIZATIONS WITHOUT REQUEST")
   .withGeneral({ team: "test" })
   .withFestivalActivity(preventionVillage)

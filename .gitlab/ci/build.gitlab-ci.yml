@@ -4,7 +4,6 @@
   interruptible: true
   image: node:26.15.1-alpine
   script:
-    - pnpm i --filter "${PNPM_WORKSPACE}..."
     - pnpm run --filter "${PNPM_WORKSPACE}..." build:ci
 
 overbookd/api_build:

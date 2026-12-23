@@ -4,7 +4,6 @@
   interruptible: true
   image: node:26.15.1-alpine
   script:
-    - pnpm i
     - pnpm --filter "${PNPM_WORKSPACE}^..." run build
     - pnpm --filter "${PNPM_WORKSPACE}" run test:unit:ci
 

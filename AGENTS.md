@@ -34,9 +34,10 @@ The `dev:*`, `db:*` and `version:*` scripts drive Docker or git: run them on the
 A change is done when:
 
 - `pnpm lint`, then `pnpm format`, report no error.
+- `pnpm run typecheck` passes.
 - `pnpm run prune` passes.
 - The unit tests of every changed package pass.
-- Every changed package and its dependents build: `pnpm --filter "...@overbookd/<name>" run build`. This also type-checks the apps.
+- Every changed package and its dependents build: `pnpm --filter "...@overbookd/<name>" run build`.
 
 ## Workflow
 

@@ -51,7 +51,7 @@ export class InMemoryAssignments implements Assignments {
     return Promise.resolve();
   }
 
-  get all() {
+  get all(): Assignment[] {
     return this.assignments;
   }
 

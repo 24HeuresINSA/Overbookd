@@ -79,6 +79,7 @@ type TestHelper = {
 };
 
 const BOILERPLATE_ASSIGNMENT_STATS = {
+  birthDate: new Date("2000-07-01T00:00:00Z"),
   charisma: 120,
   assignmentDuration: 1000000,
   totalAssignmentDuration: 1000000,
