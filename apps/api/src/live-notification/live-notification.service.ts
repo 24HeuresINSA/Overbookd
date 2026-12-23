@@ -1,13 +1,13 @@
 import {
+  LiveNotification,
   toFestivalActivityNotification,
   toFestivalTaskNotification,
-  type LiveNotification,
 } from "@overbookd/domain-events";
 import {
   ENROLL_HARD,
+  Permission,
   READ_FA,
   READ_FT,
-  type Permission,
 } from "@overbookd/permission";
 import { filter, map, merge, Observable } from "rxjs";
 import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";

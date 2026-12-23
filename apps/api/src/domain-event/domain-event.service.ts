@@ -10,6 +10,7 @@ import {
   TeamsJoined,
 } from "@overbookd/access-manager";
 import {
+  DomainEvent,
   EventOf,
   FESTIVAL_ACTIVITY_APPROVED,
   FESTIVAL_ACTIVITY_CREATED,
@@ -23,6 +24,8 @@ import {
   FESTIVAL_TASK_READY_TO_REVIEW,
   FESTIVAL_TASK_REJECTED,
   FestivalActivityApproved,
+  FestivalActivityCreated,
+  FestivalActivityReadyToReview,
   FestivalActivityRejected,
   FestivalTaskApproved,
   FestivalTaskCreated,
@@ -38,9 +41,6 @@ import {
   VOLUNTEER_REGISTERED,
   VolunteerRegisteredEvent,
   filterEvents,
-  type DomainEvent,
-  type FestivalActivityCreated,
-  type FestivalActivityReadyToReview,
 } from "@overbookd/domain-events";
 import { CANDIDATE_ENROLLED, CandidateEnrolled } from "@overbookd/registration";
 import { HARD, SOFT } from "@overbookd/team-code";

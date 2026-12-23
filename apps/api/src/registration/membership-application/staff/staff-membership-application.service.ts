@@ -3,7 +3,7 @@ import { INVITE_STAFF_LINK_KEY } from "@overbookd/configuration";
 import { StaffCandidate } from "@overbookd/http";
 import {
   ApplyFor,
-  type CandidateToEnroll,
+  CandidateToEnroll,
   EnrollCandidates,
   InviteStaff,
   RejectMembershipApplication,
