@@ -5,7 +5,7 @@ import {
 } from "@nestjs/common";
 import { AssignmentEvent } from "@overbookd/assignment";
 import { Charisma } from "@overbookd/charisma";
-import { Consumer, TransferPayee } from "@overbookd/http";
+import { Consumer } from "@overbookd/http";
 import { OverbookdOidcRole, oidcRoles } from "@overbookd/oidc";
 import {
   BE_AFFECTED,
@@ -25,6 +25,7 @@ import {
   UserPersonalData,
   UserUpdateForm,
   UserWithAccountStatus,
+  UserWithProfilePicture,
 } from "@overbookd/user";
 import { toPlanningEventFromAssignment } from "../assignment/common/repository/planning.prisma";
 import { selectPlanningEventFor } from "../assignment/common/repository/planning.query";
@@ -37,6 +38,7 @@ import { IS_NOT_DELETED } from "../common/query/not-deleted.query";
 import {
   SELECT_TEAM_CODES,
   SELECT_USER_IDENTIFIER,
+  SELECT_USER_WITH_PROFILE_PICTURE,
 } from "../common/query/user.query";
 import { PrismaService } from "../prisma.service";
 import { extractTeamCodes } from "../team/team.utils";
@@ -48,7 +50,6 @@ import {
 import {
   SELECT_CONSUMER,
   SELECT_MY_USER_INFORMATION,
-  SELECT_TRANSFER_PAYEE,
   SELECT_USER_PERSONAL_DATA,
   SELECT_USER_PERSONAL_DATA_FOR_USER_MANAGER,
   hasPermission,
@@ -285,10 +286,10 @@ export class UserService {
     );
   }
 
-  getTransferPayees(): Promise<TransferPayee[]> {
+  getTransferPayees(): Promise<UserWithProfilePicture[]> {
     return this.prisma.user.findMany({
       where: { ...IS_NOT_DELETED, ...hasPermission(HAVE_PERSONAL_ACCOUNT) },
-      select: SELECT_TRANSFER_PAYEE,
+      select: SELECT_USER_WITH_PROFILE_PICTURE,
     });
   }
 

@@ -24,9 +24,11 @@ export type UserWithTeams = User & {
   teams: string[];
 };
 
-export type Friend = UserWithTeams & {
+export type UserWithProfilePicture = User & {
   profilePicture?: string | null;
 };
+
+export type Friend = UserWithTeams & UserWithProfilePicture;
 
 export type Profile = UserName & {
   email: string;

@@ -82,7 +82,6 @@
 </template>
 
 <script lang="ts" setup>
-import type { TransferPayee } from "@overbookd/http";
 import { Money } from "@overbookd/money";
 import {
   type MyTransaction,
@@ -91,7 +90,7 @@ import {
   TRANSFER,
 } from "@overbookd/personal-account";
 import {
-  type User,
+  type UserWithProfilePicture,
   buildUserNameWithNickname,
   nicknameOrFirstName,
 } from "@overbookd/user";
@@ -105,7 +104,7 @@ const transactionStore = useTransactionStore();
 userStore.fetchTransferPayees();
 
 const amount = ref<number>(ONE_EURO_IN_CENTS);
-const payee = ref<User | undefined>(undefined);
+const payee = ref<UserWithProfilePicture | undefined>(undefined);
 const context = ref<string>("");
 const isSending = ref<boolean>(false);
 
@@ -115,7 +114,7 @@ const isTransferValid = computed<boolean>(
     payee.value !== undefined &&
     context.value.trim() !== "",
 );
-const payees = computed<TransferPayee[]>(() =>
+const payees = computed<UserWithProfilePicture[]>(() =>
   userStore.transferPayees.filter(({ id }) => id !== myStore.loggedUser?.id),
 );
 
@@ -133,7 +132,7 @@ const isTransferISend = (
 ): transaction is TransferISendTransaction =>
   transaction.type === TRANSFER && "to" in transaction;
 
-const recentPayees = computed<TransferPayee[]>(() => {
+const recentPayees = computed<UserWithProfilePicture[]>(() => {
   const payeeIds = transactionStore.myTransactions
     .toSorted(byMostRecent)
     .filter(isTransferISend)
@@ -142,7 +141,7 @@ const recentPayees = computed<TransferPayee[]>(() => {
 
   return uniquePayeeIds
     .map((id) => payees.value.find((payee) => payee.id === id))
-    .filter((payee): payee is TransferPayee => payee !== undefined)
+    .filter((payee): payee is UserWithProfilePicture => payee !== undefined)
     .slice(0, MAX_RECENT_PAYEES);
 });
 

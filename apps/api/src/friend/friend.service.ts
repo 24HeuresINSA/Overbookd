@@ -1,18 +1,24 @@
 import { ForbiddenException, Injectable } from "@nestjs/common";
 import { MANAGE_USERS } from "@overbookd/permission";
 import { CAMION, FEN, VOITURE } from "@overbookd/team-code";
-import { Friend, User, UserWithTeams } from "@overbookd/user";
+import { Friend, UserWithProfilePicture, UserWithTeams } from "@overbookd/user";
 import { PrismaService } from "../../src/prisma.service";
 import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
-import { SELECT_USER_WITH_TEAM_CODES } from "../common/query/user.query";
+import {
+  SELECT_TEAM_CODES,
+  SELECT_USER_WITH_PROFILE_PICTURE,
+  SELECT_USER_WITH_TEAM_CODES,
+} from "../common/query/user.query";
 import { IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER } from "../user/user.query";
 
-type DatabaseFriend = User & {
+type DatabaseFriend = UserWithProfilePicture & {
   teams: { teamCode: string }[];
-  profilePicture?: string | null;
 };
 
-const SELECT_FRIEND = { ...SELECT_USER_WITH_TEAM_CODES, profilePicture: true };
+const SELECT_FRIEND = {
+  ...SELECT_USER_WITH_PROFILE_PICTURE,
+  ...SELECT_TEAM_CODES,
+};
 
 @Injectable()
 export class FriendService {

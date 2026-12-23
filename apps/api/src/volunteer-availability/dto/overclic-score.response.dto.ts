@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { OverClicScore } from "@overbookd/http";
-import { OverClicUserResponseDto } from "./overclic-user.response.dto";
+import { UserWithProfilePictureResponseDto } from "../../common/dto/user-with-profile-picture.response.dto";
 
 export class OverClicScoreResponseDto implements OverClicScore {
   @ApiProperty({
@@ -27,7 +27,7 @@ export class OverClicScoreResponseDto implements OverClicScore {
   @ApiProperty({
     required: true,
     description: "The user who achieved the score",
-    type: OverClicUserResponseDto,
+    type: UserWithProfilePictureResponseDto,
   })
-  user: OverClicUserResponseDto;
+  user: UserWithProfilePictureResponseDto;
 }

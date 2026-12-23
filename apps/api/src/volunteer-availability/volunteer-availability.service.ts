@@ -11,7 +11,7 @@ import {
   PeriodWithError,
 } from "@overbookd/volunteer-availability";
 import { SELECT_PERIOD } from "../common/query/period.query";
-import { SELECT_USER_IDENTIFIER } from "../common/query/user.query";
+import { SELECT_USER_WITH_PROFILE_PICTURE } from "../common/query/user.query";
 import { Prisma } from "../generated/prisma/client";
 import { PrismaService } from "../prisma.service";
 import { CreateOverClicScoreRequestDto } from "./dto/create-overclic-score.request.dto";
@@ -69,7 +69,7 @@ export class VolunteerAvailabilityService {
       orderBy: [{ score: "desc" }, { createdAt: "asc" }],
       take: HIGH_SCORES_LIMIT,
       include: {
-        user: { select: { ...SELECT_USER_IDENTIFIER, profilePicture: true } },
+        user: { select: SELECT_USER_WITH_PROFILE_PICTURE },
       },
     });
   }

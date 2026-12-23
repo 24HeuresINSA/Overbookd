@@ -74,11 +74,6 @@ export const SELECT_CONSUMER = {
   email: true,
 };
 
-export const SELECT_TRANSFER_PAYEE = {
-  ...SELECT_USER_IDENTIFIER,
-  profilePicture: true,
-};
-
 export const SELECT_USER_PERSONAL_DATA = {
   ...SELECT_USER,
   ...SELECT_USER_TEAMS,

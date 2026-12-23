@@ -6,6 +6,7 @@ export type {
   UserName,
   UserPersonalData,
   UserWithAccountStatus,
+  UserWithProfilePicture,
   UserWithTeams,
 } from "./user";
 export type { UserUpdateForm } from "./user-form";

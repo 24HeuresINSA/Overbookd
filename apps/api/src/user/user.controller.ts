@@ -12,7 +12,7 @@ import {
   UseFilters,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from "@nestjs/swagger";
-import { Consumer, TransferPayee } from "@overbookd/http";
+import { Consumer } from "@overbookd/http";
 import {
   AFFECT_TEAM,
   HAVE_PERSONAL_ACCOUNT,
@@ -32,6 +32,7 @@ import {
   User,
   UserPersonalData,
   UserWithAccountStatus,
+  UserWithProfilePicture,
 } from "@overbookd/user";
 import { ApiSwaggerResponse } from "../api-swagger-response.decorator";
 import { AssignmentEventResponseDto } from "../assignment/common/dto/assignment-event.response.dto";
@@ -39,11 +40,11 @@ import { AuthenticatedUser } from "../authentication-zitadel/decorators/authenti
 import { Permissions } from "../authentication-zitadel/decorators/permissions-auth.decorator";
 import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
 import { UserIdentifierResponseDto } from "../common/dto/user-identifier.response.dto";
+import { UserWithProfilePictureResponseDto } from "../common/dto/user-with-profile-picture.response.dto";
 import { ForgetMemberErrorFilter } from "../registration/index/registration-error.filter";
 import { TeamService } from "../team/team.service";
 import { ConsumerResponseDto } from "./dto/consumer.response.dto";
 import { MyUserInformationResponseDto } from "./dto/my-user-information.response.dto";
-import { TransferPayeeResponseDto } from "./dto/transfer-payee.response.dto";
 import { UpdateProfileRequestDto } from "./dto/update-profile.request.dto";
 import { UpdateUserRequestDto } from "./dto/update-user.request.dto";
 import { UserPersonalDataResponseDto } from "./dto/user-personal-data.response.dto";
@@ -205,10 +206,10 @@ export class UserController {
   @ApiResponse({
     status: 200,
     description: "Get all users who can receive a transfer",
-    type: TransferPayeeResponseDto,
+    type: UserWithProfilePictureResponseDto,
     isArray: true,
   })
-  getTransferPayees(): Promise<TransferPayee[]> {
+  getTransferPayees(): Promise<UserWithProfilePicture[]> {
     return this.userService.getTransferPayees();
   }
 

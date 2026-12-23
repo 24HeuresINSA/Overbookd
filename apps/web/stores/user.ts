@@ -1,14 +1,11 @@
-import type {
-  Consumer,
-  TransferPayee,
-  VolunteerWithAssignmentStats,
-} from "@overbookd/http";
+import type { Consumer, VolunteerWithAssignmentStats } from "@overbookd/http";
 import type {
   Friend,
   User,
   UserPersonalData,
   UserUpdateForm,
   UserWithAccountStatus,
+  UserWithProfilePicture,
   UserWithTeams,
 } from "@overbookd/user";
 import { AssignmentsRepository } from "~/repositories/assignment/assignments.repository";
@@ -23,7 +20,7 @@ type State = {
   selectedUser?: UserPersonalData;
   selectedUserFriends: UserWithTeams[];
   personalAccountConsumers: Consumer[];
-  transferPayees: TransferPayee[];
+  transferPayees: UserWithProfilePicture[];
   volunteers: UserPersonalData[];
   volunteersWithAssignmentStats: VolunteerWithAssignmentStats[];
   adherents: User[];
