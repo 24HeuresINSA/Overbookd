@@ -26,7 +26,7 @@ onBeforeUnmount(() => {
 });
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .matrix-rain {
   position: absolute;
   inset: 0;

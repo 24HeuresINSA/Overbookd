@@ -249,8 +249,11 @@
       }
 
       &.v-chip--link:hover {
-        background-color: color.adjust($color: $conflict-also-requested-by-ft-color,
-            $lightness: -5%);
+        background-color: color.adjust(
+          $color: $conflict-also-requested-by-ft-color,
+          $lightness: -5%,
+          $space: hsl
+        );
       }
     }
 
@@ -263,8 +266,11 @@
       }
 
       &.v-chip--link:hover {
-        background-color: color.adjust($color: $conflict-not-available-for-ft-color,
-            $lightness: -5%);
+        background-color: color.adjust(
+          $color: $conflict-not-available-for-ft-color,
+          $lightness: -5%,
+          $space: hsl
+        );
       }
     }
 
@@ -277,8 +283,11 @@
       }
 
       &.v-chip--link:hover {
-        background-color: color.adjust($color: $conflict-already-assigned,
-            $lightness: -5%);
+        background-color: color.adjust(
+          $color: $conflict-already-assigned,
+          $lightness: -5%,
+          $space: hsl
+        );
       }
     }
   }

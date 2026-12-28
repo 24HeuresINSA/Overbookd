@@ -23,7 +23,7 @@ const { size } = defineProps({
 const iconSize = computed<string>(() => `${Math.round(size * 1.15)}px`);
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .user-avatar :deep(.v-icon) {
   font-size: v-bind(iconSize);
   opacity: 0.8;

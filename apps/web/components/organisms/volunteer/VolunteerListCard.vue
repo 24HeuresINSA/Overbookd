@@ -114,7 +114,7 @@ const sendMailTo = (email: string) => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .unclickable :deep(.v-data-table__tr--clickable) {
   cursor: default;
 }

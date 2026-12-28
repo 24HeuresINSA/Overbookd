@@ -52,7 +52,6 @@ export default defineNuxtConfig({
       preprocessorOptions: {
         scss: {
           additionalData: "@use '~/assets/variables.scss' as *;",
-          silenceDeprecations: ["legacy-js-api"],
         },
       },
     },

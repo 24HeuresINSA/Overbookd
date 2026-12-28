@@ -55,7 +55,7 @@ const getDisplayedDuration = (duration: number): string => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .volunteer-resume {
   display: flex;
   flex-direction: column;

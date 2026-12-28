@@ -5,7 +5,7 @@
   </NuxtLayout>
 </template>
 
-<style lang="scss">
+<style>
 :root {
   font-size: 0.9rem;
 }

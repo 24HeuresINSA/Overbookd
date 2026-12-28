@@ -15,6 +15,7 @@
     "url": "https://gitlab.com/24-heures-insa/overbookd-mono",
     "directory": "apps/web"
   },
+  "type": "module",
   "scripts": {
     "postinstall": "nuxi prepare",
     "build": "nuxi build",
