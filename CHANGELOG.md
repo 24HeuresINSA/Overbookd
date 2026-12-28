@@ -1,3 +1,24 @@
+## [4.12.0](https://gitlab.com/24-heures-insa/overbookd-mono/compare/v4.11.1...v4.12.0) (2026-12-28)
+
+### Features
+
+* **assignment:** add task orga shortcut [#2749](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2749) ([25edc37](https://gitlab.com/24-heures-insa/overbookd-mono/commit/25edc3788af1d4c57445ca58877522f5fba25482))
+* **timeline:** add required team filter [#2745](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2745) ([eed9b89](https://gitlab.com/24-heures-insa/overbookd-mono/commit/eed9b897475b5d07f59f56ba686e05ee6a871fca))
+
+### Bug Fixes
+
+* **festival-activity:** use inclusive labels [#2872](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2872) ([6d22d9d](https://gitlab.com/24-heures-insa/overbookd-mono/commit/6d22d9dfe0375ecacf120b2a6a45458d32778565))
+* **live-notification:** filter FA/FT SSE events by permission and reduce payloads [#2878](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2878) ([544412d](https://gitlab.com/24-heures-insa/overbookd-mono/commit/544412d01c91dbe44c29c80f62307bfd6c0477ef))
+* **transaction:** split requests to get consumers and transfer payees [#2880](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2880) ([8b7716c](https://gitlab.com/24-heures-insa/overbookd-mono/commit/8b7716cb879bcf36ce7f012d2c058f47f34888f9))
+* **user:** hide note from non-authorized users [#2873](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2873) ([c5e9cbd](https://gitlab.com/24-heures-insa/overbookd-mono/commit/c5e9cbde4a972d27666cc981caee41b53ae3b11e))
+* **user:** restrict update of user note [#2884](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2884) ([7cfd76d](https://gitlab.com/24-heures-insa/overbookd-mono/commit/7cfd76d065e5321b88b3c6d58985cf790b09f043))
+* **volunteer-availability:** restrict availabilities to self and humains [#2875](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2875) ([1a57e8c](https://gitlab.com/24-heures-insa/overbookd-mono/commit/1a57e8c681faaf842cd54f06c899690b718d9b28))
+
+### CI/CD
+
+* add typecheck [#2889](https://gitlab.com/24-heures-insa/overbookd-mono/issues/2889) ([d214049](https://gitlab.com/24-heures-insa/overbookd-mono/commit/d214049246a7433c2a91c0453851670e3db9c92c))
+* fix triage rules ([af7a09d](https://gitlab.com/24-heures-insa/overbookd-mono/commit/af7a09d00df448ea84392600729d5418c0b901c9))
+
 ## [4.11.1](https://gitlab.com/24-heures-insa/overbookd-mono/compare/v4.11.0...v4.11.1) (2026-12-16)
 
 ### Bug Fixes
