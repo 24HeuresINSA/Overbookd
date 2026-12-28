@@ -1,6 +1,7 @@
 // Adapted from a fireworks snippet by Alfa (https://codepen.io/alfa_soul/pen/ZEVzPap)
 
 import { randomBetween } from "~/utils/number.utils";
+import { SoundPlayer } from "./sound-player";
 
 const GRAVITY = 0.05;
 const FRICTION = 0.99;
@@ -97,8 +98,7 @@ class CanvasFireworks implements Fireworks {
   private finaleExplosionTimeout?: Timer;
   private finaleTimeout?: Timer;
   private isFinaleOver = false;
-  private readonly audio = new AudioContext();
-  private sound?: AudioBuffer;
+  private readonly explosionSound = new SoundPlayer(FIREWORK_AUDIO);
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -108,8 +108,8 @@ class CanvasFireworks implements Fireworks {
     this.resize();
     window.addEventListener("resize", this.resize);
     this.animate();
-    this.loadSound().finally(() => {
-      if (this.audio.state !== "closed") this.explode();
+    this.explosionSound.waitUntilLoaded().then(() => {
+      if (!this.explosionSound.isStopped) this.explode();
     });
   }
 
@@ -131,7 +131,7 @@ class CanvasFireworks implements Fireworks {
     }
     window.removeEventListener("resize", this.resize);
     this.particles = [];
-    this.audio.close();
+    this.explosionSound.stop();
   };
 
   private resize = () => {
@@ -139,20 +139,10 @@ class CanvasFireworks implements Fireworks {
     this.canvas.height = window.innerHeight;
   };
 
-  private async loadSound() {
-    try {
-      const response = await fetch(FIREWORK_AUDIO);
-      const data = await response.arrayBuffer();
-      this.sound = await this.audio.decodeAudioData(data);
-    } catch {
-      this.sound = undefined;
-    }
-  }
-
   private explode = () => {
     const { x, y } = pickSidePosition(this.canvas.width, this.canvas.height);
     this.particles.push(...createExplosion(x, y, PARTICLE_COUNT));
-    this.playSound(EXPLOSION_VOLUME);
+    this.explosionSound.play({ volume: EXPLOSION_VOLUME });
     this.explosionTimeout = setTimeout(
       this.explode,
       randomBetween(EXPLOSION_MIN_DELAY_MS, EXPLOSION_MAX_DELAY_MS),
@@ -163,7 +153,7 @@ class CanvasFireworks implements Fireworks {
     const { width, height } = this.canvas;
     const { x, y } = pickAnywherePosition(width, height);
     this.particles.push(...createExplosion(x, y, FINALE_PARTICLE_COUNT));
-    this.playSound(FINALE_EXPLOSION_VOLUME);
+    this.explosionSound.play({ volume: FINALE_EXPLOSION_VOLUME });
     this.finaleExplosionTimeout = setTimeout(
       this.explodeAnywhere,
       randomBetween(
@@ -172,18 +162,6 @@ class CanvasFireworks implements Fireworks {
       ),
     );
   };
-
-  private playSound(volume: number) {
-    if (!this.sound) return;
-    if (this.audio.state === "suspended") this.audio.resume();
-
-    const source = this.audio.createBufferSource();
-    source.buffer = this.sound;
-    const gain = this.audio.createGain();
-    gain.gain.value = volume;
-    source.connect(gain).connect(this.audio.destination);
-    source.start();
-  }
 
   private stopFinale() {
     clearTimeout(this.finaleExplosionTimeout);

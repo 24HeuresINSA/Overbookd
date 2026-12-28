@@ -24,10 +24,10 @@ import {
   createStillnessTimer,
 } from "~/utils/easter-egg/developers/credits-sequence";
 import {
-  type CreditsMusic,
   playCreditsMusic,
   playTvTurnOff,
 } from "~/utils/easter-egg/developers/credits-sounds";
+import type { SoundPlayer } from "~/utils/easter-egg/developers/sound-player";
 import EndCredits from "./EndCredits.vue";
 import HackingTerminal from "./HackingTerminal.vue";
 import MatrixRain from "./MatrixRain.vue";
@@ -41,7 +41,7 @@ type SequenceState = typeof IDLE | typeof RUNNING | typeof SWITCHING_OFF;
 const state = ref<SequenceState>(IDLE);
 const isMatrixRaining = ref<boolean>(false);
 const areCreditsRolling = ref<boolean>(false);
-const creditsMusic = shallowRef<CreditsMusic>();
+const creditsMusic = shallowRef<SoundPlayer>();
 
 const stillnessTimer = createStillnessTimer({
   onTerminalStart: () => (state.value = RUNNING),
