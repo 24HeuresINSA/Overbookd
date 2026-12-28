@@ -57,7 +57,7 @@ const isVolunteerRegistrationOpen = computed<boolean>(
 );
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .background-wrapper {
   display: flex;
   flex-direction: column;

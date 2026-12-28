@@ -94,7 +94,7 @@ const propagatePrevious = () => emit("previous");
 const propagateNext = () => emit("next");
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .period-indicator {
   font-size: 1.5rem;
   font-weight: normal;

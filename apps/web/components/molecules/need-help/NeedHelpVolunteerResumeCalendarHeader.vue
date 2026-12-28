@@ -32,7 +32,7 @@ defineProps({
 });
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .volunteer-card {
   display: flex;
   flex-direction: column;

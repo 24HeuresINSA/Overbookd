@@ -387,7 +387,7 @@ const handleMouseEnter = () => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .title {
   display: flex;
   gap: 10px;

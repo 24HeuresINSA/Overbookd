@@ -137,7 +137,7 @@ const propagateClickedVolunteer = (volunteer: UserPersonalData) =>
   emit("click:volunteer", volunteer);
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .trombinoscope {
   display: flex;
   flex-direction: column;
