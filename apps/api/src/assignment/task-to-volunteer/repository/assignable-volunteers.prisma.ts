@@ -7,29 +7,34 @@ import {
 } from "@overbookd/assignment";
 import { Charisma } from "@overbookd/charisma";
 import { NO_PREF } from "@overbookd/preference";
-import { IProvidePeriod, Period } from "@overbookd/time";
+import { Period } from "@overbookd/time";
+import { and, or } from "@prisma/orm-postgres/orm-client";
 import {
+  CHARISMA_PERIOD,
   MinimalCharismaPeriod,
-  SELECT_CHARISMA_PERIOD,
 } from "../../../common/query/charisma.query";
-import { IS_NOT_DELETED } from "../../../common/query/not-deleted.query";
 import {
-  includePeriodCondition,
-  overlapPeriodCondition,
-  SELECT_PERIOD,
+  isIncluding,
+  isOverlapping,
+  PERIOD,
 } from "../../../common/query/period.query";
-import { IS_MEMBER_OF_VOLUNTEER_TEAM } from "../../../common/query/user.query";
+import { isMemberOfVolunteerTeam } from "../../../common/query/user.query";
+import { FieldsOf, orm, required } from "../../../orm";
 import { PrismaService } from "../../../prisma.service";
-import { IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER } from "../../../user/user.query";
-import { SELECT_PERIOD_AND_TASK_CATEGORY } from "../../common/repository/assignment-stats.query";
-import { SELECT_ASSIGNMENT_IDENTIFIER } from "../../common/repository/assignment.query";
+import { selectPeriodAndTaskCategory } from "../../common/repository/assignment-stats.query";
+import {
+  ASSIGNMENT_IDENTIFIER,
+  uniqueAssignment,
+} from "../../common/repository/assignment.query";
 import {
   DatabaseFriendCount,
   getFriendCount,
-  SELECT_USER_FRIENDS_FOR_COUNT,
+  hasActiveFriend,
+  hasActiveRequestor,
+  selectUserFriendsForCount,
 } from "../../common/repository/friend.query";
-import { EXISTS_AND_NOT_READY_TO_ASSIGN } from "../../common/repository/task.query";
-import { SELECT_VOLUNTEER } from "../../common/repository/volunteer.query";
+import { existsAndIsNotReadyToAssign } from "../../common/repository/task.query";
+import { selectVolunteer } from "../../common/repository/volunteer.query";
 import {
   DatabaseFriend,
   DatabaseStoredAssignableVolunteer,
@@ -43,25 +48,57 @@ export class PrismaAssignableVolunteers implements AssignableVolunteers {
     assignmentSpecification: AssignmentSpecification,
   ): Promise<StoredAssignableVolunteer[]> {
     const { oneOfTheTeams, period } = assignmentSpecification;
+    const isAssignable = isAssignableOn(oneOfTheTeams, period);
+    const isAssignableOrAssigned = (user: FieldsOf<"User">) =>
+      or(isAssignable(user), isAssignedOn(assignmentIdentifier)(user));
+    const selectFriend = selectFriendAssignedDuring(period);
 
     const [volunteers, charismaPeriods, volunteerFriends] = await Promise.all([
-      this.prisma.user.findMany({
-        where: isAssignableOn(oneOfTheTeams, period),
-        select: {
-          ...SELECT_VOLUNTEER,
-          ...SELECT_VOLUNTEER_ASSIGNMENTS,
-          ...this.buildFestivalTaskMobilizationSelection(period),
-          ...this.buildAssignableFriendSelection(
-            assignmentIdentifier,
-            assignmentSpecification,
-          ),
-        },
-      }),
-      this.prisma.charismaPeriod.findMany({ select: SELECT_CHARISMA_PERIOD }),
-      this.prisma.user.findMany({
-        where: isAssignableOn(oneOfTheTeams, period),
-        select: { id: true, ...SELECT_USER_FRIENDS_FOR_COUNT },
-      }),
+      this.prisma.orm.User.with(selectVolunteer)
+        .where(isAssignable)
+        .include("assigned", (assigned) =>
+          assigned
+            .select("assignmentId")
+            .include("assignment", (assignment) =>
+              required(assignment.with(selectPeriodAndTaskCategory)),
+            ),
+        )
+        .include("festivalTaskMobilizations", (mobilizations) =>
+          mobilizations
+            .select("mobilizationId")
+            .where(({ mobilization }) =>
+              mobilization.some((fields) =>
+                and(
+                  isIncluding(period)(fields),
+                  fields.ft.some(existsAndIsNotReadyToAssign),
+                ),
+              ),
+            )
+            .include("mobilization", (mobilization) =>
+              required(mobilization.select(...PERIOD)),
+            ),
+        )
+        .include("friends", (friends) =>
+          friends
+            .select("requestorId")
+            .where(hasActiveRequestor)
+            .where(({ requestor }) => requestor.some(isAssignableOrAssigned))
+            .include("requestor", (requestor) =>
+              required(requestor.with(selectFriend)),
+            ),
+        )
+        .include("friendRequestors", (requestors) =>
+          requestors
+            .select("friendId")
+            .where(hasActiveFriend)
+            .where(({ friend }) => friend.some(isAssignableOrAssigned))
+            .include("friend", (friend) => required(friend.with(selectFriend))),
+        )
+        .all(),
+      this.prisma.orm.CharismaPeriod.select(...CHARISMA_PERIOD).all(),
+      this.prisma.orm.User.with(selectUserFriendsForCount)
+        .where(isAssignable)
+        .all(),
     ]);
 
     const volunteerFriendsMap = new Map<number, DatabaseFriendCount>(
@@ -83,69 +120,6 @@ export class PrismaAssignableVolunteers implements AssignableVolunteers {
         friendsForCount,
       );
     });
-  }
-
-  private buildFestivalTaskMobilizationSelection(period: Period) {
-    const mobilizationIncludedNotYetReadyToAssign = {
-      ...includePeriodCondition(period),
-      ft: EXISTS_AND_NOT_READY_TO_ASSIGN,
-    };
-
-    return {
-      festivalTaskMobilizations: {
-        where: { mobilization: mobilizationIncludedNotYetReadyToAssign },
-        select: { mobilization: { select: SELECT_PERIOD } },
-      },
-    };
-  }
-
-  private buildAssignableFriendSelection(
-    assignmentIdentifier: AssignmentIdentifier,
-    { oneOfTheTeams, period }: AssignmentSpecification,
-  ) {
-    const selectAssignment = {
-      assignment: {
-        select: {
-          ...SELECT_ASSIGNMENT_IDENTIFIER,
-          ...SELECT_PERIOD,
-        },
-      },
-    };
-
-    const assignmentDuringPeriod = {
-      assignment: { start: period.start, end: period.end },
-    };
-
-    const selectFriend = {
-      id: true,
-      assigned: {
-        select: selectAssignment,
-        where: assignmentDuringPeriod,
-      },
-    };
-
-    return {
-      friends: {
-        select: { requestor: { select: selectFriend } },
-        where: {
-          OR: [
-            { requestor: isAssignableOn(oneOfTheTeams, period) },
-            { requestor: isAssignedOn(assignmentIdentifier) },
-          ],
-          requestor: IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER,
-        },
-      },
-      friendRequestors: {
-        select: { friend: { select: selectFriend } },
-        where: {
-          OR: [
-            { friend: isAssignableOn(oneOfTheTeams, period) },
-            { friend: isAssignedOn(assignmentIdentifier) },
-          ],
-          friend: IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER,
-        },
-      },
-    };
   }
 }
 
@@ -220,51 +194,37 @@ function toStoredAssignableVolunteer(
 }
 
 function isAssignableOn(oneOfTheTeams: string[], period: Period) {
-  return {
-    ...IS_NOT_DELETED,
-    ...buildHasAvailabilityCondition(oneOfTheTeams, period),
-    assigned: { none: { assignment: overlapPeriodCondition(period) } },
-    breaks: { none: overlapPeriodCondition(period) },
-  };
+  return (user: FieldsOf<"User">) =>
+    and(
+      user.isDeleted.eq(false),
+      isMemberOfVolunteerTeam(user),
+      user.teams.some(({ teamCode }) =>
+        teamCode.in(extendOneOfTeams(oneOfTheTeams)),
+      ),
+      user.availabilities.some(isIncluding(period)),
+      user.assigned.none(({ assignment }) =>
+        assignment.some(isOverlapping(period)),
+      ),
+      user.breaks.none(isOverlapping(period)),
+    );
 }
 
-function isAssignedOn({
-  assignmentId,
-  mobilizationId,
-  taskId,
-}: AssignmentIdentifier) {
-  return {
-    assigned: {
-      some: {
-        assignment: {
-          id: assignmentId,
-          mobilizationId,
-          festivalTaskId: taskId,
-        },
-      },
-    },
-  };
+function isAssignedOn(identifier: AssignmentIdentifier) {
+  return ({ assigned }: FieldsOf<"User">) =>
+    assigned.some(({ assignment }) =>
+      assignment.some(uniqueAssignment(identifier)),
+    );
 }
 
-function buildHasAvailabilityCondition(
-  oneOfTheTeams: string[],
-  period: IProvidePeriod,
-) {
-  return {
-    AND: [
-      IS_MEMBER_OF_VOLUNTEER_TEAM,
-      {
-        teams: { some: { teamCode: { in: extendOneOfTeams(oneOfTheTeams) } } },
-      },
-    ],
-    availabilities: { some: includePeriodCondition(period) },
-  };
+function selectFriendAssignedDuring({ start, end }: Period) {
+  return orm.User.fragment((users) =>
+    users.select("id").include("assigned", (assigned) =>
+      assigned
+        .select("assignmentId")
+        .where(({ assignment }) => assignment.some({ start, end }))
+        .include("assignment", (assignment) =>
+          required(assignment.select(...ASSIGNMENT_IDENTIFIER, ...PERIOD)),
+        ),
+    ),
+  );
 }
-
-const SELECT_VOLUNTEER_ASSIGNMENTS = {
-  assigned: {
-    select: {
-      assignment: { select: SELECT_PERIOD_AND_TASK_CATEGORY },
-    },
-  },
-};

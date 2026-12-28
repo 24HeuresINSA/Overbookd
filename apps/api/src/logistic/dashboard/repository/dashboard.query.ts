@@ -1,74 +1,47 @@
 import { IS_NOT_DELETED } from "../../../common/query/not-deleted.query";
-import { SELECT_PERIOD } from "../../../common/query/period.query";
-import { SELECT_GEAR } from "../../common/gear.query";
+import { PERIOD } from "../../../common/query/period.query";
+import { orm, required } from "../../../orm";
+import { selectGear } from "../../common/gear.query";
 
-const SELECT_INVENTORY = {
-  inventoryRecords: {
-    select: {
-      quantity: true,
-    },
-  },
-};
-
-const ACTIVE_FA = { fa: IS_NOT_DELETED };
-const ACTIVE_FT = { ft: IS_NOT_DELETED };
-
-const SELECT_ACTIVITY_GEAR_INQUIRIES = {
-  festivalActivityInquiries: {
-    select: {
-      quantity: true,
-      fa: {
-        select: {
-          id: true,
-          name: true,
-          inquiryTimeWindows: {
-            select: SELECT_PERIOD,
-          },
-        },
-      },
-    },
-    where: ACTIVE_FA,
-  },
-};
-
-const SELECT_TASK_GEAR_INQUIRIES = {
-  festivalTaskInquiries: {
-    select: {
-      quantity: true,
-      ft: {
-        select: {
-          id: true,
-          name: true,
-          mobilizations: {
-            select: SELECT_PERIOD,
-          },
-        },
-      },
-    },
-    where: ACTIVE_FT,
-  },
-};
-
-const SELECT_BORROWS = {
-  borrows: {
-    select: {
-      quantity: true,
-      borrow: {
-        select: {
-          id: true,
-          lender: true,
-          availableOn: true,
-          unavailableOn: true,
-        },
-      },
-    },
-  },
-};
-
-export const SELECT_DASHBOARD_GEAR = {
-  ...SELECT_GEAR,
-  ...SELECT_INVENTORY,
-  ...SELECT_ACTIVITY_GEAR_INQUIRIES,
-  ...SELECT_TASK_GEAR_INQUIRIES,
-  ...SELECT_BORROWS,
-};
+export const selectDashboardGear = orm.CatalogGear.fragment((gears) =>
+  gears
+    .with(selectGear)
+    .include("inventoryRecords", (records) => records.select("quantity"))
+    .include("festivalActivityInquiries", (inquiries) =>
+      inquiries
+        .select("quantity")
+        .where(({ fa }) => fa.some(IS_NOT_DELETED))
+        .include("fa", (activity) =>
+          required(
+            activity
+              .select("id", "name")
+              .include("inquiryTimeWindows", (timeWindows) =>
+                timeWindows.select(...PERIOD),
+              ),
+          ),
+        ),
+    )
+    .include("festivalTaskInquiries", (inquiries) =>
+      inquiries
+        .select("quantity")
+        .where(({ ft }) => ft.some(IS_NOT_DELETED))
+        .include("ft", (task) =>
+          required(
+            task
+              .select("id", "name")
+              .include("mobilizations", (mobilizations) =>
+                mobilizations.select(...PERIOD),
+              ),
+          ),
+        ),
+    )
+    .include("borrows", (borrows) =>
+      borrows
+        .select("quantity")
+        .include("borrow", (borrow) =>
+          required(
+            borrow.select("id", "lender", "availableOn", "unavailableOn"),
+          ),
+        ),
+    ),
+);

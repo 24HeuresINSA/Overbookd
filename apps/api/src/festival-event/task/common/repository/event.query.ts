@@ -1,16 +1,19 @@
 import { FestivalTaskKeyEvent as KeyEvent } from "@overbookd/festival-event";
-import { SELECT_VOLUNTEER } from "../../../common/repository/volunteer.query";
+import { selectUserIdentifier } from "../../../../common/query/user.query";
+import { orm, required } from "../../../../orm";
 
-export const SELECT_EVENT = {
-  event: true,
-  instigator: { select: SELECT_VOLUNTEER },
-  at: true,
-  context: true,
-};
+export const selectEvent = orm.FestivalTaskHistory.fragment((events) =>
+  events
+    .select("event", "at", "context")
+    .include("instigator", (instigator) =>
+      required(instigator.with(selectUserIdentifier)),
+    )
+    .orderBy(({ id }) => id.asc()),
+);
 
 export type DatabaseEvent = {
   event: KeyEvent["action"];
   instigator: KeyEvent["by"];
   at: KeyEvent["at"];
-  context: KeyEvent["description"];
+  context: KeyEvent["description"] | null;
 };

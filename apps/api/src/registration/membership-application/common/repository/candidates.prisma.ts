@@ -1,4 +1,5 @@
 import { Candidate, Candidates, Membership } from "@overbookd/registration";
+import { existing } from "../../../../common/query/existing";
 import { PrismaService } from "../../../../prisma.service";
 
 export class PrismaCandidates implements Candidates {
@@ -9,9 +10,11 @@ export class PrismaCandidates implements Candidates {
     edition: number,
     membership: Membership,
   ): Promise<boolean> {
-    const application = await this.prisma.membershipApplication.findFirst({
-      where: { userId: id, edition, membership },
-    });
+    const application = await this.prisma.orm.MembershipApplication.where({
+      userId: id,
+      edition,
+      membership,
+    }).first();
     return application !== null;
   }
 
@@ -21,9 +24,12 @@ export class PrismaCandidates implements Candidates {
     membership: Membership,
   ): Promise<boolean> {
     const rejectedApplication =
-      await this.prisma.membershipApplication.findFirst({
-        where: { userId: id, edition, membership, isRejected: true },
-      });
+      await this.prisma.orm.MembershipApplication.where({
+        userId: id,
+        edition,
+        membership,
+        isRejected: true,
+      }).first();
     return rejectedApplication !== null;
   }
 
@@ -34,8 +40,12 @@ export class PrismaCandidates implements Candidates {
     isRejected,
     candidatedAt,
   }: Candidate): Promise<void> {
-    await this.prisma.membershipApplication.create({
-      data: { userId: id, edition, membership, isRejected, candidatedAt },
+    await this.prisma.orm.MembershipApplication.create({
+      userId: id,
+      edition,
+      membership,
+      isRejected,
+      candidatedAt,
     });
   }
 
@@ -44,10 +54,13 @@ export class PrismaCandidates implements Candidates {
     edition: number,
     membership: Membership,
   ): Promise<void> {
-    await this.prisma.membershipApplication.update({
-      where: { userId_edition_membership: { userId: id, edition, membership } },
-      data: { isRejected: true },
-    });
+    await existing(
+      this.prisma.orm.MembershipApplication.where({
+        userId: id,
+        edition,
+        membership,
+      }).updateFirst({ isRejected: true }),
+    );
   }
 
   async cancelRejection(
@@ -55,10 +68,13 @@ export class PrismaCandidates implements Candidates {
     edition: number,
     membership: Membership,
   ): Promise<void> {
-    await this.prisma.membershipApplication.update({
-      where: { userId_edition_membership: { userId: id, edition, membership } },
-      data: { isRejected: false },
-    });
+    await existing(
+      this.prisma.orm.MembershipApplication.where({
+        userId: id,
+        edition,
+        membership,
+      }).updateFirst({ isRejected: false }),
+    );
   }
 
   async switchApplicationMembership(
@@ -67,9 +83,12 @@ export class PrismaCandidates implements Candidates {
     membership: Membership,
     newMembership: Membership,
   ): Promise<void> {
-    await this.prisma.membershipApplication.update({
-      where: { userId_edition_membership: { userId: id, edition, membership } },
-      data: { membership: newMembership },
-    });
+    await existing(
+      this.prisma.orm.MembershipApplication.where({
+        userId: id,
+        edition,
+        membership,
+      }).updateFirst({ membership: newMembership }),
+    );
   }
 }

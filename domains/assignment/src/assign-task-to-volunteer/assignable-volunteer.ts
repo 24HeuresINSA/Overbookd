@@ -12,7 +12,7 @@ export type AssignableVolunteer = Volunteer & {
   assignableFriendsIds: number[];
 };
 
-export type StoredAssignment = IProvidePeriod & { category: Category };
+export type StoredAssignment = IProvidePeriod & { category: Category | null };
 
 export type StoredAssignableVolunteer = Omit<
   AssignableVolunteer,

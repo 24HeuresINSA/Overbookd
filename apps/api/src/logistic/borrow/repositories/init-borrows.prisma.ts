@@ -1,14 +1,21 @@
 import { Borrow, BorrowsForInit } from "@overbookd/logistic";
 import { PrismaService } from "../../../prisma.service";
-import { BorrowQueryBuilder, SELECT_BORROW, toBorrow } from "./borrow.query";
+import { selectBorrow, toBorrow } from "./borrow.query";
 
 export class PrismaInitBorrows implements BorrowsForInit {
   constructor(private prisma: PrismaService) {}
 
-  async add(borrow: Borrow): Promise<Borrow> {
-    const created = await this.prisma.borrow.create({
-      data: BorrowQueryBuilder.create(borrow),
-      select: SELECT_BORROW,
+  async add({
+    id,
+    lender,
+    availableOn,
+    unavailableOn,
+  }: Borrow): Promise<Borrow> {
+    const created = await this.prisma.orm.Borrow.with(selectBorrow).create({
+      id,
+      lender,
+      availableOn,
+      unavailableOn,
     });
     return toBorrow(created);
   }

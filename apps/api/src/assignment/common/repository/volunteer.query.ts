@@ -1,28 +1,30 @@
 import { AssignmentPreferenceType } from "@overbookd/preference";
 import { User } from "@overbookd/user";
 import {
-  SELECT_USER_DATA_FOR_CHARISMA,
+  selectAvailabilities,
+  selectCharisma,
   UserDataForCharisma,
 } from "../../../common/query/charisma.query";
 import {
-  SELECT_USER_ASSIGNMENT_PREFERENCE,
-  SELECT_USER_WITH_TEAM_CODES,
+  selectTeamCode,
+  USER_IDENTIFIER,
 } from "../../../common/query/user.query";
+import { orm } from "../../../orm";
 
-export const SELECT_VOLUNTEER = {
-  ...SELECT_USER_WITH_TEAM_CODES,
-  ...SELECT_USER_ASSIGNMENT_PREFERENCE,
-  ...SELECT_USER_DATA_FOR_CHARISMA,
-  comment: true,
-  note: true,
-  birthDate: true,
-};
+export const selectVolunteer = orm.User.fragment((users) =>
+  users
+    .select(...USER_IDENTIFIER, "comment", "note", "birthDate")
+    .include("teams", selectTeamCode)
+    .include("preference", (preference) => preference.select("assignment"))
+    .include("charismaEventParticipations", selectCharisma)
+    .include("availabilities", selectAvailabilities),
+);
 
 export type DatabaseVolunteer = User &
   UserDataForCharisma & {
-    comment?: string;
-    note?: string;
+    comment: string | null;
+    note: string | null;
     birthDate: Date;
     teams: { teamCode: string }[];
-    preference: { assignment: AssignmentPreferenceType };
+    preference: { assignment: AssignmentPreferenceType } | null;
   };

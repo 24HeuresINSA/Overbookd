@@ -46,25 +46,28 @@ export class DashboardGearInquiry {
     activities: DatabaseActivityInquiry[],
     date: Date,
   ) {
-    return activities.reduce((activities, inquiry) => {
-      const isStartingAt = inquiry.fa.inquiryTimeWindows.some(
-        (period) => +period.start === +date,
-      );
+    return activities.reduce<GearDetails["activities"]>(
+      (activities, inquiry) => {
+        const isStartingAt = inquiry.fa.inquiryTimeWindows.some(
+          (period) => +period.start === +date,
+        );
 
-      if (!isStartingAt) return activities;
+        if (!isStartingAt) return activities;
 
-      const { id, name } = inquiry.fa;
-      const { quantity } = inquiry;
-      const activity = { id, name, quantity };
-      return [...activities, activity];
-    }, []);
+        const { id, name } = inquiry.fa;
+        const { quantity } = inquiry;
+        const activity = { id, name, quantity };
+        return [...activities, activity];
+      },
+      [],
+    );
   }
 
   private static findTasksTakingConsumableAt(
     tasks: DatabaseTaskInquiry[],
     date: Date,
   ) {
-    return tasks.reduce((tasks, inquiry) => {
+    return tasks.reduce<GearDetails["tasks"]>((tasks, inquiry) => {
       const isStartingAt = inquiry.ft.mobilizations.some(
         (period) => +period.start === +date,
       );
@@ -89,25 +92,28 @@ export class DashboardGearInquiry {
     activities: DatabaseActivityInquiry[],
     start: Date,
   ): GearDetails["activities"] {
-    return activities.reduce((activities, inquiry) => {
-      const isIncluded = inquiry.fa.inquiryTimeWindows.some((period) =>
-        Period.init(period).isIncluding(start),
-      );
+    return activities.reduce<GearDetails["activities"]>(
+      (activities, inquiry) => {
+        const isIncluded = inquiry.fa.inquiryTimeWindows.some((period) =>
+          Period.init(period).isIncluding(start),
+        );
 
-      if (!isIncluded) return activities;
+        if (!isIncluded) return activities;
 
-      const { id, name } = inquiry.fa;
-      const { quantity } = inquiry;
-      const activity = { id, name, quantity };
-      return [...activities, activity];
-    }, []);
+        const { id, name } = inquiry.fa;
+        const { quantity } = inquiry;
+        const activity = { id, name, quantity };
+        return [...activities, activity];
+      },
+      [],
+    );
   }
 
   private static findTasksUsingGearAt(
     tasks: DatabaseTaskInquiry[],
     start: Date,
   ): GearDetails["tasks"] {
-    return tasks.reduce((tasks, inquiry) => {
+    return tasks.reduce<GearDetails["tasks"]>((tasks, inquiry) => {
       const isIncluded = inquiry.ft.mobilizations.some((period) =>
         Period.init(period).isIncluding(start),
       );

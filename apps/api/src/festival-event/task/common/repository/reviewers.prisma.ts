@@ -1,27 +1,16 @@
 import { ReviewerStat, Reviewers } from "@overbookd/festival-event";
 import { HUMAIN } from "@overbookd/team-code";
+import { selectUserIdentifier } from "../../../../common/query/user.query";
 import { PrismaService } from "../../../../prisma.service";
-import { SELECT_VOLUNTEER } from "../../../common/repository/volunteer.query";
 
 export class PrismaReviewers implements Reviewers {
   constructor(private readonly prisma: PrismaService) {}
 
   async getAll(): Promise<ReviewerStat[]> {
-    const reviewers = await this.prisma.user.findMany({
-      select: {
-        ...SELECT_VOLUNTEER,
-        _count: {
-          select: { festivalTasksToReview: true },
-        },
-      },
-      where: {
-        teams: {
-          some: {
-            team: { code: HUMAIN },
-          },
-        },
-      },
-    });
+    const reviewers = await this.prisma.orm.User.with(selectUserIdentifier)
+      .where(({ teams }) => teams.some({ teamCode: HUMAIN }))
+      .include("festivalTasksToReview", (tasks) => tasks.count())
+      .all();
 
     return reviewers.map((reviewer) => ({
       adherent: {
@@ -30,7 +19,7 @@ export class PrismaReviewers implements Reviewers {
         lastName: reviewer.lastName,
         nickname: reviewer.nickname,
       },
-      count: reviewer._count.festivalTasksToReview,
+      count: reviewer.festivalTasksToReview,
     }));
   }
 }

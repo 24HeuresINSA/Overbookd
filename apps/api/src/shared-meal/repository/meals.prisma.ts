@@ -13,26 +13,40 @@ import {
   PastSharedMealBuilder,
 } from "@overbookd/personal-account";
 import { buildUserNameWithNickname } from "@overbookd/user";
-import { SELECT_USER_WITH_PROFILE_PICTURE } from "../../common/query/user.query";
+import { and, or } from "@prisma/orm-postgres/orm-client";
+import { createEach } from "../../common/query/create-each";
+import { existing } from "../../common/query/existing";
+import { selectUserWithProfilePicture } from "../../common/query/user.query";
+import { FieldsOf, Orm, orm, required } from "../../orm";
 import { PrismaService } from "../../prisma.service";
 
-const SELECT_SHOTGUN = {
-  guest: { select: SELECT_USER_WITH_PROFILE_PICTURE },
-  date: true,
-  portions: true,
-};
-const SELECT_SHARED_MEAL = {
-  id: true,
-  createdAt: true,
-  menu: true,
-  date: true,
-  chef: { select: SELECT_USER_WITH_PROFILE_PICTURE },
-  amount: true,
-  closedAt: true,
-  areShotgunsOpen: true,
-  areMultipleShotgunsAllowed: true,
-  shotguns: { select: SELECT_SHOTGUN },
-};
+const selectSharedMeal = orm.SharedMeal.fragment((meals) =>
+  meals
+    .select(
+      "id",
+      "createdAt",
+      "menu",
+      "date",
+      "amount",
+      "closedAt",
+      "areShotgunsOpen",
+      "areMultipleShotgunsAllowed",
+    )
+    .include("chef", (chef) =>
+      required(chef.with(selectUserWithProfilePicture)),
+    )
+    .include("shotguns", (shotguns) =>
+      shotguns
+        .select("date", "portions")
+        .include("guest", (guest) =>
+          required(guest.with(selectUserWithProfilePicture)),
+        ),
+    ),
+);
+
+function hasExpenseCondition({ amount }: FieldsOf<"SharedMeal">) {
+  return amount.isNotNull();
+}
 
 export class PrismaMeals implements SharedMeals {
   private idGenerator: Generator<number>;
@@ -47,229 +61,196 @@ export class PrismaMeals implements SharedMeals {
   async create(meal: SharedMealCreation): Promise<OnGoingSharedMeal> {
     const id = this.idGenerator.next().value;
     const onGoingMeal = OnGoingSharedMealBuilder.init({ ...meal, id });
-    const saved = await this.prisma.sharedMeal.create({
-      data: {
-        createdAt: onGoingMeal.createdAt,
-        menu: onGoingMeal.meal.menu,
-        date: onGoingMeal.meal.date,
-        chefId: onGoingMeal.chef.id,
-        areMultipleShotgunsAllowed: onGoingMeal.areMultipleShotgunsAllowed,
-        shotguns: {
-          createMany: {
-            data: onGoingMeal.shotguns.map(({ id, date, portions }) => ({
-              guestId: id,
-              date,
-              portions,
-            })),
-          },
-        },
-      },
-      select: SELECT_SHARED_MEAL,
+    const saved = await this.prisma.orm.SharedMeal.with(
+      selectSharedMeal,
+    ).create({
+      createdAt: onGoingMeal.createdAt,
+      menu: onGoingMeal.meal.menu,
+      date: onGoingMeal.meal.date,
+      chefId: onGoingMeal.chef.id,
+      areMultipleShotgunsAllowed: onGoingMeal.areMultipleShotgunsAllowed,
+      shotguns: (shotguns) =>
+        createEach(
+          shotguns,
+          onGoingMeal.shotguns.map(({ id, date, portions }) => ({
+            guestId: id,
+            date,
+            portions,
+          })),
+        ),
     });
     return buildSharedMeal(saved);
   }
 
   async find(mealId: SharedMeal["id"]): Promise<SharedMealBuilder | undefined> {
-    const saved = await this.prisma.sharedMeal.findUnique({
-      where: { id: mealId },
-      select: SELECT_SHARED_MEAL,
-    });
+    const saved = await this.prisma.orm.SharedMeal.with(selectSharedMeal)
+      .where({ id: mealId })
+      .first();
     if (!saved) return undefined;
     return buildSharedMeal(saved);
   }
 
   async addPortion(meal: OnGoingSharedMeal): Promise<OnGoingSharedMeal> {
-    const saved = await this.prisma.sharedMeal.update({
-      where: { id: meal.id },
-      select: SELECT_SHARED_MEAL,
-      data: {
-        shotguns: {
-          upsert: meal.shotguns.map(({ id, date, portions }) => {
-            const shotgun = { guestId: id, date, portions };
-            return {
-              where: { guestId_mealId: { guestId: id, mealId: meal.id } },
-              create: shotgun,
-              update: shotgun,
-            };
-          }),
-        },
-      },
+    return this.saveShotguns(meal, async (orm) => {
+      for (const { id, date, portions } of meal.shotguns) {
+        const shotgun = { guestId: id, date, portions };
+        await orm.Shotgun.upsert({
+          create: { ...shotgun, mealId: meal.id },
+          update: shotgun,
+        });
+      }
     });
-    return buildSharedMeal(saved);
   }
 
   async removePortion(meal: OnGoingSharedMeal): Promise<OnGoingSharedMeal> {
-    const remainingGuests = meal.shotguns.map(({ id }) => id);
-    const saved = await this.prisma.sharedMeal.update({
-      where: { id: meal.id },
-      select: SELECT_SHARED_MEAL,
-      data: {
-        shotguns: {
-          updateMany: meal.shotguns.map(({ id, portions }) => {
-            return {
-              where: { guestId: id, mealId: meal.id },
-              data: { portions },
-            };
-          }),
-          deleteMany: { guestId: { notIn: remainingGuests } },
-        },
-      },
+    return this.saveShotguns(meal, async (orm) => {
+      await updatePortions(orm, meal);
+      await deleteCancelledShotguns(orm, meal);
     });
-    return buildSharedMeal(saved);
   }
 
   async cancelShotgun(meal: OnGoingSharedMeal): Promise<OnGoingSharedMeal> {
-    const remainingGuests = meal.shotguns.map(({ id }) => id);
-    const saved = await this.prisma.sharedMeal.update({
-      where: { id: meal.id },
-      select: SELECT_SHARED_MEAL,
-      data: {
-        shotguns: { deleteMany: { guestId: { notIn: remainingGuests } } },
-      },
-    });
-    return buildSharedMeal(saved);
+    return this.saveShotguns(meal, (orm) => deleteCancelledShotguns(orm, meal));
   }
 
   async close(meal: PastSharedMealBuilder): Promise<PastSharedMeal> {
-    await this.prisma.sharedMeal.update({
-      where: { id: meal.id },
-      data: {
+    await existing(
+      this.prisma.orm.SharedMeal.where({ id: meal.id }).updateFirst({
         amount: meal.expense.amount,
         closedAt: meal.closedAt,
         menu: meal.meal.menu,
-      },
-      select: { id: true },
-    });
+      }),
+    );
     return meal;
   }
 
   async closeShotguns(meal: OnGoingSharedMeal): Promise<OnGoingSharedMeal> {
-    const saved = await this.prisma.sharedMeal.update({
-      where: { id: meal.id },
-      select: SELECT_SHARED_MEAL,
-      data: {
-        areShotgunsOpen: false,
-      },
-    });
-    return buildSharedMeal(saved);
+    return this.update(meal.id, { areShotgunsOpen: false });
   }
 
   async openShotguns(meal: OnGoingSharedMeal): Promise<OnGoingSharedMeal> {
-    const saved = await this.prisma.sharedMeal.update({
-      where: { id: meal.id },
-      select: SELECT_SHARED_MEAL,
-      data: {
-        areShotgunsOpen: true,
-      },
-    });
-    return buildSharedMeal(saved);
+    return this.update(meal.id, { areShotgunsOpen: true });
   }
 
   async updateMenu(meal: OnGoingSharedMeal): Promise<OnGoingSharedMeal> {
-    const saved = await this.prisma.sharedMeal.update({
-      where: { id: meal.id },
-      select: SELECT_SHARED_MEAL,
-      data: {
-        menu: meal.meal.menu,
-      },
-    });
-    return buildSharedMeal(saved);
+    return this.update(meal.id, { menu: meal.meal.menu });
   }
 
   async allowMultipleShotguns(
     meal: OnGoingSharedMeal,
   ): Promise<OnGoingSharedMeal> {
-    const saved = await this.prisma.sharedMeal.update({
-      where: { id: meal.id },
-      select: SELECT_SHARED_MEAL,
-      data: {
-        areMultipleShotgunsAllowed: true,
-      },
-    });
-    return buildSharedMeal(saved);
+    return this.update(meal.id, { areMultipleShotgunsAllowed: true });
   }
 
   async disallowMultipleShotguns(
     meal: OnGoingSharedMeal,
   ): Promise<OnGoingSharedMeal> {
-    const saved = await this.prisma.sharedMeal.update({
-      where: { id: meal.id },
-      select: SELECT_SHARED_MEAL,
-      data: {
+    return this.saveShotguns(meal, async (orm) => {
+      await orm.SharedMeal.where({ id: meal.id }).updateFirst({
         areMultipleShotgunsAllowed: false,
-        shotguns: {
-          updateMany: meal.shotguns.map(({ id, portions }) => {
-            return {
-              where: { guestId: id, mealId: meal.id },
-              data: { portions },
-            };
-          }),
-        },
-      },
+      });
+      await updatePortions(orm, meal);
     });
-    return buildSharedMeal(saved);
   }
 
   async listAll(): Promise<SharedMeal[]> {
-    const meals = await this.prisma.sharedMeal.findMany({
-      select: SELECT_SHARED_MEAL,
-      orderBy: { id: "desc" },
-    });
+    const meals = await this.prisma.orm.SharedMeal.with(selectSharedMeal)
+      .orderBy(({ id }) => id.desc())
+      .all();
     return meals.map(buildSharedMeal);
   }
 
   async listAllOnGoing(): Promise<OnGoingSharedMeal[]> {
-    const meals = await this.prisma.sharedMeal.findMany({
-      select: SELECT_SHARED_MEAL,
-      where: { amount: null },
-      orderBy: { id: "desc" },
-    });
+    const meals = await this.prisma.orm.SharedMeal.with(selectSharedMeal)
+      .where({ amount: null })
+      .orderBy(({ id }) => id.desc())
+      .all();
     return meals.map(buildOnGoingSharedMeal);
   }
 
   async listAllPast(): Promise<PastSharedMeal[]> {
-    const meals = await this.prisma.sharedMeal.findMany({
-      select: SELECT_SHARED_MEAL,
-      where: { NOT: { amount: null } },
-      orderBy: { id: "desc" },
-    });
-    return meals.map(buildPastSharedMeal);
+    const meals = await this.prisma.orm.SharedMeal.with(selectSharedMeal)
+      .where(hasExpenseCondition)
+      .orderBy(({ id }) => id.desc())
+      .all();
+    return meals.filter((meal) => hasExpense(meal)).map(buildPastSharedMeal);
   }
 
   async listPastWithAdherent(
     adherentId: Adherent["id"],
   ): Promise<PastSharedMeal[]> {
-    const meals = await this.prisma.sharedMeal.findMany({
-      select: SELECT_SHARED_MEAL,
-      where: {
-        AND: [
-          { NOT: { amount: null } },
-          {
-            OR: [
-              { chefId: adherentId },
-              { shotguns: { some: { guestId: adherentId } } },
-            ],
-          },
-        ],
-      },
-      orderBy: { id: "desc" },
-    });
-    return meals.map(buildPastSharedMeal);
+    const meals = await this.prisma.orm.SharedMeal.with(selectSharedMeal)
+      .where((meal) =>
+        and(
+          hasExpenseCondition(meal),
+          or(
+            meal.chefId.eq(adherentId),
+            meal.shotguns.some({ guestId: adherentId }),
+          ),
+        ),
+      )
+      .orderBy(({ id }) => id.desc())
+      .all();
+    return meals.filter((meal) => hasExpense(meal)).map(buildPastSharedMeal);
   }
 
   async cancel(mealId: SharedMeal["id"]): Promise<void> {
-    await this.prisma.sharedMeal.delete({
-      select: { id: true },
-      where: { id: mealId },
+    await existing(
+      this.prisma.orm.SharedMeal.where({ id: mealId }).deleteFirst(),
+    );
+  }
+
+  private async update(
+    mealId: SharedMeal["id"],
+    changes: Partial<
+      Pick<
+        DatabaseSharedMeal,
+        "menu" | "areShotgunsOpen" | "areMultipleShotgunsAllowed"
+      >
+    >,
+  ): Promise<SharedMealBuilder> {
+    const saved = await existing(
+      this.prisma.orm.SharedMeal.with(selectSharedMeal)
+        .where({ id: mealId })
+        .updateFirst(changes),
+    );
+    return buildSharedMeal(saved);
+  }
+
+  private async saveShotguns(
+    meal: OnGoingSharedMeal,
+    save: (orm: Orm) => Promise<void>,
+  ): Promise<SharedMealBuilder> {
+    const saved = await this.prisma.transaction(async (orm) => {
+      await save(orm);
+      return existing(
+        orm.SharedMeal.with(selectSharedMeal).where({ id: meal.id }).first(),
+      );
+    });
+    return buildSharedMeal(saved);
+  }
+}
+
+async function updatePortions(orm: Orm, meal: OnGoingSharedMeal) {
+  for (const { id, portions } of meal.shotguns) {
+    await orm.Shotgun.where({ guestId: id, mealId: meal.id }).updateAndCount({
+      portions,
     });
   }
+}
+
+async function deleteCancelledShotguns(orm: Orm, meal: OnGoingSharedMeal) {
+  const remainingGuests = meal.shotguns.map(({ id }) => id);
+  await orm.Shotgun.where({ mealId: meal.id })
+    .where(({ guestId }) => guestId.notIn(remainingGuests))
+    .deleteAndCount();
 }
 
 type DatabaseAdherent = {
   id: number;
   firstName: string;
   lastName: string;
-  nickname: string;
+  nickname: string | null;
   profilePicture: string | null;
 };
 
@@ -357,6 +338,6 @@ function convertToPastBuilder(saved: DatabasePastSharedMeal) {
 
 function hasExpense(
   databaseSharedMeal: DatabaseSharedMeal,
-): databaseSharedMeal is Extract<DatabaseSharedMeal, { amount: number }> {
+): databaseSharedMeal is DatabasePastSharedMeal {
   return databaseSharedMeal.amount !== null;
 }

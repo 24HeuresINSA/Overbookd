@@ -53,13 +53,13 @@ type ReadyToAssignWithoutStatus = Omit<ReadyToAssignWithoutConflicts, "status">;
 type DatabaseFestivalTask = {
   id: FestivalTask["id"];
   status: FestivalTask["status"];
-  category?: FestivalTaskReadyToAssign["category"];
-  topPriority?: FestivalTaskReadyToAssign["topPriority"];
+  category: FestivalTaskReadyToAssign["category"] | null;
+  topPriority: FestivalTaskReadyToAssign["topPriority"] | null;
   name: FestivalTask["general"]["name"];
   teamCode: FestivalTask["general"]["team"];
   administrator: FestivalTask["general"]["administrator"];
   appointment: FestivalTask["instructions"]["appointment"];
-  festivalActivity: DatabaseFestivalActivity;
+  festivalActivity: DatabaseFestivalActivity | null;
   contacts: { contact: Contact }[];
   globalInstruction: FestivalTask["instructions"]["global"];
   inChargeInstruction: FestivalTask["instructions"]["inCharge"]["instruction"];
@@ -112,7 +112,7 @@ export class FestivalTaskBuilder<T extends FestivalTaskWithoutConflicts> {
         },
       },
       festivalActivity: FestivalActivityBuilder.fromDatabase(
-        taskData.festivalActivity,
+        taskData.festivalActivity!,
       ),
       mobilizations: this.formatMobilizations(taskData.mobilizations),
       inquiries: this.formatInquiries(taskData.inquiries),
@@ -123,7 +123,7 @@ export class FestivalTaskBuilder<T extends FestivalTaskWithoutConflicts> {
 
   private static formatCategorize(taskData: DatabaseFestivalTask) {
     if (taskData.status !== READY_TO_ASSIGN) return {};
-    return { category: taskData.category, topPriority: taskData.topPriority };
+    return { category: taskData.category!, topPriority: taskData.topPriority! };
   }
 
   private static formatMobilizations(mobilizations: DatabaseMobilization[]) {
@@ -166,7 +166,7 @@ export class FestivalTaskBuilder<T extends FestivalTaskWithoutConflicts> {
       action: event.event,
       by: event.instigator,
       at: event.at,
-      description: event.context,
+      description: event.context!,
     }));
   }
 

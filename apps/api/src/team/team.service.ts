@@ -5,16 +5,17 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { JoinTeams, LeaveTeam } from "@overbookd/access-manager";
-import { VALIDATE_FA, VALIDATE_FT } from "@overbookd/permission";
+import { Permission, VALIDATE_FA, VALIDATE_FT } from "@overbookd/permission";
 import { SlugifyService } from "@overbookd/slugify";
 import { Team } from "@overbookd/team";
 import { ADMIN } from "@overbookd/team-code";
 import { toStandAloneUser } from "@overbookd/user";
-import { PrismaService } from "../../src/prisma.service";
+import { existing } from "../common/query/existing";
 import {
-  SELECT_TEAM_CODES,
-  SELECT_USER_IDENTIFIER,
+  selectUserIdentifier,
+  selectUserWithTeamCodes,
 } from "../common/query/user.query";
+import { PrismaService } from "../prisma.service";
 
 export type UpdateTeamForm = {
   name?: string;
@@ -33,40 +34,37 @@ export class TeamService {
   ) {}
 
   async findAll(): Promise<Team[]> {
-    return this.prisma.team.findMany({ orderBy: { name: "asc" } });
+    return this.prisma.orm.Team.orderBy(({ name }) => name.asc()).all();
   }
 
   async findFaReviewers(): Promise<Team[]> {
-    return this.prisma.team.findMany({
-      where: { permissions: { some: { permissionName: VALIDATE_FA } } },
-    });
+    return this.findTeamsAbleTo(VALIDATE_FA);
   }
 
   async findFtReviewers(): Promise<Team[]> {
-    return this.prisma.team.findMany({
-      where: { permissions: { some: { permissionName: VALIDATE_FT } } },
-    });
+    return this.findTeamsAbleTo(VALIDATE_FT);
+  }
+
+  private async findTeamsAbleTo(permissionName: Permission): Promise<Team[]> {
+    return this.prisma.orm.Team.where(({ permissions }) =>
+      permissions.some({ permissionName }),
+    ).all();
   }
 
   async createTeam(payload: Team): Promise<Team> {
     const code = SlugifyService.apply(payload.code ?? payload.name);
-    return this.prisma.team.create({
-      data: { ...payload, code },
-    });
+    return this.prisma.orm.Team.create({ ...payload, code });
   }
 
   async updateTeam(code: string, payload: UpdateTeamForm): Promise<Team> {
-    return this.prisma.team.update({
-      where: { code },
-      data: payload,
-    });
+    return existing(this.prisma.orm.Team.where({ code }).updateFirst(payload));
   }
 
   async deleteTeam(code: string): Promise<void> {
     if (code === ADMIN) {
       throw new UnauthorizedException("Touche pas à l'équipe admin !");
     }
-    await this.prisma.team.delete({ where: { code } });
+    await existing(this.prisma.orm.Team.where({ code }).deleteFirst());
   }
 
   user(userId: number) {
@@ -84,24 +82,18 @@ export class TeamService {
   }
 
   private async generateMember(userId: number) {
-    const member = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: SELECT_USER_IDENTIFIER,
-    });
+    const member = await this.prisma.orm.User.with(selectUserIdentifier)
+      .where({ id: userId })
+      .first();
     if (member === null) throw new NotFoundException("Utilisateur inconnu");
 
     return toStandAloneUser(member);
   }
 
   private async listTeamsFor(userId: number) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: SELECT_TEAM_CODES,
-    });
-    return user.teams.map((t) => t.teamCode);
-  }
-
-  static buildIsMemberOfCondition(teamCodes: string[]) {
-    return { some: { team: { code: { in: teamCodes } } } };
+    const user = await this.prisma.orm.User.with(selectUserWithTeamCodes)
+      .where({ id: userId })
+      .first();
+    return user!.teams.map((t) => t.teamCode);
   }
 }

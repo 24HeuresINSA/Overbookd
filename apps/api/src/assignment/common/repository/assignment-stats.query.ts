@@ -1,13 +1,14 @@
 import { Category } from "@overbookd/festival-event-constants";
 import { IProvidePeriod } from "@overbookd/time";
-import { SELECT_PERIOD } from "../../../common/query/period.query";
+import { PERIOD } from "../../../common/query/period.query";
+import { orm, required } from "../../../orm";
 
 export type DatabaseAssignmentWithTaskCategory = IProvidePeriod & {
-  festivalTask: { category: Category };
+  festivalTask: { category: Category | null };
 };
 
 export type DatabaseVolunteerAssignmentStatWithAssignees = IProvidePeriod & {
-  festivalTask: { category: Category };
+  festivalTask: { category: Category | null };
   assignees: {
     personalData: {
       friends: { requestorId: number }[];
@@ -16,16 +17,26 @@ export type DatabaseVolunteerAssignmentStatWithAssignees = IProvidePeriod & {
   }[];
 };
 
-export const SELECT_ASSIGNEE_FOR_FRIEND_STATS = {
-  personalData: {
-    select: {
-      friends: { select: { requestorId: true } },
-      friendRequestors: { select: { friendId: true } },
-    },
-  },
-};
+export const selectPeriodAndTaskCategory = orm.Assignment.fragment(
+  (assignments) =>
+    assignments
+      .select(...PERIOD)
+      .include("festivalTask", (task) => required(task.select("category"))),
+);
 
-export const SELECT_PERIOD_AND_TASK_CATEGORY = {
-  ...SELECT_PERIOD,
-  festivalTask: { select: { category: true } },
-};
+export const selectAssignmentStats = orm.Assignment.fragment((assignments) =>
+  assignments
+    .with(selectPeriodAndTaskCategory)
+    .include("assignees", (assignees) =>
+      assignees.select("userId").include("personalData", (volunteer) =>
+        required(
+          volunteer
+            .select("id")
+            .include("friends", (friends) => friends.select("requestorId"))
+            .include("friendRequestors", (requestors) =>
+              requestors.select("friendId"),
+            ),
+        ),
+      ),
+    ),
+);

@@ -10,9 +10,10 @@ import {
   PeriodOrchestrator,
   PeriodWithError,
 } from "@overbookd/volunteer-availability";
-import { SELECT_PERIOD } from "../common/query/period.query";
-import { SELECT_USER_WITH_PROFILE_PICTURE } from "../common/query/user.query";
-import { Prisma } from "../generated/prisma/client";
+import { IsolationLevel } from "@prisma/orm-postgres/runtime";
+import { selectAvailabilities } from "../common/query/charisma.query";
+import { selectUserWithProfilePicture } from "../common/query/user.query";
+import { required } from "../orm";
 import { PrismaService } from "../prisma.service";
 import { CreateOverClicScoreRequestDto } from "./dto/create-overclic-score.request.dto";
 import { OverClicScoreResponseDto } from "./dto/overclic-score.response.dto";
@@ -48,30 +49,29 @@ export class VolunteerAvailabilityService {
   }
 
   async findUserAvailabilities(userId: number): Promise<IProvidePeriod[]> {
-    return this.prisma.volunteerAvailability.findMany({
-      where: { userId },
-      select: SELECT_PERIOD,
-    });
+    return this.prisma.orm.VolunteerAvailability.with(selectAvailabilities)
+      .where({ userId })
+      .all();
   }
 
   async saveOverClicScore(
     userId: number,
     score: CreateOverClicScoreRequestDto,
   ): Promise<OverClicScoreResponseDto[]> {
-    await this.prisma.overClicScore.create({
-      data: { ...score, userId },
-    });
+    await this.prisma.orm.OverClicScore.create({ ...score, userId });
     return this.findOverClicHighScores();
   }
 
   async findOverClicHighScores(): Promise<OverClicScoreResponseDto[]> {
-    return this.prisma.overClicScore.findMany({
-      orderBy: [{ score: "desc" }, { createdAt: "asc" }],
-      take: HIGH_SCORES_LIMIT,
-      include: {
-        user: { select: SELECT_USER_WITH_PROFILE_PICTURE },
-      },
-    });
+    return this.prisma.orm.OverClicScore.orderBy([
+      ({ score }) => score.desc(),
+      ({ createdAt }) => createdAt.asc(),
+    ])
+      .limit(HIGH_SCORES_LIMIT)
+      .include("user", (user) =>
+        required(user.with(selectUserWithProfilePicture)),
+      )
+      .all();
   }
 
   async addAvailabilitiesWithoutCheck(
@@ -96,34 +96,24 @@ export class VolunteerAvailabilityService {
     updatedAvailabilityPeriods: IProvidePeriod[],
     resetApplicationRejection: boolean = false,
   ) {
-    const deleteAvailabilities = this.prisma.volunteerAvailability.deleteMany({
-      where: { userId },
-    });
-    const createAvailabilities = this.prisma.volunteerAvailability.createMany({
-      data: updatedAvailabilityPeriods.map((period) => ({
-        start: period.start,
-        end: period.end,
-        userId,
-      })),
-    });
-    const resetRejection = resetApplicationRejection
-      ? [
-          this.prisma.membershipApplication.updateMany({
-            where: {
-              userId,
-              edition: Edition.current,
-              membership: VOLUNTEER,
-            },
-            data: { isRejected: false },
-          }),
-        ]
-      : [];
+    const availabilities = updatedAvailabilityPeriods.map(({ start, end }) => ({
+      start,
+      end,
+      userId,
+    }));
 
-    await this.prisma.$transaction(
-      [deleteAvailabilities, createAvailabilities, ...resetRejection],
-      {
-        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+    await this.prisma.transaction(
+      async (orm) => {
+        await orm.VolunteerAvailability.where({ userId }).deleteAndCount();
+        await orm.VolunteerAvailability.createAndCount(availabilities);
+        if (!resetApplicationRejection) return;
+        await orm.MembershipApplication.where({
+          userId,
+          edition: Edition.current,
+          membership: VOLUNTEER,
+        }).updateAndCount({ isRejected: false });
       },
+      { isolationLevel: IsolationLevel.Serializable },
     );
   }
 

@@ -5,11 +5,12 @@ import { PrismaService } from "../../../../prisma.service";
 @Injectable()
 export class PrismaCatalogTeams implements CatalogTeams {
   constructor(private readonly prismaService: PrismaService) {}
-  getTeam(code: string): Promise<CategoryOwner> {
-    if (!code) return Promise.resolve(undefined);
-    return this.prismaService.team.findUnique({
-      select: { name: true, code: true },
-      where: { code },
-    });
+
+  async getTeam(code: string): Promise<CategoryOwner | undefined> {
+    if (!code) return undefined;
+    const team = await this.prismaService.orm.Team.select("name", "code")
+      .where({ code })
+      .first();
+    return team ?? undefined;
   }
 }

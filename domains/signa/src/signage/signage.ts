@@ -15,5 +15,5 @@ export type Signage = {
   name: string;
   slug: string;
   type: SignageType;
-  image?: string;
+  image?: string | null;
 };

@@ -6,7 +6,8 @@ import {
 } from "@overbookd/registration";
 import { PERSONNE } from "@overbookd/team-code";
 import { toStandAloneUser } from "@overbookd/user";
-import { SELECT_USER_IDENTIFIER } from "../../../../common/query/user.query";
+import { and } from "@prisma/orm-postgres/orm-client";
+import { selectUserIdentifier } from "../../../../common/query/user.query";
 import { PrismaService } from "../../../../prisma.service";
 
 export class PrismaMemberships implements Memberships {
@@ -15,12 +16,12 @@ export class PrismaMemberships implements Memberships {
   join(teams: [JoinableTeam, typeof PERSONNE]) {
     return {
       as: async (candidates: CandidateToEnroll[]) => {
-        await this.prisma.userTeam.createMany({
-          data: candidates.flatMap((candidate) =>
+        await this.prisma.orm.UserTeam.createAndCount(
+          candidates.flatMap((candidate) =>
             teams.map((teamCode) => ({ userId: candidate.id, teamCode })),
           ),
-          skipDuplicates: true,
-        });
+          { onConflict: "skip" },
+        );
       },
     };
   }
@@ -29,12 +30,14 @@ export class PrismaMemberships implements Memberships {
     return {
       among: async (candidates: CandidateToEnroll[]) => {
         const candidateIds = candidates.map(({ id }) => id);
-        const teams = { some: { teamCode: team } };
 
-        const enrolledCandidates = await this.prisma.user.findMany({
-          where: { id: { in: candidateIds }, teams },
-          select: SELECT_USER_IDENTIFIER,
-        });
+        const enrolledCandidates = await this.prisma.orm.User.with(
+          selectUserIdentifier,
+        )
+          .where(({ id, teams }) =>
+            and(id.in(candidateIds), teams.some({ teamCode: team })),
+          )
+          .all();
         return enrolledCandidates.map(toStandAloneUser);
       },
     };

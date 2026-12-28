@@ -39,7 +39,7 @@ export class MobilizationSectionService {
     ]);
     const mobilization = { ...form, volunteers };
 
-    return this.prepare.addMobilization(id, mobilization, instigator);
+    return this.prepare.addMobilization(id, mobilization, instigator!);
   }
 
   async update(
@@ -48,7 +48,7 @@ export class MobilizationSectionService {
     mobilization: UpdateMobilization,
     user: RequestHydratedUser,
   ): Promise<FestivalTask> {
-    const instigator = await this.adherents.findOne(user.id);
+    const instigator = (await this.adherents.findOne(user.id))!;
     return this.prepare.updateMobilization(
       ftId,
       mobilizationId,
@@ -62,7 +62,7 @@ export class MobilizationSectionService {
     mobilizationId: Mobilization["id"],
     user: RequestHydratedUser,
   ): Promise<FestivalTask> {
-    const instigator = await this.adherents.findOne(user.id);
+    const instigator = (await this.adherents.findOne(user.id))!;
     return this.prepare.removeMobilization(id, mobilizationId, instigator);
   }
 
@@ -93,7 +93,7 @@ export class MobilizationSectionService {
     mobilizationId: Mobilization["id"],
     volunteerId: Volunteer["id"],
   ): Promise<FestivalTask> {
-    const adherent = await this.adherents.findOne(volunteerId);
+    const adherent = (await this.adherents.findOne(volunteerId))!;
     return this.prepare.addVolunteerToMobilization(
       ftId,
       mobilizationId,

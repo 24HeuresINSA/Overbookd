@@ -48,7 +48,7 @@ export class DashboardGear {
     return {
       name: gear.name,
       missing: Math.abs(stockDiscrepancy.quantity),
-      date: stockDiscrepancy.date,
+      date: start,
       stock: {
         inventory: details.inventory,
         borrows: details.borrows,

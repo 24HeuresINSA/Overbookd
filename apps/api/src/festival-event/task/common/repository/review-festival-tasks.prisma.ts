@@ -9,22 +9,20 @@ import {
   FestivalTaskBuilder,
   ReviewableBuilder,
 } from "./festival-task.builder";
-import {
-  FestivalTaskQueryBuilder,
-  SELECT_FESTIVAL_TASK,
-  buildFestivalTaskCondition,
-} from "./festival-task.query";
+import { findFestivalTask } from "./festival-task.query";
+import { FestivalTaskWriter } from "./festival-task.writer";
 
 export class PrismaFestivalTasksForReview implements FestivalTasksForReview {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly writer: FestivalTaskWriter;
+
+  constructor(private readonly prisma: PrismaService) {
+    this.writer = new FestivalTaskWriter(prisma);
+  }
 
   async findById(
     id: FestivalTask["id"],
   ): Promise<ReviewableWithoutConflicts | null> {
-    const task = await this.prisma.festivalTask.findUnique({
-      where: buildFestivalTaskCondition(id),
-      select: SELECT_FESTIVAL_TASK,
-    });
+    const task = await findFestivalTask(this.prisma.orm, id);
     if (!task) return null;
     const withConflicts = FestivalTaskBuilder.fromDatabase(task).festivalTask;
     if (isDraft(withConflicts)) return null;
@@ -32,11 +30,7 @@ export class PrismaFestivalTasksForReview implements FestivalTasksForReview {
   }
 
   async save<T extends ReviewableWithoutConflicts>(task: T): Promise<T> {
-    const updated = await this.prisma.festivalTask.update({
-      where: buildFestivalTaskCondition(task.id),
-      select: SELECT_FESTIVAL_TASK,
-      data: FestivalTaskQueryBuilder.update(task),
-    });
+    const updated = await this.writer.update(task);
     return ReviewableBuilder.fromDatabase(updated).festivalTask as T;
   }
 }

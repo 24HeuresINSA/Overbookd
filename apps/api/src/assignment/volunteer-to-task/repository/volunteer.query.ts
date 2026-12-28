@@ -1,48 +1,49 @@
 import { IProvidePeriod } from "@overbookd/time";
-import { SELECT_PERIOD } from "../../../common/query/period.query";
-import { SELECT_USER_IDENTIFIER } from "../../../common/query/user.query";
-import { IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER } from "../../../user/user.query";
+import { selectUserIdentifier } from "../../../common/query/user.query";
+import { orm, required } from "../../../orm";
+import { selectAssignedPeriod } from "../../common/repository/assignment.query";
 import {
   DatabaseFriendCount,
-  SELECT_USER_FRIENDS_FOR_COUNT,
+  hasActiveFriend,
+  hasActiveRequestor,
+  selectFriendForCount,
+  selectRequestorForCount,
 } from "../../common/repository/friend.query";
 import {
   DatabaseVolunteer,
-  SELECT_VOLUNTEER,
+  selectVolunteer,
 } from "../../common/repository/volunteer.query";
 
-const SELECT_ASSIGNMENTS = {
-  assigned: { select: { assignment: { select: SELECT_PERIOD } } },
-};
-
-export const SELECT_VOLUNTEER_WITH_ASSIGNMENTS = {
-  ...SELECT_VOLUNTEER,
-  ...SELECT_ASSIGNMENTS,
-  ...SELECT_USER_FRIENDS_FOR_COUNT,
-};
+export const selectVolunteerWithAssignments = orm.User.fragment((users) =>
+  users
+    .with(selectVolunteer)
+    .include("assigned", selectAssignedPeriod)
+    .include("friends", selectRequestorForCount)
+    .include("friendRequestors", selectFriendForCount),
+);
 
 export type DatabaseAssigneeWithAssignments = DatabaseVolunteer &
   DatabaseFriendCount & {
     assigned: { assignment: IProvidePeriod }[];
   };
 
-export const SELECT_VOLUNTEER_ASSIGNMENT_FRIENDS = {
-  friends: {
-    select: {
-      requestor: {
-        select: { id: true, ...SELECT_USER_IDENTIFIER },
-      },
-    },
-    where: {
-      requestor: IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER,
-    },
-  },
-  friendRequestors: {
-    select: {
-      friend: { select: { id: true, ...SELECT_USER_IDENTIFIER } },
-    },
-    where: {
-      friend: IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER,
-    },
-  },
-};
+export const selectAssignmentFriends = orm.User.fragment((users) =>
+  users
+    .select("id")
+    .include("friends", (friends) =>
+      friends
+        .select("requestorId")
+        .where(hasActiveRequestor)
+        .include("requestor", (requestor) =>
+          required(requestor.with(selectUserIdentifier)),
+        ),
+    )
+    .include("friendRequestors", (requestors) =>
+      requestors
+        .select("friendId")
+        .where(hasActiveFriend)
+        .include("friend", (friend) =>
+          required(friend.with(selectUserIdentifier)),
+        ),
+    ),
+);

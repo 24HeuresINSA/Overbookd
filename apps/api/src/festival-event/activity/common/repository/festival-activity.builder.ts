@@ -39,17 +39,26 @@ import {
   SECU,
   SIGNA,
 } from "@overbookd/team-code";
+import { DatabaseList, toList } from "../../../../common/query/list";
 
 type DatabaseReview = {
   team: Reviewer<"FA">;
   status: ReviewStatus<"FA">;
 };
 
-type DatabaseGeneral = Omit<FestivalActivity["general"], "timeWindows"> & {
+type DatabaseGeneral = Omit<
+  FestivalActivity["general"],
+  "timeWindows" | "categories"
+> & {
+  categories: DatabaseList;
   generalTimeWindows: FestivalActivity["general"]["timeWindows"];
 };
 
-type DatabaseInCharge = Omit<FestivalActivity["inCharge"], "team"> & {
+type DatabaseInCharge = Omit<
+  FestivalActivity["inCharge"],
+  "team" | "adherent"
+> & {
+  adherent: FestivalActivity["inCharge"]["adherent"] | null;
   teamCode: FestivalActivity["inCharge"]["team"];
 };
 
@@ -59,7 +68,7 @@ type DatabaseInquiryRequest = {
   drive: string | null;
   catalogItem: {
     name: InquiryRequest["name"];
-    category: { owner: { code: string } };
+    category: { owner: { code: string } | null } | null;
   };
 };
 
@@ -81,7 +90,7 @@ type DatabaseKeyEvent = {
   event: KeyEvent["action"];
   at: KeyEvent["at"];
   instigator: KeyEvent["by"];
-  context: KeyEvent["description"];
+  context: KeyEvent["description"] | null;
 };
 
 type DatabaseFestivalActivity = DatabaseGeneral &
@@ -133,7 +142,7 @@ export class FestivalActivityBuilder<T extends FestivalActivity> {
       general: {
         name: activityData.name,
         description: activityData.description,
-        categories: activityData.categories,
+        categories: toList(activityData.categories),
         toPublish: activityData.toPublish,
         isFlagship: activityData.isFlagship,
         photoLink: activityData.photoLink,
@@ -141,7 +150,7 @@ export class FestivalActivityBuilder<T extends FestivalActivity> {
       },
       inCharge: {
         team: activityData.teamCode,
-        adherent: activityData.adherent,
+        adherent: activityData.adherent!,
         contractors: activityData.contractors,
       },
       signa: {
@@ -177,15 +186,15 @@ export class FestivalActivityBuilder<T extends FestivalActivity> {
 
   private static formatInquiry(activity: DatabaseFestivalActivity) {
     const gears = activity.inquiries
-      .filter((req) => req.catalogItem.category.owner.code === LOG_MATOS)
+      .filter((request) => isOwnedBy(request, LOG_MATOS))
       .map(this.formatInquiryRequest);
 
     const barriers = activity.inquiries
-      .filter((req) => req.catalogItem.category.owner.code === BARRIERES)
+      .filter((request) => isOwnedBy(request, BARRIERES))
       .map(this.formatInquiryRequest);
 
     const electricity = activity.inquiries
-      .filter((req) => req.catalogItem.category.owner.code === LOG_ELEC)
+      .filter((request) => isOwnedBy(request, LOG_ELEC))
       .map(this.formatInquiryRequest);
 
     return {
@@ -338,6 +347,13 @@ export class DraftBuilder
   get festivalActivity() {
     return this.activity;
   }
+}
+
+function isOwnedBy(
+  { catalogItem }: DatabaseInquiryRequest,
+  team: string,
+): boolean {
+  return catalogItem.category!.owner!.code === team;
 }
 
 function getDefaultContext(action: KeyEvent["action"]): string {

@@ -33,7 +33,7 @@ export class FestivalActivityOverviewService {
   }
 
   async create(name: string, authorId: number): Promise<FestivalActivityDraft> {
-    const author = await this.adherents.find(authorId);
+    const author = (await this.adherents.find(authorId))!;
     const activity = await this.creation.create({
       author,
       name,

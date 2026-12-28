@@ -21,7 +21,7 @@ export class InChargeSectionService {
     inCharge: PrepareInChargeForm,
   ): Promise<FestivalActivity> {
     const adherent = inCharge.adherentId
-      ? { adherent: await this.adherents.find(inCharge.adherentId) }
+      ? { adherent: (await this.adherents.find(inCharge.adherentId))! }
       : {};
 
     return this.prepare.updateInChargeSection(id, {

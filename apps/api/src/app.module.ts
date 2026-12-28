@@ -40,15 +40,15 @@ import { VolunteerAvailabilityModule } from "./volunteer-availability/volunteer-
 @Module({
   imports: [
     ZitadelAuthModule.forRoot({
-      authority: process.env.ZITADEL_BASE_URL,
+      authority: process.env.ZITADEL_BASE_URL!,
       authorization: {
         type: "jwt-profile",
         profile: {
           type: "application",
-          keyId: process.env.ZITADEL_KEY_ID,
-          key: process.env.ZITADEL_KEY,
-          appId: process.env.ZITADEL_APP_ID,
-          clientId: process.env.ZITADEL_CLIENT_ID,
+          keyId: process.env.ZITADEL_KEY_ID!,
+          key: process.env.ZITADEL_KEY!,
+          appId: process.env.ZITADEL_APP_ID!,
+          clientId: process.env.ZITADEL_CLIENT_ID!,
         },
       },
     }),

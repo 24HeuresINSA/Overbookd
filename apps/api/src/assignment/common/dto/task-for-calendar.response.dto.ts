@@ -20,10 +20,10 @@ export class TaskForCalendarResponseDto implements TaskForCalendar {
   @ApiProperty({})
   contacts: TaskForCalendar["contacts"];
 
-  @ApiProperty({})
+  @ApiProperty({ type: String })
   globalInstruction: TaskForCalendar["globalInstruction"];
 
-  @ApiProperty({})
+  @ApiProperty({ type: String })
   inChargeInstruction: TaskForCalendar["inChargeInstruction"];
 
   @ApiProperty({})

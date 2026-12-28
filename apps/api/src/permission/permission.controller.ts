@@ -43,7 +43,7 @@ export class PermissionController {
     isArray: true,
   })
   async getPermissions(): Promise<PermissionResponseDto[]> {
-    return this.permissionService.permission({ orderBy: { name: "asc" } });
+    return this.permissionService.findAll();
   }
 
   @Post()

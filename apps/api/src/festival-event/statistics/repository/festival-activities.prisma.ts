@@ -19,9 +19,12 @@ export class PrismaFestivalActivityStatistics<
   constructor(private readonly prisma: PrismaService) {}
 
   async byTeams(): Promise<Statistics<T>[]> {
-    const statusStatistics = await this.prisma.festivalActivity.groupBy(
-      FestivalEventStatisticsBuilder.groupByTeamAndStatus,
-    );
+    const statusStatistics = await this.prisma.orm.FestivalActivity.where(
+      IS_NOT_DELETED,
+    )
+      .groupBy("teamCode", "status")
+      .orderBy(({ teamCode }) => teamCode.asc())
+      .aggregate((events) => ({ count: events.count() }));
 
     return FestivalEventStatisticsBuilder.generateStatistics(
       INIT_STATUS_STATISTICS,
@@ -29,13 +32,12 @@ export class PrismaFestivalActivityStatistics<
     );
   }
 
-  countRefusalsByUser(adherentId: number): Promise<number> {
-    return this.prisma.festivalActivity.count({
-      where: {
-        ...IS_NOT_DELETED,
-        status: REFUSED,
-        adherentId,
-      },
-    });
+  async countRefusalsByUser(adherentId: number): Promise<number> {
+    const { refusals } = await this.prisma.orm.FestivalActivity.where({
+      ...IS_NOT_DELETED,
+      status: REFUSED,
+      adherentId,
+    }).aggregate((events) => ({ refusals: events.count() }));
+    return refusals;
   }
 }

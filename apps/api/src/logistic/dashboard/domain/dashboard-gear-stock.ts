@@ -45,7 +45,7 @@ export class DashboardGearStock {
     borrows: DatabaseDashboardGear["borrows"],
     date: Date,
   ): GearBorrow[] {
-    return borrows.reduce((borrows, { borrow, quantity }) => {
+    return borrows.reduce<GearBorrow[]>((borrows, { borrow, quantity }) => {
       const isStartingAt = +borrow.availableOn === +date;
 
       if (!isStartingAt) return borrows;

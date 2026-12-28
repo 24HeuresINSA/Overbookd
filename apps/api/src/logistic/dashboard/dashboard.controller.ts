@@ -94,7 +94,7 @@ export class DashboardController {
     @Res() response: Response,
   ) {
     try {
-      response.setHeader("content-type", request.headers.accept);
+      response.setHeader("content-type", request.headers.accept!);
       const csv = await this.dashboardService.getRequirementsInCsv();
       response.send(csv);
       return;

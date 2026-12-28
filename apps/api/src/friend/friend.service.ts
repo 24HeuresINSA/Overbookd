@@ -2,23 +2,33 @@ import { ForbiddenException, Injectable } from "@nestjs/common";
 import { MANAGE_USERS } from "@overbookd/permission";
 import { CAMION, FEN, VOITURE } from "@overbookd/team-code";
 import { Friend, UserWithProfilePicture, UserWithTeams } from "@overbookd/user";
-import { PrismaService } from "../../src/prisma.service";
+import { and } from "@prisma/orm-postgres/orm-client";
 import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
+import { existing } from "../common/query/existing";
 import {
-  SELECT_TEAM_CODES,
-  SELECT_USER_WITH_PROFILE_PICTURE,
-  SELECT_USER_WITH_TEAM_CODES,
+  selectTeamCode,
+  selectUserWithTeamCodes,
+  USER_WITH_PROFILE_PICTURE,
 } from "../common/query/user.query";
-import { IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER } from "../user/user.query";
+import { orm, required } from "../orm";
+import { PrismaService } from "../prisma.service";
+import { isCurrentEditionCandidateOrVolunteer } from "../user/user.query";
 
 type DatabaseFriend = UserWithProfilePicture & {
   teams: { teamCode: string }[];
 };
 
-const SELECT_FRIEND = {
-  ...SELECT_USER_WITH_PROFILE_PICTURE,
-  ...SELECT_TEAM_CODES,
-};
+const selectFriend = orm.Friend.fragment((friends) =>
+  friends
+    .select("friendId")
+    .include("friend", (friend) =>
+      required(
+        friend
+          .select(...USER_WITH_PROFILE_PICTURE)
+          .include("teams", selectTeamCode),
+      ),
+    ),
+);
 
 @Injectable()
 export class FriendService {
@@ -31,16 +41,15 @@ export class FriendService {
     FriendService.checkCanViewFriendsOf(id, author);
     const nonFriendableTeams = [FEN, VOITURE, CAMION];
 
-    const friends = await this.prisma.user.findMany({
-      select: SELECT_USER_WITH_TEAM_CODES,
-      where: {
-        teams: {
-          none: { team: { code: { in: nonFriendableTeams } } },
-        },
-        friends: { none: { requestorId: id } },
-        ...IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER,
-      },
-    });
+    const friends = await this.prisma.orm.User.with(selectUserWithTeamCodes)
+      .where((user) =>
+        and(
+          user.teams.none(({ teamCode }) => teamCode.in(nonFriendableTeams)),
+          user.friends.none({ requestorId: id }),
+          isCurrentEditionCandidateOrVolunteer(user),
+        ),
+      )
+      .all();
     return friends.map(FriendService.formatToFriend);
   }
 
@@ -49,36 +58,37 @@ export class FriendService {
     author: RequestHydratedUser,
   ): Promise<Friend[]> {
     FriendService.checkCanViewFriendsOf(id, author);
-    const friends = await this.prisma.friend.findMany({
-      where: {
-        requestor: { id, ...IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER },
-      },
-      select: { friend: { select: SELECT_FRIEND } },
-    });
+    const friends = await this.prisma.orm.Friend.with(selectFriend)
+      .where({ requestorId: id })
+      .where(({ requestor }) =>
+        requestor.some(isCurrentEditionCandidateOrVolunteer),
+      )
+      .all();
     return friends.map(({ friend }) => FriendService.formatToFriend(friend));
   }
 
   async create(requestorId: number, friendId: number): Promise<Friend> {
-    const isAlreadyFriend = await this.prisma.friend.findFirst({
-      where: { requestorId, friendId },
-    });
+    const isAlreadyFriend = await this.prisma.orm.Friend.where({
+      requestorId,
+      friendId,
+    }).first();
     if (isAlreadyFriend) {
       throw new ForbiddenException(
         "Cette personne fait déjà partie des ami·e·s",
       );
     }
 
-    const { friend } = await this.prisma.friend.create({
-      data: { requestorId, friendId },
-      select: { friend: { select: SELECT_FRIEND } },
+    const { friend } = await this.prisma.orm.Friend.with(selectFriend).create({
+      requestorId,
+      friendId,
     });
     return FriendService.formatToFriend(friend);
   }
 
   async delete(requestorId: number, friendId: number): Promise<void> {
-    await this.prisma.friend.delete({
-      where: { requestorId_friendId: { requestorId, friendId } },
-    });
+    await existing(
+      this.prisma.orm.Friend.where({ requestorId, friendId }).deleteFirst(),
+    );
   }
 
   private static checkCanViewFriendsOf(

@@ -37,7 +37,7 @@ export class RequestHydratedUser {
   readonly birthDate?: Date;
   readonly profilePicture?: string;
   readonly zitadelRoles: OverbookdOidcRole[];
-  readonly id?: number;
+  readonly id: number;
   readonly teams?: string[];
   readonly permissions?: Permission[];
 
@@ -68,7 +68,7 @@ export class RequestHydratedUser {
       phoneNumber:
         user.phone_number && isMobilePhoneNumberValid(user.phone_number)
           ? user.phone_number
-          : undefined,
+          : undefined!,
       zitadelRoles: userRoles,
       profilePicture: user.picture ?? undefined,
       birthDate: Number.isNaN(birthDate.getTime()) ? undefined : birthDate,
@@ -81,10 +81,10 @@ export class RequestHydratedUser {
   }
 
   can(permission: Permission): boolean {
-    return this.isAdmin || this.permissions?.includes(permission);
+    return this.isAdmin || (this.permissions?.includes(permission) ?? false);
   }
 
   isMemberOf(team: string): boolean {
-    return this.isAdmin || this.teams?.includes(team);
+    return this.isAdmin || (this.teams?.includes(team) ?? false);
   }
 }

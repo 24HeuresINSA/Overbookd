@@ -5,10 +5,10 @@ export type Volunteer = {
   id: number;
   firstName: string;
   lastName: string;
-  nickname?: string;
+  nickname?: string | null;
   charisma: number;
-  comment?: string;
-  note?: string;
+  comment?: string | null;
+  note?: string | null;
   teams: string[];
   birthDate: Date;
   assignmentPreference: AssignmentPreferenceType;

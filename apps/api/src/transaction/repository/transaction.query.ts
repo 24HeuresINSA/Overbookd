@@ -1,30 +1,24 @@
-import { HAVE_PERSONAL_ACCOUNT } from "@overbookd/permission";
-import { SELECT_USER_IDENTIFIER } from "../../common/query/user.query";
+import { selectUserIdentifier } from "../../common/query/user.query";
+import { orm } from "../../orm";
 
-export const SELECT_BASE_TRANSACTION = {
-  type: true,
-  amount: true,
-  context: true,
-  createdAt: true,
-};
+export const BASE_TRANSACTION = [
+  "type",
+  "amount",
+  "context",
+  "createdAt",
+] as const;
 
-export const SELECT_COMPLETE_TRANSACTION = {
-  id: true,
-  ...SELECT_BASE_TRANSACTION,
-  payor: { select: SELECT_USER_IDENTIFIER },
-  payee: { select: SELECT_USER_IDENTIFIER },
-};
+export const selectTransactionWithPayee = orm.Transaction.fragment(
+  (transactions) =>
+    transactions
+      .select(...BASE_TRANSACTION)
+      .include("payee", selectUserIdentifier),
+);
 
-export const CAN_HAVE_PERSONAL_ACCOUNT = {
-  teams: {
-    some: {
-      team: {
-        permissions: {
-          some: {
-            permissionName: HAVE_PERSONAL_ACCOUNT,
-          },
-        },
-      },
-    },
-  },
-};
+export const selectTransactionWithParticipants = orm.Transaction.fragment(
+  (transactions) =>
+    transactions
+      .select("id", ...BASE_TRANSACTION)
+      .include("payor", selectUserIdentifier)
+      .include("payee", selectUserIdentifier),
+);

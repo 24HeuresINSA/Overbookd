@@ -8,7 +8,7 @@ export type TaskIdentifier = {
 
 export type TaskCategorized = TaskIdentifier & {
   topPriority: boolean;
-  category?: Category;
+  category?: Category | null;
   inChargeTeam: string;
 };
 

@@ -2,19 +2,16 @@ import type { TeamGranting, TeamsGranting } from "@overbookd/access-manager";
 import { isPermission } from "@overbookd/permission";
 import { PrismaService } from "../../prisma.service";
 
-const SELECT_TEAM = {
-  code: true,
-  permissions: { select: { permissionName: true } },
-};
-
 export class PrismaTeamsGranting implements TeamsGranting {
   constructor(private prisma: PrismaService) {}
 
   async find(code: TeamGranting["code"]): Promise<TeamGranting | undefined> {
-    const team = await this.prisma.team.findUnique({
-      where: { code },
-      select: SELECT_TEAM,
-    });
+    const team = await this.prisma.orm.Team.select("code")
+      .where({ code })
+      .include("permissions", (permissions) =>
+        permissions.select("permissionName"),
+      )
+      .first();
     if (!team) return undefined;
     const permissions = retrievePermissions(team);
     return { ...team, permissions };
@@ -25,9 +22,8 @@ export class PrismaTeamsGranting implements TeamsGranting {
       permissionName: permission,
       teamCode: team.code,
     }));
-    await this.prisma.teamPermission.createMany({
-      data: permissionTeamTuples,
-      skipDuplicates: true,
+    await this.prisma.orm.TeamPermission.createAndCount(permissionTeamTuples, {
+      onConflict: "skip",
     });
     return team;
   }

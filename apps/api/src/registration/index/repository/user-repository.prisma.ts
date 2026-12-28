@@ -4,27 +4,26 @@ import {
   isRegistrationTeamCode,
 } from "@overbookd/registration";
 import { UserName } from "@overbookd/user";
-import { SELECT_USER_NAME } from "../../../common/query/user.query";
+import { existing } from "../../../common/query/existing";
+import { USER_NAME } from "../../../common/query/user.query";
+import { orm } from "../../../orm";
 import { PrismaService } from "../../../prisma.service";
 import { extractTeamCodes } from "../../../team/team.utils";
 import { DatabaseTeamCode } from "../../../user/user.model";
-import { SELECT_USER_TEAMS } from "../../../user/user.query";
+import { selectTeamWithCode } from "../../../user/user.query";
 import { UserForRegistrationRepository } from "../registration.service";
 
-const SELECT_USER = {
-  ...SELECT_USER_NAME,
-  ...SELECT_USER_TEAMS,
-  email: true,
-  phoneNumber: true,
-  birthDate: true,
-  comment: true,
-};
+const selectUser = orm.User.fragment((users) =>
+  users
+    .select(...USER_NAME, "email", "phoneNumber", "birthDate", "comment")
+    .include("teams", selectTeamWithCode),
+);
 
 type DatabaseUser = UserName & {
   email: string;
   phoneNumber: string;
   birthDate: Date;
-  comment?: string;
+  comment: string | null;
   teams: DatabaseTeamCode[];
 };
 
@@ -32,28 +31,25 @@ export class PrismaUserForRegistrationRepository implements UserForRegistrationR
   constructor(private readonly prisma: PrismaService) {}
 
   async getZitadelIdByEmail(email: string): Promise<string | null> {
-    const user = await this.prisma.user.findUnique({
-      where: { email },
-      select: { zitadelId: true },
-    });
+    const user = await this.prisma.orm.User.select("zitadelId")
+      .where({ email })
+      .first();
     return user?.zitadelId ?? null;
   }
 
   async getByEmail(email: string): Promise<RegistrationFormStepUser> {
-    const user = await this.prisma.user.findUnique({
-      where: { email },
-      select: SELECT_USER,
-    });
-    if (!user) return undefined;
+    const user = await this.prisma.orm.User.with(selectUser)
+      .where({ email })
+      .first();
+    if (!user) return undefined!;
     return this.formatUser(user);
   }
 
   async getById(id: number): Promise<RegistrationFormStepUser> {
-    const user = await this.prisma.user.findUnique({
-      where: { id },
-      select: SELECT_USER,
-    });
-    if (!user) return undefined;
+    const user = await this.prisma.orm.User.with(selectUser)
+      .where({ id })
+      .first();
+    if (!user) return undefined!;
     return this.formatUser(user);
   }
 
@@ -61,10 +57,9 @@ export class PrismaUserForRegistrationRepository implements UserForRegistrationR
     email: string,
     zitadelId: string,
   ): Promise<void> {
-    await this.prisma.user.update({
-      where: { email },
-      data: { zitadelId },
-    });
+    await existing(
+      this.prisma.orm.User.where({ email }).updateFirst({ zitadelId }),
+    );
   }
 
   private formatUser(user: DatabaseUser): RegistrationFormStepUser {
@@ -72,10 +67,10 @@ export class PrismaUserForRegistrationRepository implements UserForRegistrationR
     return {
       firstName: user.firstName,
       lastName: user.lastName,
-      nickname: user.nickname,
+      nickname: user.nickname!,
       email: user.email,
       birthDate: user.birthDate,
-      comment: user.comment,
+      comment: user.comment!,
       mobilePhone: user.phoneNumber,
       teams: teamCodes.filter(isRegistrationTeamCode) as RegistrationTeams,
     };

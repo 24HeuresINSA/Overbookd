@@ -25,7 +25,7 @@ export function splitTextWithEmojis(text: string, font: string): Content {
   let lastIndex = 0;
   const regex = new RegExp(EMOJI_REGEX);
 
-  let match: RegExpExecArray;
+  let match: RegExpExecArray | null;
   while ((match = regex.exec(text)) !== null) {
     const [emoji] = match;
     const index = match.index;

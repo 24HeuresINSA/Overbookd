@@ -16,9 +16,9 @@ import {
 import { SlugifyService } from "@overbookd/slugify";
 import { Team } from "@overbookd/team";
 import { CULTURE, HUMAIN, LOG_MATOS } from "@overbookd/team-code";
-import { Duration, OverDate } from "@overbookd/time";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../src/generated/prisma/client";
+import { Duration, IProvidePeriod, OverDate } from "@overbookd/time";
+import { createEach } from "../src/common/query/create-each";
+import { createDatabase, JsonValue } from "../src/orm";
 import { categoriesAndGears } from "./seeders/gears";
 import { permissions } from "./seeders/permissions";
 import { defaultGeoLocation, signaLocations } from "./seeders/signa-locations";
@@ -30,13 +30,15 @@ const url = process.env.DATABASE_URL;
 if (!url) {
   throw new Error("DATABASE_URL is not defined");
 }
-const adapter = new PrismaPg({ connectionString: url });
-const prisma = new PrismaClient({ adapter });
+const database = createDatabase(url);
+const orm = database.orm.public;
+
+type CharismaPeriod = IProvidePeriod & { name: string; charisma: number };
 
 async function insertOrUpdateCategory(
   name: string,
   teams: Team[],
-  parent?: { id: number; path: string; ownerCode: string },
+  parent?: { id: number; path: string; ownerCode: string | null },
 ) {
   const parentId = parent?.id;
   const path = parent
@@ -47,34 +49,81 @@ async function insertOrUpdateCategory(
     : teams.find((team) => team.code === name.toLocaleLowerCase());
   const ownerPart = owner ? { ownerCode: owner.code } : {};
   const category = { name, path, parent: parentId, ...ownerPart };
-  return prisma.catalogCategory.upsert({
+  return orm.CatalogCategory.upsert({
     create: category,
     update: category,
-    where: { path },
+    conflictOn: ["path"],
   });
 }
 
 function insertOrUpdateGear(name: string, categoryId: number) {
   const slug = SlugifyService.apply(name);
   const gear = { name, slug, categoryId };
-  return prisma.catalogGear.upsert({
+  return orm.CatalogGear.upsert({
     create: gear,
     update: gear,
-    where: { slug },
+    conflictOn: ["slug"],
+  });
+}
+
+function insertOrUpdateUser(name: string, teams: { teamCode: string }[]) {
+  const email = `${name}@24h.me`;
+  const userName = { firstName: name, lastName: name };
+
+  return database.transaction(async ({ orm: { public: orm } }) => {
+    const updatedUser = await orm.User.where({ email }).updateFirst(userName);
+    if (updatedUser) return updatedUser;
+
+    return orm.User.create({
+      ...userName,
+      email,
+      nickname: null,
+      birthDate: new Date(1990, 1, 1),
+      phoneNumber: "+33612345678",
+      teams: (userTeams) => createEach(userTeams, teams),
+    });
+  });
+}
+
+function insertOrUpdatePermission({
+  teams,
+  ...permission
+}: (typeof permissions)[number]) {
+  return database.transaction(async ({ orm: { public: orm } }) => {
+    const savedPermission = await orm.Permission.upsert({
+      create: permission,
+      update: permission,
+      conflictOn: ["name"],
+    });
+    await orm.TeamPermission.createAndCount(
+      teams.map((teamCode) => ({
+        teamCode,
+        permissionName: savedPermission.name,
+      })),
+    );
+    return savedPermission;
+  });
+}
+
+function insertOrUpdateConfiguration({ key, value }: Configuration) {
+  const configuration = { key, value: value as JsonValue };
+  return orm.Configuration.upsert({
+    create: configuration,
+    update: configuration,
   });
 }
 
 async function main() {
   await Promise.all(
     teams.map((team) =>
-      prisma.team.upsert({
-        where: { name: team.name },
-        update: team,
+      orm.Team.upsert({
         create: team,
+        update: team,
+        conflictOn: ["name"],
       }),
     ),
   );
-  const databaseTeams = await prisma.team.findMany();
+  const databaseTeams = await orm.Team.all();
 
   console.log(`\n${databaseTeams.length} teams inserted 👥`);
 
@@ -88,30 +137,7 @@ async function main() {
         .filter((team) => teamNames.split(",").includes(team.code))
         .map((team) => ({ teamCode: team.code }));
 
-      const email = `${user}@24h.me`;
-
-      const userCreateData = {
-        email,
-        firstName: user,
-        lastName: user,
-        nickname: null,
-        birthDate: new Date(1990, 1, 1),
-        phoneNumber: "+33612345678",
-        teams: {
-          create: teams,
-        },
-      };
-
-      const userUpdateData = {
-        firstName: user,
-        lastName: user,
-      };
-
-      await prisma.user.upsert({
-        where: { email },
-        update: userUpdateData,
-        create: userCreateData,
-      });
+      await insertOrUpdateUser(user, teams);
 
       console.log(
         "------------------------------------------------------------",
@@ -171,11 +197,7 @@ async function main() {
       const name = permission.name;
       console.log("----------------------------------------------------------");
       console.log(`Inserting ${name} as permission`);
-      return prisma.permission.upsert({
-        where: { name },
-        update: permission,
-        create: permission,
-      });
+      return insertOrUpdatePermission(permission);
     }),
   );
 
@@ -195,11 +217,7 @@ async function main() {
     key: EVENT_DATE_KEY,
     value: { start: eventDate.date.toISOString() },
   };
-  await prisma.configuration.upsert({
-    where: { key: EVENT_DATE_KEY },
-    update: eventDateConfig,
-    create: eventDateConfig,
-  });
+  await insertOrUpdateConfiguration(eventDateConfig);
 
   console.log("----------------------------------------------------------");
   console.log("Inserting orga week date");
@@ -208,11 +226,7 @@ async function main() {
     key: ORGA_WEEK_DATE_KEY,
     value: { start: orgaWeekDate.date.toISOString() },
   };
-  await prisma.configuration.upsert({
-    where: { key: ORGA_WEEK_DATE_KEY },
-    update: orgaWeekDateConfig,
-    create: orgaWeekDateConfig,
-  });
+  await insertOrUpdateConfiguration(orgaWeekDateConfig);
 
   console.log("----------------------------------------------------------");
   console.log("Inserting registration form config");
@@ -224,11 +238,7 @@ async function main() {
       staffDescription: defaultStaffCommitmentPresentation,
     },
   };
-  await prisma.configuration.upsert({
-    where: { key: REGISTRATION_FORM_KEY },
-    update: registrationFormConfig,
-    create: registrationFormConfig,
-  });
+  await insertOrUpdateConfiguration(registrationFormConfig);
 
   console.log("----------------------------------------------------------");
   console.log("Inserting useful links");
@@ -240,11 +250,7 @@ async function main() {
       helpline: "https://linktr.ee/cellule.ecoute",
     },
   };
-  await prisma.configuration.upsert({
-    where: { key: USEFUL_LINKS_KEY },
-    update: usefulLinksConfig,
-    create: usefulLinksConfig,
-  });
+  await insertOrUpdateConfiguration(usefulLinksConfig);
 
   console.log("----------------------------------------------------------");
   console.log("Inserting last edition festival event stats");
@@ -264,25 +270,19 @@ async function main() {
         ],
       },
     };
-  await prisma.configuration.upsert({
-    where: { key: LAST_EDITION_FESTIVAL_EVENT_STATS_KEY },
-    update: lastYearFestivalEventStatsConfig,
-    create: lastYearFestivalEventStatsConfig,
-  });
+  await insertOrUpdateConfiguration(lastYearFestivalEventStatsConfig);
 
   console.log("----------------------------------------------------------");
 
   const locations = await Promise.all(
     signaLocations.map(({ name }) =>
-      prisma.signaLocation.create({
-        data: { name, geoLocation: defaultGeoLocation },
-      }),
+      orm.SignaLocation.create({ name, geoLocation: defaultGeoLocation }),
     ),
   );
 
   console.log(`\n${locations.length} signa locations inserted ⛳`);
 
-  const charismaPeriodData = [];
+  const charismaPeriodData: CharismaPeriod[] = [];
   for (let i = 0; i < 3; i++) {
     for (let j = 0; j < 24; j += 2) {
       const start = eventDate
@@ -301,25 +301,21 @@ async function main() {
   }
 
   const charismaPeriods = await Promise.all(
-    charismaPeriodData.map((period) =>
-      prisma.charismaPeriod.create({ data: period }),
-    ),
+    charismaPeriodData.map((period) => orm.CharismaPeriod.create(period)),
   );
 
   console.log(`\n${charismaPeriods.length} charisma periods inserted 🎉`);
 
-  const savedSignages = await prisma.catalogSignage.createMany({
-    data: signages,
-  });
+  const savedSignages = await orm.CatalogSignage.createAndCount(signages);
 
-  console.log(`\n${savedSignages.count} signages inserted 📍`);
+  console.log(`\n${savedSignages} signages inserted 📍`);
 }
 main()
   .then(async () => {
-    await prisma.$disconnect();
+    await database.close();
   })
   .catch(async (e) => {
     console.error(e);
-    await prisma.$disconnect();
+    await database.close();
     process.exit(1);
   });

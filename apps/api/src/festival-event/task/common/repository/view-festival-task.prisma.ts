@@ -6,38 +6,30 @@ import {
 import { IS_NOT_DELETED } from "../../../../common/query/not-deleted.query";
 import { PrismaService } from "../../../../prisma.service";
 import { FestivalTaskBuilder } from "./festival-task.builder";
-import {
-  SELECT_FESTIVAL_TASK,
-  buildFestivalTaskCondition,
-} from "./festival-task.query";
+import { findFestivalTask, selectFestivalTask } from "./festival-task.query";
 
 export class PrismaViewFestivalTasks implements FestivalTasksForView {
   constructor(private readonly prisma: PrismaService) {}
 
   async all(): Promise<PreviewFestivalTask[]> {
-    const tasks = await this.prisma.festivalTask.findMany({
-      where: IS_NOT_DELETED,
-      select: SELECT_FESTIVAL_TASK,
-      orderBy: { id: "asc" },
-    });
+    const tasks = await this.prisma.orm.FestivalTask.with(selectFestivalTask)
+      .where(IS_NOT_DELETED)
+      .orderBy(({ id }) => id.asc())
+      .all();
     return tasks.map((task) => FestivalTaskBuilder.fromDatabase(task).preview);
   }
 
   async one(id: number): Promise<FestivalTaskWithoutConflicts | null> {
-    const task = await this.prisma.festivalTask.findUnique({
-      where: buildFestivalTaskCondition(id),
-      select: SELECT_FESTIVAL_TASK,
-    });
+    const task = await findFestivalTask(this.prisma.orm, id);
     if (!task) return null;
     return FestivalTaskBuilder.fromDatabase(task).festivalTask;
   }
 
   async byAdherentId(adherentId: number): Promise<PreviewFestivalTask[]> {
-    const tasks = await this.prisma.festivalTask.findMany({
-      where: { ...IS_NOT_DELETED, administratorId: adherentId },
-      select: SELECT_FESTIVAL_TASK,
-      orderBy: { id: "asc" },
-    });
+    const tasks = await this.prisma.orm.FestivalTask.with(selectFestivalTask)
+      .where({ ...IS_NOT_DELETED, administratorId: adherentId })
+      .orderBy(({ id }) => id.asc())
+      .all();
     return tasks.map((task) => FestivalTaskBuilder.fromDatabase(task).preview);
   }
 }

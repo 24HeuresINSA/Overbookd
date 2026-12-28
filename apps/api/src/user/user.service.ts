@@ -6,7 +6,7 @@ import {
 import { AssignmentEvent } from "@overbookd/assignment";
 import { Charisma } from "@overbookd/charisma";
 import { Consumer } from "@overbookd/http";
-import { OverbookdOidcRole, oidcRoles } from "@overbookd/oidc";
+import { oidcRoles, OverbookdOidcRole } from "@overbookd/oidc";
 import {
   BE_AFFECTED,
   HAVE_PERSONAL_ACCOUNT,
@@ -28,17 +28,23 @@ import {
   UserWithProfilePicture,
 } from "@overbookd/user";
 import { toPlanningEventFromAssignment } from "../assignment/common/repository/planning.prisma";
-import { selectPlanningEventFor } from "../assignment/common/repository/planning.query";
+import {
+  isAssignedToOnExistingTask,
+  selectPlanningEventFor,
+} from "../assignment/common/repository/planning.query";
 import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
 import {
+  CHARISMA_PERIOD,
   MinimalCharismaPeriod,
-  SELECT_CHARISMA_PERIOD,
 } from "../common/query/charisma.query";
+import { existing } from "../common/query/existing";
 import { IS_NOT_DELETED } from "../common/query/not-deleted.query";
 import {
-  SELECT_TEAM_CODES,
-  SELECT_USER_IDENTIFIER,
-  SELECT_USER_WITH_PROFILE_PICTURE,
+  hasPermission,
+  selectTeamCode,
+  selectUserIdentifier,
+  selectUserWithProfilePicture,
+  USER_IDENTIFIER,
 } from "../common/query/user.query";
 import { PrismaService } from "../prisma.service";
 import { extractTeamCodes } from "../team/team.utils";
@@ -48,13 +54,18 @@ import {
   DatabaseUserPersonalData,
 } from "./user.model";
 import {
-  SELECT_CONSUMER,
-  SELECT_MY_USER_INFORMATION,
-  SELECT_USER_PERSONAL_DATA,
-  SELECT_USER_PERSONAL_DATA_FOR_USER_MANAGER,
-  hasPermission,
+  selectConsumer,
+  selectMyUserInformation,
+  selectUpdatedUser,
+  selectUpdatedUserForUserManager,
+  selectUserPersonalData,
+  selectUserPersonalDataForUserManager,
 } from "./user.query";
 import { ZitadelService } from "./zitadel.service";
+
+function withBirthDateAsDate<T extends { birthDate?: Date }>(form: T): T {
+  return { ...form, birthDate: form.birthDate && new Date(form.birthDate) };
+}
 
 @Injectable()
 export class UserService {
@@ -87,11 +98,11 @@ export class UserService {
       profilePicture: user.profilePicture,
       lastLoginAt: OverDate.today().date,
     };
-    const updatedUser = await this.prisma.user.update({
-      where: { id: user.id },
-      data,
-      select: { birthDate: true, phoneNumber: true },
-    });
+    const updatedUser = await existing(
+      this.prisma.orm.User.select("birthDate", "phoneNumber")
+        .where({ id: user.id })
+        .updateFirst(data),
+    );
     await this.updateAdminTeamFromZitadel(user.id, user.zitadelRoles);
     await this.updateGuestTeamFromZitadel(user.id, user.zitadelRoles);
 
@@ -111,23 +122,24 @@ export class UserService {
     additionalTeams: string[] = [],
   ): Promise<void> {
     const hasZitadelRole = userRoles.includes(zitadelRole);
-    const hasTeam = await this.prisma.userTeam.findFirst({
-      where: { teamCode: team, userId },
-    });
+    const hasTeam = await this.prisma.orm.UserTeam.where({
+      teamCode: team,
+      userId,
+    }).first();
     if (hasZitadelRole && !hasTeam) {
-      await this.prisma.userTeam.createMany({
-        data: [team, ...additionalTeams].map((teamCode) => ({
-          userId,
-          teamCode,
-        })),
-        skipDuplicates: true,
-      });
+      await this.prisma.orm.UserTeam.createAndCount(
+        [team, ...additionalTeams].map((teamCode) => ({ userId, teamCode })),
+        { onConflict: "skip" },
+      );
       return;
     }
     if (!hasZitadelRole && hasTeam) {
-      await this.prisma.userTeam.delete({
-        where: { userId_teamCode: { userId, teamCode: team } },
-      });
+      await existing(
+        this.prisma.orm.UserTeam.where({
+          userId,
+          teamCode: team,
+        }).deleteFirst(),
+      );
     }
   }
 
@@ -160,26 +172,23 @@ export class UserService {
     id: number,
     currentUser: RequestHydratedUser,
   ): Promise<UserPersonalData | null> {
-    const select = UserService.selectPersonalDataFor(currentUser);
-
     const [user, charismaPeriods] = await Promise.all([
-      this.prisma.user.findUnique({ where: { id }, select }),
+      this.prisma.orm.User.with(UserService.selectPersonalDataFor(currentUser))
+        .where({ id })
+        .first(),
       this.selectCharismaPeriods(),
     ]);
-    return UserService.formatToPersonalData(user, charismaPeriods);
+    return UserService.formatToPersonalData(user!, charismaPeriods);
   }
 
   async getMyInformation({
     id,
   }: RequestHydratedUser): Promise<MyUserInformation> {
     const [user, charismaPeriods] = await Promise.all([
-      this.prisma.user.findUnique({
-        where: { id },
-        select: SELECT_MY_USER_INFORMATION,
-      }),
+      this.prisma.orm.User.with(selectMyUserInformation).where({ id }).first(),
       this.selectCharismaPeriods(),
     ]);
-    return UserService.formatToMyInformation(user, charismaPeriods);
+    return UserService.formatToMyInformation(user!, charismaPeriods);
   }
 
   async updateMyInformation(
@@ -187,17 +196,17 @@ export class UserService {
     profile: Partial<Profile>,
   ): Promise<MyUserInformation | null> {
     const [updatedUser, charismaPeriods, _] = await Promise.all([
-      this.prisma.user.update({
-        where: { id: author.id },
-        data: profile,
-        select: SELECT_MY_USER_INFORMATION,
-      }),
+      existing(
+        this.prisma.orm.User.with(selectMyUserInformation)
+          .where({ id: author.id })
+          .updateFirst(withBirthDateAsDate(profile)),
+      ),
       this.selectCharismaPeriods(),
       this.zitadelService.updateZitadelUser(author.zitadelId, {
         profile: {
-          givenName: profile.firstName,
-          familyName: profile.lastName,
-          nickName: profile.nickname,
+          givenName: profile.firstName!,
+          familyName: profile.lastName!,
+          nickName: profile.nickname!,
         },
         phoneNumber: profile.phoneNumber,
         dateOfBirth: profile.birthDate,
@@ -210,29 +219,28 @@ export class UserService {
   async approveEndUserLicenceAgreement({
     id,
   }: RequestHydratedUser): Promise<void> {
-    await this.prisma.user.update({
-      where: { id },
-      data: { hasApprovedEULA: true },
-    });
+    await existing(
+      this.prisma.orm.User.where({ id }).updateFirst({ hasApprovedEULA: true }),
+    );
   }
 
   async signVolunteerCharter({ id }: RequestHydratedUser): Promise<void> {
-    await this.prisma.user.update({
-      where: { id },
-      data: { hasSignedVolunteerCharter: true },
-    });
+    await existing(
+      this.prisma.orm.User.where({ id }).updateFirst({
+        hasSignedVolunteerCharter: true,
+      }),
+    );
   }
 
   async getVolunteers(
     currentUser: RequestHydratedUser,
   ): Promise<UserPersonalData[]> {
-    const select = UserService.selectPersonalDataFor(currentUser);
     const [volunteers, charismaPeriods] = await Promise.all([
-      this.prisma.user.findMany({
-        where: { ...IS_NOT_DELETED, ...hasPermission(BE_AFFECTED) },
-        select,
-        orderBy: { id: "asc" },
-      }),
+      this.prisma.orm.User.with(UserService.selectPersonalDataFor(currentUser))
+        .where(IS_NOT_DELETED)
+        .where(hasPermission(BE_AFFECTED))
+        .orderBy(({ id }) => id.asc())
+        .all(),
       this.selectCharismaPeriods(),
     ]);
     return volunteers.map((volunteer) =>
@@ -241,42 +249,39 @@ export class UserService {
   }
 
   async getAllUsers(): Promise<UserWithAccountStatus[]> {
-    const users = await this.prisma.user.findMany({
-      orderBy: { id: "asc" },
-      select: {
-        ...SELECT_USER_IDENTIFIER,
-        ...SELECT_TEAM_CODES,
-        email: true,
-        zitadelId: true,
-        isDeleted: true,
-        lastLoginAt: true,
-        _count: {
-          select: {
-            membershipApplications: { where: { edition: Edition.current } },
-          },
-        },
-      },
-    });
-    return users.map(({ teams, _count, ...user }) => ({
+    const users = await this.prisma.orm.User.select(
+      ...USER_IDENTIFIER,
+      "email",
+      "zitadelId",
+      "isDeleted",
+      "lastLoginAt",
+    )
+      .include("teams", selectTeamCode)
+      .include("membershipApplications", (applications) =>
+        applications.where({ edition: Edition.current }).count(),
+      )
+      .orderBy(({ id }) => id.asc())
+      .all();
+    return users.map(({ teams, membershipApplications, ...user }) => ({
       ...user,
       teams: teams.map(({ teamCode }) => teamCode),
-      hasMembershipApplication: _count.membershipApplications > 0,
+      hasMembershipApplication: membershipApplications > 0,
     }));
   }
 
-  getUsersWithPermission(permission: Permission): Promise<User[]> {
-    return this.prisma.user.findMany({
-      orderBy: { id: "asc" },
-      where: { ...IS_NOT_DELETED, ...hasPermission(permission) },
-      select: SELECT_USER_IDENTIFIER,
-    });
+  async getUsersWithPermission(permission: Permission): Promise<User[]> {
+    return this.prisma.orm.User.with(selectUserIdentifier)
+      .where(IS_NOT_DELETED)
+      .where(hasPermission(permission))
+      .orderBy(({ id }) => id.asc())
+      .all();
   }
 
   async getAllPersonalAccountConsumers(): Promise<Consumer[]> {
-    const consumers = await this.prisma.user.findMany({
-      where: { ...IS_NOT_DELETED, ...hasPermission(HAVE_PERSONAL_ACCOUNT) },
-      select: SELECT_CONSUMER,
-    });
+    const consumers = await this.prisma.orm.User.with(selectConsumer)
+      .where(IS_NOT_DELETED)
+      .where(hasPermission(HAVE_PERSONAL_ACCOUNT))
+      .all();
     return consumers.map(
       ({ teams, transactionsFrom, transactionsTo, ...consumer }) => ({
         ...consumer,
@@ -286,34 +291,29 @@ export class UserService {
     );
   }
 
-  getTransferPayees(): Promise<UserWithProfilePicture[]> {
-    return this.prisma.user.findMany({
-      where: { ...IS_NOT_DELETED, ...hasPermission(HAVE_PERSONAL_ACCOUNT) },
-      select: SELECT_USER_WITH_PROFILE_PICTURE,
-    });
+  async getTransferPayees(): Promise<UserWithProfilePicture[]> {
+    return this.prisma.orm.User.with(selectUserWithProfilePicture)
+      .where(IS_NOT_DELETED)
+      .where(hasPermission(HAVE_PERSONAL_ACCOUNT))
+      .all();
   }
 
   async getVolunteerAssignments(
     volunteerId: number,
   ): Promise<AssignmentEvent[]> {
-    const assignments = await this.prisma.assignment.findMany({
-      where: {
-        assignees: { some: { userId: volunteerId } },
-        festivalTask: IS_NOT_DELETED,
-      },
-      select: selectPlanningEventFor(volunteerId),
-    });
+    const assignments = await this.prisma.orm.Assignment.with(
+      selectPlanningEventFor(volunteerId),
+    )
+      .where(isAssignedToOnExistingTask(volunteerId))
+      .all();
 
     return assignments.map(toPlanningEventFromAssignment);
   }
 
   private async getUserTeams(userId: number): Promise<string[]> {
-    const teams = await this.prisma.team.findMany({
-      select: { code: true },
-      where: {
-        users: { some: { userId } },
-      },
-    });
+    const teams = await this.prisma.orm.Team.select("code")
+      .where(({ users }) => users.some({ userId }))
+      .all();
     return teams.map((t) => t.code);
   }
 
@@ -334,14 +334,11 @@ export class UserService {
     }
 
     const [user, charismaPeriods] = await Promise.all([
-      this.prisma.user.update({
-        where: { id: targetId },
-        select: {
-          ...UserService.selectPersonalDataFor(author),
-          zitadelId: true,
-        },
-        data: userData,
-      }),
+      existing(
+        this.prisma.orm.User.with(UserService.selectUpdatedUserFor(author))
+          .where({ id: targetId })
+          .updateFirst(withBirthDateAsDate(userData)),
+      ),
       this.selectCharismaPeriods(),
     ]);
 
@@ -350,7 +347,7 @@ export class UserService {
         profile: {
           givenName: userData.firstName,
           familyName: userData.lastName,
-          nickName: userData.nickname,
+          nickName: userData.nickname!,
         },
         email: user.email,
         phoneNumber: userData.phoneNumber,
@@ -377,15 +374,19 @@ export class UserService {
   }
 
   private async selectCharismaPeriods(): Promise<MinimalCharismaPeriod[]> {
-    return this.prisma.charismaPeriod.findMany({
-      select: SELECT_CHARISMA_PERIOD,
-    });
+    return this.prisma.orm.CharismaPeriod.select(...CHARISMA_PERIOD).all();
   }
 
   private static selectPersonalDataFor(reader: RequestHydratedUser) {
     return reader.can(MANAGE_USERS)
-      ? SELECT_USER_PERSONAL_DATA_FOR_USER_MANAGER
-      : SELECT_USER_PERSONAL_DATA;
+      ? selectUserPersonalDataForUserManager
+      : selectUserPersonalData;
+  }
+
+  private static selectUpdatedUserFor(reader: RequestHydratedUser) {
+    return reader.can(MANAGE_USERS)
+      ? selectUpdatedUserForUserManager
+      : selectUpdatedUser;
   }
 
   static formatToPersonalData(
@@ -419,7 +420,7 @@ export class UserService {
     charismaPeriods: MinimalCharismaPeriod[],
   ): MyUserInformation {
     const {
-      _count,
+      assigned: tasksCount,
       transactionsFrom,
       transactionsTo,
       hasApprovedEULA,
@@ -433,7 +434,7 @@ export class UserService {
       hasApprovedEULA,
       hasSignedVolunteerCharter,
       permissions: retrievePermissions(user.teams),
-      tasksCount: _count.assigned,
+      tasksCount,
       balance: Balance.calculate({ transactionsFrom, transactionsTo }),
       membershipApplication: membershipApplications?.at(0)?.membership ?? null,
     };

@@ -5,28 +5,17 @@ import {
 } from "@nestjs/common";
 import { GrantPermission, RevokePermission } from "@overbookd/access-manager";
 import { Permission } from "@overbookd/permission";
-import { Prisma } from "../generated/prisma/client";
+import { existing } from "../common/query/existing";
+import { orm } from "../orm";
 import { PrismaService } from "../prisma.service";
 import { PermissionRequestDto } from "./dto/permission.request.dto";
 import { PermissionResponseDto } from "./dto/permission.response.dto";
 
-const SELECT_PERMISSION = {
-  id: true,
-  name: true,
-  description: true,
-};
-
-const SELECT_PERMISSION_TEAM = {
-  teams: {
-    select: {
-      team: {
-        select: {
-          code: true,
-        },
-      },
-    },
-  },
-};
+const selectPermission = orm.Permission.fragment((permissions) =>
+  permissions
+    .select("id", "name", "description")
+    .include("teams", (teams) => teams.select("teamCode")),
+);
 
 @Injectable()
 export class PermissionService {
@@ -36,29 +25,13 @@ export class PermissionService {
     private readonly revokePermission: RevokePermission,
   ) {}
 
-  async permission(params: {
-    skip?: number;
-    take?: number;
-    cursor?: Prisma.PermissionWhereUniqueInput;
-    where?: Prisma.PermissionWhereInput;
-    orderBy?: Prisma.PermissionOrderByWithRelationInput;
-    select?: Prisma.PermissionSelect;
-  }): Promise<PermissionResponseDto[]> {
-    const { skip, take, cursor, where, orderBy } = params;
-    const permissions = await this.prisma.permission.findMany({
-      skip,
-      take,
-      cursor,
-      where,
-      orderBy,
-      select: {
-        ...SELECT_PERMISSION,
-        ...SELECT_PERMISSION_TEAM,
-      },
-    });
+  async findAll(): Promise<PermissionResponseDto[]> {
+    const permissions = await this.prisma.orm.Permission.with(selectPermission)
+      .orderBy(({ name }) => name.asc())
+      .all();
     return permissions.map((permission) => ({
       ...permission,
-      teams: permission.teams.map(({ team }) => team.code),
+      teams: permission.teams.map(({ teamCode }) => teamCode),
     }));
   }
 
@@ -66,16 +39,11 @@ export class PermissionService {
     payload: PermissionRequestDto,
   ): Promise<PermissionResponseDto> {
     try {
-      const permission = await this.prisma.permission.create({
-        data: payload,
-      });
+      const permission = await this.prisma.orm.Permission.create(payload);
       return { ...permission, teams: [] };
     } catch (e) {
       // Integrity constraint violation
-      if (
-        e instanceof Prisma.PrismaClientKnownRequestError &&
-        e.code === "P2002"
-      ) {
+      if (this.prisma.isUniqueConstraintViolation(e)) {
         throw new ConflictException("Permission name already exists");
       }
       throw e;
@@ -87,18 +55,17 @@ export class PermissionService {
     params: PermissionRequestDto,
   ): Promise<PermissionResponseDto> {
     const permission = await this.permissionExists(id);
-    const newPermission = await this.prisma.permission.update({
-      where: { id },
-      data: {
+    const newPermission = await existing(
+      this.prisma.orm.Permission.where({ id }).updateFirst({
         description: params.description, // Only update description
-      },
-    });
+      }),
+    );
     return { ...newPermission, teams: permission.teams };
   }
 
   async deletePermission(id: number): Promise<void> {
     await this.permissionExists(id);
-    await this.prisma.permission.delete({ where: { id } });
+    await existing(this.prisma.orm.Permission.where({ id }).deleteFirst());
   }
 
   async linkPermissionToTeam(
@@ -131,26 +98,22 @@ export class PermissionService {
   private async permissionExists(
     permissionId: number,
   ): Promise<PermissionResponseDto> {
-    const permission = await this.prisma.permission.findUnique({
-      where: { id: permissionId },
-      select: {
-        ...SELECT_PERMISSION,
-        ...SELECT_PERMISSION_TEAM,
-      },
-    });
+    const permission = await this.prisma.orm.Permission.with(selectPermission)
+      .where({ id: permissionId })
+      .first();
     if (!permission) {
       throw new NotFoundException("Permission does not exist");
     }
     return {
       ...permission,
-      teams: permission.teams.map(({ team }) => team.code),
+      teams: permission.teams.map(({ teamCode }) => teamCode),
     };
   }
 
   private async assertAllTeamCodesExist(teamCodes: string[]) {
-    const teams = await this.prisma.team.findMany({
-      where: { code: { in: teamCodes } },
-    });
+    const teams = await this.prisma.orm.Team.where(({ code }) =>
+      code.in(teamCodes),
+    ).all();
     if (teams.length !== teamCodes.length) {
       throw new NotFoundException("All the provided Teams does not exist");
     }
@@ -160,17 +123,11 @@ export class PermissionService {
     permissionName: string,
     teamCodes: string[],
   ) {
-    const deleteAll = this.prisma.teamPermission.deleteMany({
-      where: { permissionName },
+    await this.prisma.transaction(async (orm) => {
+      await orm.TeamPermission.where({ permissionName }).deleteAndCount();
+      await orm.TeamPermission.createAndCount(
+        teamCodes.map((teamCode) => ({ permissionName, teamCode })),
+      );
     });
-
-    const createNew = this.prisma.teamPermission.createMany({
-      data: teamCodes.map((teamCode) => ({
-        permissionName,
-        teamCode,
-      })),
-    });
-
-    return this.prisma.$transaction([deleteAll, createNew]);
   }
 }

@@ -5,7 +5,11 @@ import {
 } from "@overbookd/logistic";
 import { SlugifyService } from "@overbookd/slugify";
 
-export function filterGears<T extends CatalogGear>(
+type FilterableGear = Omit<CatalogGear, "category" | "owner" | "code"> & {
+  category: CatalogGear["category"] | null;
+};
+
+export function filterGears<T extends FilterableGear>(
   gears: T[],
   options: GearSearchOptions,
 ): T[] {
@@ -14,7 +18,7 @@ export function filterGears<T extends CatalogGear>(
   const owner = SlugifyService.applyOnOptional(options.owner);
   return gears.filter(
     (gear) =>
-      new GearSearchBuilder(gear)
+      new GearSearchBuilder(gear as CatalogGear)
         .addSlugCondition(slug)
         .addCategoryCondition(category)
         .addOwnerCondition(owner)

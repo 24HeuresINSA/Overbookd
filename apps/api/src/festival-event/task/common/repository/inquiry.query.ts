@@ -1,16 +1,11 @@
-export const SELECT_INQUIRY_REQUEST = {
-  slug: true,
-  quantity: true,
-  drive: true,
-  catalogItem: {
-    select: { name: true },
-  },
-};
+import { orm, required } from "../../../../orm";
 
-export const SELECT_GEAR = {
-  slug: true,
-  name: true,
-};
+export const selectInquiryRequest = orm.FestivalTaskInquiryRequest.fragment(
+  (inquiries) =>
+    inquiries
+      .select("slug", "quantity", "drive")
+      .include("catalogItem", (gear) => required(gear.select("name"))),
+);
 
 export type DatabaseInquiryRequest = {
   slug: string;

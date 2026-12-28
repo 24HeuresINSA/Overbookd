@@ -25,7 +25,7 @@ async function bootstrap() {
   app.useGlobalFilters(new HttpExceptionFilter(), new PeriodErrorFilter());
   app.enableCors({
     origin: (origin, callback) => {
-      if (!origin || origin.includes(process.env.DOMAIN)) {
+      if (!origin || origin.includes(process.env.DOMAIN!)) {
         callback(null, true);
       } else {
         callback(new Error("Not allowed by CORS"));
@@ -33,13 +33,13 @@ async function bootstrap() {
     },
   });
 
-  if (SWAGGER_PROTECT_DOMAINS.includes(process.env.DOMAIN)) {
+  if (SWAGGER_PROTECT_DOMAINS.includes(process.env.DOMAIN!)) {
     app.use(
       "/swagger",
       basicAuth({
         challenge: true,
         users: {
-          [process.env.SWAGGER_USER]: process.env.SWAGGER_PASSWORD,
+          [process.env.SWAGGER_USER!]: process.env.SWAGGER_PASSWORD!,
         },
       }),
     );

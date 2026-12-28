@@ -1,4 +1,5 @@
 import { MemberLeaving, MembershipsLeaving } from "@overbookd/access-manager";
+import { existing } from "../../common/query/existing";
 import { PrismaService } from "../../prisma.service";
 
 export class PrismaMembershipsLeaving implements MembershipsLeaving {
@@ -7,9 +8,12 @@ export class PrismaMembershipsLeaving implements MembershipsLeaving {
   leave(team: string) {
     return {
       as: async (member: MemberLeaving) => {
-        await this.prisma.userTeam.delete({
-          where: { userId_teamCode: { userId: member.id, teamCode: team } },
-        });
+        await existing(
+          this.prisma.orm.UserTeam.where({
+            userId: member.id,
+            teamCode: team,
+          }).deleteFirst(),
+        );
       },
     };
   }
@@ -17,9 +21,10 @@ export class PrismaMembershipsLeaving implements MembershipsLeaving {
   is(member: MemberLeaving["id"]) {
     return {
       memberOf: async (team: string) => {
-        const membership = await this.prisma.userTeam.findUnique({
-          where: { userId_teamCode: { userId: member, teamCode: team } },
-        });
+        const membership = await this.prisma.orm.UserTeam.where({
+          userId: member,
+          teamCode: team,
+        }).first();
         return membership !== null;
       },
     };

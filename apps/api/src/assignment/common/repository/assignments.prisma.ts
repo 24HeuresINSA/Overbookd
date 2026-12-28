@@ -3,29 +3,32 @@ import {
   AssignmentIdentifier,
   BaseAssigneeForDetails,
   groupAssigneesByPeriod,
+  isTeamMember,
   TeamMemberForDetails,
   VolunteersForAssignment,
 } from "@overbookd/assignment";
 import { TaskForCalendar } from "@overbookd/http";
 import { MISSING_ITEM_INDEX } from "@overbookd/list";
 import { Period } from "@overbookd/time";
+import { existing } from "../../../common/query/existing";
 import {
-  overlapPeriodCondition,
-  SELECT_PERIOD,
-  SELECT_PERIOD_WITH_ID,
+  isOverlapping,
+  PERIOD_WITH_ID,
 } from "../../../common/query/period.query";
-import { SELECT_USER_IDENTIFIER } from "../../../common/query/user.query";
-import { SELECT_LOCATION } from "../../../festival-event/common/repository/location.query";
-import { SELECT_CONTACT } from "../../../festival-event/task/common/repository/adherent.query";
+import { selectUserIdentifier } from "../../../common/query/user.query";
+import { selectLocation } from "../../../festival-event/common/repository/location.query";
+import { selectContact } from "../../../festival-event/task/common/repository/adherent.query";
+import { required } from "../../../orm";
 import { PrismaService } from "../../../prisma.service";
 import { AssignmentRepository } from "../assignment.service";
 import {
   DatabaseAssignee,
   DatabaseAssignment,
-  SELECT_ASSIGNMENT,
-  SELECT_ASSIGNMENT_WITH_ASSIGNEES_NOTE,
+  selectAssignedPeriod,
+  selectAssignment,
+  selectAssignmentWithAssigneesNote,
+  uniqueAssignee,
   uniqueAssignment,
-  updateAssigneesOnAssignment,
 } from "./assignment.query";
 
 export class PrismaAssignments implements AssignmentRepository {
@@ -35,33 +38,43 @@ export class PrismaAssignments implements AssignmentRepository {
     identifier: AssignmentIdentifier,
     volunteerId: number,
   ): Promise<TaskForCalendar> {
-    const assignment = await this.prisma.assignment.findUnique({
-      where: uniqueAssignment(identifier),
-      select: SELECT_PERIOD_WITH_ID,
-    });
-    const festivalTask = await this.prisma.festivalTask.findUnique({
-      where: { id: identifier.taskId },
-      select: {
-        id: true,
-        name: true,
-        status: true,
-        globalInstruction: true,
-        inChargeInstruction: true,
-        inChargeVolunteers: {
-          select: { volunteerId: true },
-          where: { volunteerId },
-        },
-        appointment: { select: SELECT_LOCATION },
-        contacts: { select: { contact: { select: SELECT_CONTACT } } },
-        assignees: {
-          where: { assignment: overlapPeriodCondition(assignment) },
-          select: {
-            personalData: { select: SELECT_USER_IDENTIFIER },
-            assignment: { select: SELECT_PERIOD },
-          },
-        },
-      },
-    });
+    const assignment = await existing(
+      this.prisma.orm.Assignment.select(...PERIOD_WITH_ID)
+        .where(uniqueAssignment(identifier))
+        .first(),
+    );
+    const festivalTask = await existing(
+      this.prisma.orm.FestivalTask.select(
+        "id",
+        "name",
+        "status",
+        "globalInstruction",
+        "inChargeInstruction",
+      )
+        .where({ id: identifier.taskId })
+        .include("inChargeVolunteers", (volunteers) =>
+          volunteers.select("volunteerId").where({ volunteerId }),
+        )
+        .include("appointment", selectLocation)
+        .include("contacts", (contacts) =>
+          contacts
+            .select("contactId")
+            .include("contact", (contact) =>
+              required(contact.with(selectContact)),
+            ),
+        )
+        .include("assignees", (assignees) =>
+          assignees
+            .with(selectAssignedPeriod)
+            .where(({ assignment: assigneeAssignment }) =>
+              assigneeAssignment.some(isOverlapping(assignment)),
+            )
+            .include("personalData", (volunteer) =>
+              required(volunteer.with(selectUserIdentifier)),
+            ),
+        )
+        .first(),
+    );
     const {
       id,
       name,
@@ -101,12 +114,13 @@ export class PrismaAssignments implements AssignmentRepository {
     withDetails: T,
     canReadNotes: boolean,
   ): Promise<Assignment<{ withDetails: T }>> {
-    const assignment = await this.prisma.assignment.findUnique({
-      where: uniqueAssignment(identifier),
-      select: canReadNotes
-        ? SELECT_ASSIGNMENT_WITH_ASSIGNEES_NOTE
-        : SELECT_ASSIGNMENT,
-    });
+    const assignment = await existing(
+      this.prisma.orm.Assignment.with(
+        canReadNotes ? selectAssignmentWithAssigneesNote : selectAssignment,
+      )
+        .where(uniqueAssignment(identifier))
+        .first(),
+    );
 
     if (!withDetails) {
       type Output = Assignment<{ withDetails: T }>;
@@ -120,30 +134,34 @@ export class PrismaAssignments implements AssignmentRepository {
     assignment: identifier,
     volunteers,
   }: VolunteersForAssignment): Promise<Assignment> {
-    const upsert = updateAssigneesOnAssignment(volunteers, identifier);
-    const assignment = await this.prisma.assignment.update({
-      where: uniqueAssignment(identifier),
-      data: { assignees: { upsert } },
-      select: SELECT_ASSIGNMENT,
+    const teamMembers = volunteers.filter(isTeamMember);
+
+    const assignment = await this.prisma.transaction(async (orm) => {
+      for (const { id, as } of teamMembers) {
+        await orm.Assignee.upsert({
+          create: { ...uniqueAssignee(identifier, id), teamCode: as },
+          update: { teamCode: as },
+        });
+      }
+      return existing(
+        orm.Assignment.with(selectAssignment)
+          .where(uniqueAssignment(identifier))
+          .first(),
+      );
     });
 
     return toAssignment(assignment, identifier);
   }
 
   async unassign(
-    { assignmentId, mobilizationId, taskId }: AssignmentIdentifier,
+    identifier: AssignmentIdentifier,
     assigneeId: number,
   ): Promise<void> {
-    await this.prisma.assignee.delete({
-      where: {
-        userId_assignmentId_mobilizationId_festivalTaskId: {
-          assignmentId,
-          mobilizationId,
-          festivalTaskId: taskId,
-          userId: assigneeId,
-        },
-      },
-    });
+    await existing(
+      this.prisma.orm.Assignee.where(
+        uniqueAssignee(identifier, assigneeId),
+      ).deleteFirst(),
+    );
   }
 }
 
@@ -185,7 +203,7 @@ function toAssignmentWithDetails(
     start: assignment.start,
     end: assignment.end,
     name: assignment.festivalTask.name,
-    appointment: assignment.festivalTask.appointment.name,
+    appointment: assignment.festivalTask.appointment!.name,
     demands,
     assignees,
   };

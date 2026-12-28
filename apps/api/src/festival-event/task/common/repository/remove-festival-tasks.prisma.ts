@@ -2,6 +2,7 @@ import {
   FestivalTask,
   FestivalTasksForRemoval,
 } from "@overbookd/festival-event";
+import { atLeastOne } from "../../../../common/query/existing";
 import { PrismaService } from "../../../../prisma.service";
 import { buildFestivalTaskCondition } from "./festival-task.query";
 
@@ -11,17 +12,17 @@ export class PrismaFestivalTasksForRemoval implements FestivalTasksForRemoval {
   async findStatus(
     id: FestivalTask["id"],
   ): Promise<FestivalTask["status"] | null> {
-    const task = await this.prisma.festivalTask.findUnique({
-      where: buildFestivalTaskCondition(id),
-      select: { status: true },
-    });
+    const task = await this.prisma.orm.FestivalTask.select("status")
+      .where(buildFestivalTaskCondition(id))
+      .first();
     return task?.status ?? null;
   }
 
   async one(id: FestivalTask["id"]): Promise<void> {
-    await this.prisma.festivalTask.update({
-      where: buildFestivalTaskCondition(id),
-      data: { isDeleted: true },
-    });
+    await atLeastOne(
+      this.prisma.orm.FestivalTask.where(
+        buildFestivalTaskCondition(id),
+      ).updateAndCount({ isDeleted: true }),
+    );
   }
 }

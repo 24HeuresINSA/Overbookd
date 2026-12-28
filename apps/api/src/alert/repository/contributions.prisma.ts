@@ -1,13 +1,12 @@
 import { Contributions, IDefineContribution } from "@overbookd/contribution";
-import { PrismaClient } from "../../generated/prisma/client";
+import { PrismaService } from "../../prisma.service";
 
 export class PrismaContributions implements Contributions {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  mine(adherentId: number): Promise<IDefineContribution[]> {
-    return this.prisma.contribution.findMany({
-      select: { adherentId: true, edition: true },
-      where: { adherentId },
-    });
+  async mine(adherentId: number): Promise<IDefineContribution[]> {
+    return this.prisma.orm.Contribution.select("adherentId", "edition")
+      .where({ adherentId })
+      .all();
   }
 }

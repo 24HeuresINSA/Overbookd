@@ -45,7 +45,7 @@ export class FestivalTaskReviewService {
     { id }: RequestHydratedUser,
     { content }: PublishFeedbackForm,
   ): Promise<FestivalTask> {
-    const author = await this.repositories.adherents.findOne(id);
+    const author = (await this.repositories.adherents.findOne(id))!;
 
     return this.useCases.prepare.publishFeedback(ftId, { author, content });
   }
@@ -54,7 +54,7 @@ export class FestivalTaskReviewService {
     ftId: FestivalTask["id"],
     user: RequestHydratedUser,
   ): Promise<FestivalTask> {
-    const adherent = await this.repositories.adherents.findOne(user.id);
+    const adherent = (await this.repositories.adherents.findOne(user.id))!;
     const task = await this.useCases.askForReview.from(ftId, adherent);
 
     const event = FestivalTaskEvents.readyToReview(task, adherent.id);
@@ -70,7 +70,7 @@ export class FestivalTaskReviewService {
   ): Promise<FestivalTaskRefused> {
     checkMembership(user, rejection.team);
 
-    const rejector = await this.repositories.adherents.findOne(user.id);
+    const rejector = (await this.repositories.adherents.findOne(user.id))!;
     const withRejector = { ...rejection, rejector };
     const task = await this.useCases.review.reject(ftId, withRejector);
 
@@ -91,7 +91,7 @@ export class FestivalTaskReviewService {
   ): Promise<FestivalTask> {
     checkMembership(user, approval.team);
 
-    const reviewer = await this.repositories.adherents.findOne(user.id);
+    const reviewer = (await this.repositories.adherents.findOne(user.id))!;
     const withApprover = { ...approval, reviewer };
     const task = await this.useCases.review.approve(ftId, withApprover);
 
@@ -108,7 +108,7 @@ export class FestivalTaskReviewService {
   ): Promise<FestivalTask> {
     checkMembership(user, team);
 
-    const reviewer = await this.repositories.adherents.findOne(user.id);
+    const reviewer = (await this.repositories.adherents.findOne(user.id))!;
     const task = await this.useCases.review.ignore(ftId, team);
 
     const event = FestivalTaskEvents.ignored(task, reviewer.id);
@@ -124,7 +124,7 @@ export class FestivalTaskReviewService {
   ): Promise<FestivalTask> {
     checkMembership(user, team);
 
-    const reviewer = await this.repositories.adherents.findOne(user.id);
+    const reviewer = (await this.repositories.adherents.findOne(user.id))!;
     const task = await this.useCases.review.review(ftId, team);
 
     const event = FestivalTaskEvents.doReview(task, reviewer.id);
@@ -138,7 +138,7 @@ export class FestivalTaskReviewService {
     user: RequestHydratedUser,
     categoryze: Categorize,
   ): Promise<FestivalTaskReadyToAssign> {
-    const adherent = await this.repositories.adherents.findOne(user.id);
+    const adherent = (await this.repositories.adherents.findOne(user.id))!;
     const task = await this.useCases.enableAssignment.for(
       ftId,
       adherent,

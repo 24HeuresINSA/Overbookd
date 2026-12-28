@@ -30,7 +30,7 @@ export class FestivalActivityReviewService {
     { id }: RequestHydratedUser,
     { content }: PublishFeedbackForm,
   ): Promise<FestivalActivity> {
-    const author = await this.adherents.find(id);
+    const author = (await this.adherents.find(id))!;
 
     return this.prepare.publishFeedback(faId, { author, content });
   }
@@ -39,7 +39,7 @@ export class FestivalActivityReviewService {
     faId: FestivalActivity["id"],
     user: RequestHydratedUser,
   ): Promise<FestivalActivity> {
-    const adherent = await this.adherents.find(user.id);
+    const adherent = (await this.adherents.find(user.id))!;
     const activity = await this.askForReview.from(faId, adherent);
 
     const event = FestivalActivityEvents.readyToReview(activity, adherent.id);
@@ -55,7 +55,7 @@ export class FestivalActivityReviewService {
   ): Promise<FestivalActivityReviewable> {
     checkMembership(user, team);
 
-    const approver = await this.adherents.find(user.id);
+    const approver = (await this.adherents.find(user.id))!;
     const activity = await this.reviewing.approve(faId, team, approver);
 
     const event = FestivalActivityEvents.approved(activity, approver.id);
@@ -71,7 +71,7 @@ export class FestivalActivityReviewService {
   ): Promise<FestivalActivityRefused> {
     checkMembership(user, rejection.team);
 
-    const rejector = await this.adherents.find(user.id);
+    const rejector = (await this.adherents.find(user.id))!;
     const withRejector = { ...rejection, rejector };
     const activity = await this.reviewing.reject(faId, withRejector);
 

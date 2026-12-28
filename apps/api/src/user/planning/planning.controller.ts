@@ -80,9 +80,9 @@ export class PlanningController {
     @AuthenticatedUser() user: RequestHydratedUser,
     @Res() response: Response,
     @Query("after", new ParseDatePipe({ optional: true })) after?: Date,
-  ): Promise<TaskResponseDto[]> {
+  ): Promise<TaskResponseDto[] | undefined> {
     const volunteerId = user.id;
-    const format = request.headers.accept;
+    const format = request.headers.accept!;
     try {
       const planning = await this.planning.buildOne(format, volunteerId, after);
       response.setHeader("content-type", format);
@@ -207,7 +207,7 @@ export class PlanningController {
     @Body() volunteerIds: number[],
     @Res() response: Response,
     @Query("after", new ParseDatePipe({ optional: true })) after?: Date,
-  ): Promise<string> {
+  ): Promise<string | undefined> {
     try {
       const pdfs = await Promise.all(
         volunteerIds.map(
@@ -245,7 +245,7 @@ export class PlanningController {
     @Param("volunteerId", ParseIntPipe) volunteerId: number,
     @Res() response: Response,
     @Query("after", new ParseDatePipe({ optional: true })) after?: Date,
-  ): Promise<string> {
+  ): Promise<string | undefined> {
     try {
       const pdf = (await this.planning.buildOne(
         PDF,
@@ -287,8 +287,8 @@ export class PlanningController {
     @RequestDecorator() request: Request,
     @Res() response: Response,
     @Query("after", new ParseDatePipe({ optional: true })) after?: Date,
-  ): Promise<TaskResponseDto[]> {
-    const format = request.headers.accept;
+  ): Promise<TaskResponseDto[] | undefined> {
+    const format = request.headers.accept!;
     try {
       const planning = await this.planning.buildOne(format, volunteerId, after);
       response.setHeader("content-type", format);

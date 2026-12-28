@@ -77,7 +77,7 @@ export class CatalogGearController {
     required: true,
   })
   get(@Param("id", ParseIntPipe) id: number): Promise<CatalogGear> {
-    return this.catalogService.find(id);
+    return this.catalogService.find(id) as Promise<CatalogGear>;
   }
 
   @Post()

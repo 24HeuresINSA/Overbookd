@@ -7,9 +7,9 @@ export class PrismaMembershipsJoining implements MembershipsJoining {
   all(teams: string[]) {
     return {
       exist: async () => {
-        const existingTeams = await this.prisma.team.count({
-          where: { code: { in: teams } },
-        });
+        const { existingTeams } = await this.prisma.orm.Team.where(({ code }) =>
+          code.in(teams),
+        ).aggregate((team) => ({ existingTeams: team.count() }));
         return existingTeams === teams.length;
       },
     };
@@ -18,9 +18,11 @@ export class PrismaMembershipsJoining implements MembershipsJoining {
   is(member: MemberJoining["id"]) {
     return {
       memberOf: async (teams: string[]) => {
-        const memberOfTeams = await this.prisma.userTeam.count({
-          where: { userId: member, teamCode: { in: teams } },
-        });
+        const { memberOfTeams } = await this.prisma.orm.UserTeam.where({
+          userId: member,
+        })
+          .where(({ teamCode }) => teamCode.in(teams))
+          .aggregate((membership) => ({ memberOfTeams: membership.count() }));
         return memberOfTeams === teams.length;
       },
     };
@@ -29,10 +31,10 @@ export class PrismaMembershipsJoining implements MembershipsJoining {
   join(teams: string[]) {
     return {
       as: async (member: MemberJoining) => {
-        await this.prisma.userTeam.createMany({
-          data: teams.map((teamCode) => ({ userId: member.id, teamCode })),
-          skipDuplicates: true,
-        });
+        await this.prisma.orm.UserTeam.createAndCount(
+          teams.map((teamCode) => ({ userId: member.id, teamCode })),
+          { onConflict: "skip" },
+        );
       },
     };
   }

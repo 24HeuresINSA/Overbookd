@@ -1,47 +1,34 @@
 import { FestivalTask } from "@overbookd/festival-event";
 import {
-  ORDER_BY_PERIOD,
-  SELECT_PERIOD_WITH_ID,
+  BY_PERIOD,
+  PERIOD_WITH_ID,
 } from "../../../../common/query/period.query";
-import { SELECT_LOCATION } from "../../../common/repository/location.query";
+import { orm, required } from "../../../../orm";
+import { selectLocation } from "../../../common/repository/location.query";
 
-export const SELECT_FESTIVAL_ACTIVITY = {
-  id: true,
-  name: true,
-  status: true,
-  generalTimeWindows: {
-    select: SELECT_PERIOD_WITH_ID,
-    orderBy: ORDER_BY_PERIOD,
-  },
-  location: {
-    select: SELECT_LOCATION,
-  },
-  inquiryTimeWindows: {
-    select: SELECT_PERIOD_WITH_ID,
-    orderBy: ORDER_BY_PERIOD,
-  },
-  inquiries: {
-    select: {
-      slug: true,
-      quantity: true,
-      drive: true,
-      catalogItem: {
-        select: {
-          name: true,
-        },
-      },
-    },
-  },
-  water: true,
-  electricity: {
-    select: { id: true },
-  },
-};
+export const selectFestivalActivity = orm.FestivalActivity.fragment(
+  (activities) =>
+    activities
+      .select("id", "name", "status", "water")
+      .include("generalTimeWindows", (timeWindows) =>
+        timeWindows.select(...PERIOD_WITH_ID).orderBy(BY_PERIOD),
+      )
+      .include("location", selectLocation)
+      .include("inquiryTimeWindows", (timeWindows) =>
+        timeWindows.select(...PERIOD_WITH_ID).orderBy(BY_PERIOD),
+      )
+      .include("inquiries", (inquiries) =>
+        inquiries
+          .select("slug", "quantity", "drive")
+          .include("catalogItem", (gear) => required(gear.select("name"))),
+      )
+      .include("electricity", (electricity) => electricity.select("id")),
+);
 
 type DatabaseInquiry = {
   slug: string;
   quantity: number;
-  drive?: string;
+  drive: string | null;
   catalogItem: { name: string };
 };
 
@@ -57,6 +44,6 @@ export type DatabaseFestivalActivity = {
   generalTimeWindows: FestivalTask["festivalActivity"]["timeWindows"];
   inquiryTimeWindows: FestivalTask["festivalActivity"]["inquiry"]["timeWindows"];
   water: string | null;
-  electricity?: DatabaseElectricitySupply[];
+  electricity: DatabaseElectricitySupply[];
   inquiries: DatabaseInquiry[];
 };

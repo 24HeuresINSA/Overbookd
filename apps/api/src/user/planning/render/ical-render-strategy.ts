@@ -94,7 +94,7 @@ export class IcalPlainTextRenderStrategy extends IcalRenderStrategy {
     const event = super.buildIcalEvent(task);
     return {
       ...event,
-      description: htmlToPlainText(event.description),
+      description: htmlToPlainText(event.description!),
       htmlContent: undefined,
     };
   }

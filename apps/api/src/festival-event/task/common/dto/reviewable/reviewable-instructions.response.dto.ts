@@ -36,7 +36,7 @@ class WithoutInChargeInstructionsDto implements WithoutInChargeInstructions {
 
   @ApiProperty({
     description: "Dedicated instruction for volunteers in charge of the task",
-    type: null,
+    type: "null",
   })
   instruction: WithoutInChargeInstructions["instruction"];
 }

@@ -6,6 +6,7 @@ import {
   canWriteConfiguration,
 } from "@overbookd/configuration";
 import { RequestHydratedUser } from "../authentication-zitadel/request-hydrated-user";
+import { JsonValue } from "../orm";
 import { PrismaService } from "../prisma.service";
 
 @Injectable()
@@ -13,7 +14,7 @@ export class ConfigurationService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(user?: RequestHydratedUser): Promise<Configuration[]> {
-    const config = await this.prisma.configuration.findMany();
+    const config = await this.prisma.orm.Configuration.all();
     if (user?.isAdmin) return config;
     return config.filter((c) => canReadConfiguration(c.key, user?.permissions));
   }
@@ -25,9 +26,7 @@ export class ConfigurationService {
     if (!user?.isAdmin && !canReadConfiguration(key, user?.permissions)) {
       return { key, value: null };
     }
-    const config = await this.prisma.configuration.findUnique({
-      where: { key },
-    });
+    const config = await this.prisma.orm.Configuration.where({ key }).first();
     return {
       key,
       value: config?.value ?? null,
@@ -47,10 +46,11 @@ export class ConfigurationService {
       );
     }
 
-    return this.prisma.configuration.upsert({
-      where: { key: configuration.key },
-      create: configuration,
-      update: configuration,
+    const { key } = configuration;
+    const value = configuration.value as JsonValue;
+    return this.prisma.orm.Configuration.upsert({
+      create: { key, value },
+      update: { value },
     });
   }
 }

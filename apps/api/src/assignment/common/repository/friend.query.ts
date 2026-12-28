@@ -1,28 +1,41 @@
 import { FriendCount } from "@overbookd/assignment";
 import { PERSONNE } from "@overbookd/team-code";
-import { SELECT_TEAM_CODES } from "../../../common/query/user.query";
-import { IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER } from "../../../user/user.query";
+import { selectTeamCode } from "../../../common/query/user.query";
+import { FieldsOf, orm, required } from "../../../orm";
+import { isCurrentEditionCandidateOrVolunteer } from "../../../user/user.query";
 
-export const SELECT_USER_FRIENDS_FOR_COUNT = {
-  friends: {
-    select: {
-      requestor: {
-        select: { id: true, ...SELECT_TEAM_CODES },
-      },
-    },
-    where: {
-      requestor: IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER,
-    },
-  },
-  friendRequestors: {
-    select: {
-      friend: { select: { id: true, ...SELECT_TEAM_CODES } },
-    },
-    where: {
-      friend: IS_CURRENT_EDITION_CANDIDATE_OR_VOLUNTEER,
-    },
-  },
-};
+export function hasActiveRequestor({ requestor }: FieldsOf<"Friend">) {
+  return requestor.some(isCurrentEditionCandidateOrVolunteer);
+}
+
+export function hasActiveFriend({ friend }: FieldsOf<"Friend">) {
+  return friend.some(isCurrentEditionCandidateOrVolunteer);
+}
+
+export const selectRequestorForCount = orm.Friend.fragment((friends) =>
+  friends
+    .select("requestorId")
+    .where(hasActiveRequestor)
+    .include("requestor", (requestor) =>
+      required(requestor.select("id").include("teams", selectTeamCode)),
+    ),
+);
+
+export const selectFriendForCount = orm.Friend.fragment((friends) =>
+  friends
+    .select("friendId")
+    .where(hasActiveFriend)
+    .include("friend", (friend) =>
+      required(friend.select("id").include("teams", selectTeamCode)),
+    ),
+);
+
+export const selectUserFriendsForCount = orm.User.fragment((users) =>
+  users
+    .select("id")
+    .include("friends", selectRequestorForCount)
+    .include("friendRequestors", selectFriendForCount),
+);
 
 type DatabaseFriendForCount = {
   id: number;

@@ -1,8 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import {
-  ALL_TEAM_MEMBERS,
-  READY_TO_ASSIGN,
-} from "@overbookd/festival-event-constants";
+import { ALL_TEAM_MEMBERS } from "@overbookd/festival-event-constants";
 import {
   OrgaNeedDetails,
   OrgaNeedRequest,
@@ -14,9 +11,11 @@ import {
   Period,
   QUARTER_IN_MS,
 } from "@overbookd/time";
+import { all, and, or } from "@prisma/orm-postgres/orm-client";
+import { existsAndIsNotReadyToAssign } from "../assignment/common/repository/task.query";
 import { IS_NOT_DELETED } from "../common/query/not-deleted.query";
-import { SELECT_PERIOD } from "../common/query/period.query";
-import { VolunteerAvailability } from "../generated/prisma/client";
+import { PERIOD, PeriodFields } from "../common/query/period.query";
+import { FieldsOf, required } from "../orm";
 import { PrismaService } from "../prisma.service";
 
 type RequestedVolunteersOverPeriod = IProvidePeriod & {
@@ -24,6 +23,8 @@ type RequestedVolunteersOverPeriod = IProvidePeriod & {
 };
 
 type AssignmentsOverPeriod = IProvidePeriod;
+
+type VolunteerAvailability = IProvidePeriod & { userId: number };
 
 type DatabaseOrgaStats = {
   interval: Period;
@@ -153,21 +154,27 @@ export class OrgaNeedsService {
   ): Promise<RequestedVolunteersOverPeriod[]> {
     const { teams, ...period } = orgaNeedRequest;
 
-    const mobilizations = await this.prisma.festivalTaskMobilization.findMany({
-      where: {
-        ft: IS_NOT_DELETED,
-        ...this.periodIncludedCondition(period),
-        OR: [
-          this.requestTeamMemberCondition(teams),
-          this.requestVolunteerWithMembershipCondition(teams),
-        ],
-      },
-      select: {
-        ...SELECT_PERIOD,
-        ...this.teamMemberRequestsSelection(teams),
-        ...this.volunteerWithMembershipRequestsSelection(teams),
-      },
-    });
+    const mobilizations = await this.prisma.orm.FestivalTaskMobilization.select(
+      ...PERIOD,
+    )
+      .where(isDuring(period))
+      .where(({ ft }) => ft.some(IS_NOT_DELETED))
+      .where((mobilization) =>
+        or(
+          mobilization.teams.some(isSearchedAmong(teams)),
+          mobilization.volunteers.some(isActiveMemberOf(teams)),
+        ),
+      )
+      .include("teams", (requestedTeams) =>
+        requestedTeams
+          .select("count")
+          .where(isSearchedAmong(teams))
+          .where(isRequestingSomeMembers),
+      )
+      .include("volunteers", (volunteers) =>
+        volunteers.select("volunteerId").where(isActiveMemberOf(teams)),
+      )
+      .all();
 
     return mobilizations.map(({ start, end, teams, volunteers }) => {
       const teamMembers = teams.reduce((acc, { count }) => acc + count, 0);
@@ -177,56 +184,44 @@ export class OrgaNeedsService {
     });
   }
 
-  private volunteerWithMembershipRequestsSelection(teams: string[]) {
-    return {
-      volunteers: {
-        select: { volunteerId: true },
-        where: {
-          volunteer: { ...IS_NOT_DELETED, ...this.teamMemberCondition(teams) },
-        },
-      },
-    };
-  }
-
-  private teamMemberRequestsSelection(teams: string[]) {
-    const condition = {
-      ...this.teamIsSearchedCondition(teams),
-      count: { not: ALL_TEAM_MEMBERS },
-    };
-    return { teams: { select: { count: true }, where: condition } };
-  }
-
-  private teamIsSearchedCondition(teams: string[]) {
-    if (teams.length === 0) {
-      return {};
-    }
-    return { teamCode: { in: teams } };
-  }
-
-  private requestVolunteerWithMembershipCondition(teams: string[]) {
-    return {
-      volunteers: {
-        some: {
-          volunteer: { ...IS_NOT_DELETED, ...this.teamMemberCondition(teams) },
-        },
-      },
-    };
-  }
-
   private async getAvailabilities(
     periodWithTeams: OrgaNeedRequest,
   ): Promise<VolunteerAvailability[]> {
     const { teams, ...period } = periodWithTeams;
-    const availabilities = await this.prisma.volunteerAvailability.findMany({
-      where: {
-        ...this.periodIncludedCondition(period),
-        user: {
-          ...IS_NOT_DELETED,
-          ...this.teamMemberCondition(teams),
-        },
-      },
-      select: this.selectAvailabiliesAndTaksOn(period),
-    });
+    const availabilities = await this.prisma.orm.VolunteerAvailability.select(
+      ...PERIOD,
+    )
+      .where(isDuring(period))
+      .where(({ user }) =>
+        user.some((volunteer) =>
+          and(volunteer.isDeleted.eq(false), isMemberOf(teams)(volunteer)),
+        ),
+      )
+      .include("user", (user) =>
+        required(
+          user
+            .select("id")
+            .include("assigned", (assigned) =>
+              assigned
+                .select("assignmentId")
+                .where(({ assignment }) => assignment.some(isDuring(period)))
+                .include("assignment", (assignment) =>
+                  required(assignment.select(...PERIOD)),
+                ),
+            )
+            .include("festivalTaskMobilizations", (mobilizations) =>
+              mobilizations
+                .select("mobilizationId")
+                .where(({ mobilization }) =>
+                  mobilization.some(isDuring(period)),
+                )
+                .include("mobilization", (mobilization) =>
+                  required(mobilization.select(...PERIOD)),
+                ),
+            ),
+        ),
+      )
+      .all();
 
     return this.formattedAvailabilities(availabilities);
   }
@@ -285,79 +280,45 @@ export class OrgaNeedsService {
     return [...assignmentPeriods, ...mobilizationPeriods];
   }
 
-  private selectAvailabiliesAndTaksOn(period: IProvidePeriod) {
-    return {
-      ...SELECT_PERIOD,
-      user: {
-        select: {
-          id: true,
-          assigned: {
-            select: { assignment: { select: SELECT_PERIOD } },
-            where: {
-              assignment: this.periodIncludedCondition(period),
-            },
-          },
-          festivalTaskMobilizations: {
-            select: { mobilization: { select: SELECT_PERIOD } },
-            where: {
-              mobilization: this.periodIncludedCondition(period),
-            },
-          },
-        },
-      },
-    };
-  }
-
-  private assignedOrPartOfMobilizationDuring(period: IProvidePeriod) {
-    const isAssignedDuringPeriod = {
-      assigned: {
-        some: { assignment: this.periodIncludedCondition(period) },
-      },
-    };
-    const isPartOfMobilizationDuringPeriod = {
-      festivalTaskMobilizations: {
-        some: { mobilization: this.periodIncludedCondition(period) },
-      },
-    };
-
-    return {
-      OR: [isAssignedDuringPeriod, isPartOfMobilizationDuringPeriod],
-    };
-  }
-
-  private async getAssignments(
-    orgaNeedRequest: OrgaNeedRequest,
-  ): Promise<AssignmentsOverPeriod[]> {
-    const assignedTasks = {
-      assigned: {
-        where: { assignment: this.periodIncludedCondition(orgaNeedRequest) },
-        select: { assignment: { select: SELECT_PERIOD } },
-      },
-    };
-
-    const mobilizationsHeWillBePartOf = {
-      festivalTaskMobilizations: {
-        where: {
-          mobilization: {
-            ft: {
-              status: { not: READY_TO_ASSIGN } as const,
-              ...IS_NOT_DELETED,
-            },
-            ...this.periodIncludedCondition(orgaNeedRequest),
-          },
-        },
-        select: { mobilization: { select: SELECT_PERIOD } },
-      },
-    };
-
-    const assignees = await this.prisma.user.findMany({
-      where: {
-        ...IS_NOT_DELETED,
-        ...this.teamMemberCondition(orgaNeedRequest.teams),
-        ...this.assignedOrPartOfMobilizationDuring(orgaNeedRequest),
-      },
-      select: { ...assignedTasks, ...mobilizationsHeWillBePartOf },
-    });
+  private async getAssignments({
+    teams,
+    ...period
+  }: OrgaNeedRequest): Promise<AssignmentsOverPeriod[]> {
+    const assignees = await this.prisma.orm.User.select("id")
+      .where(IS_NOT_DELETED)
+      .where(isMemberOf(teams))
+      .where(({ assigned, festivalTaskMobilizations }) =>
+        or(
+          assigned.some(({ assignment }) => assignment.some(isDuring(period))),
+          festivalTaskMobilizations.some(({ mobilization }) =>
+            mobilization.some(isDuring(period)),
+          ),
+        ),
+      )
+      .include("assigned", (assigned) =>
+        assigned
+          .select("assignmentId")
+          .where(({ assignment }) => assignment.some(isDuring(period)))
+          .include("assignment", (assignment) =>
+            required(assignment.select(...PERIOD)),
+          ),
+      )
+      .include("festivalTaskMobilizations", (mobilizations) =>
+        mobilizations
+          .select("mobilizationId")
+          .where(({ mobilization }) =>
+            mobilization.some((fields) =>
+              and(
+                fields.ft.some(existsAndIsNotReadyToAssign),
+                isDuring(period)(fields),
+              ),
+            ),
+          )
+          .include("mobilization", (mobilization) =>
+            required(mobilization.select(...PERIOD)),
+          ),
+      )
+      .all();
 
     return assignees.flatMap(({ assigned, festivalTaskMobilizations }) => [
       ...assigned.map(({ assignment }) => assignment),
@@ -369,36 +330,29 @@ export class OrgaNeedsService {
     teams,
     ...period
   }: OrgaNeedRequest): Promise<OrgaNeedTaskWithPeriod[]> {
-    const isValidMobilization = {
-      AND: [
-        this.periodIncludedCondition(period),
-        this.requestTeamMemberCondition(teams),
-      ],
-    };
+    const isRequestingTeams = (
+      mobilization: FieldsOf<"FestivalTaskMobilization">,
+    ) =>
+      and(
+        isDuring(period)(mobilization),
+        mobilization.teams.some(isSearchedAmong(teams)),
+      );
 
-    const tasks = await this.prisma.festivalTask.findMany({
-      where: {
-        ...IS_NOT_DELETED,
-        mobilizations: { some: isValidMobilization },
-      },
-      select: {
-        id: true,
-        name: true,
-        mobilizations: {
-          where: isValidMobilization,
-          select: {
-            ...SELECT_PERIOD,
-            teams: {
-              where: {
-                ...this.teamIsSearchedCondition(teams),
-                count: { not: ALL_TEAM_MEMBERS },
-              },
-              select: { count: true },
-            },
-          },
-        },
-      },
-    });
+    const tasks = await this.prisma.orm.FestivalTask.select("id", "name")
+      .where(IS_NOT_DELETED)
+      .where(({ mobilizations }) => mobilizations.some(isRequestingTeams))
+      .include("mobilizations", (mobilizations) =>
+        mobilizations
+          .select(...PERIOD)
+          .where(isRequestingTeams)
+          .include("teams", (requestedTeams) =>
+            requestedTeams
+              .select("count")
+              .where(isSearchedAmong(teams))
+              .where(isRequestingSomeMembers),
+          ),
+      )
+      .all();
 
     return tasks.flatMap((task) => {
       return task.mobilizations.map((mobilization) => {
@@ -416,22 +370,34 @@ export class OrgaNeedsService {
       });
     });
   }
+}
 
-  private periodIncludedCondition({ start, end }: IProvidePeriod) {
-    return {
-      start: { lte: end },
-      end: { gte: start },
-    };
-  }
+function isDuring(period: IProvidePeriod) {
+  return ({ start, end }: PeriodFields) =>
+    and(start.lte(period.end), end.gte(period.start));
+}
 
-  private requestTeamMemberCondition(teams: string[]) {
-    return { teams: { some: this.teamIsSearchedCondition(teams) } };
-  }
+function isSearchedAmong(teams: string[]) {
+  return ({ teamCode }: FieldsOf<"FestivalTaskMobilizationTeam">) =>
+    teams.length === 0 ? all() : teamCode.in(teams);
+}
 
-  private teamMemberCondition(teams: string[]) {
-    if (teams.length === 0) return {};
-    const isMemberOf = { code: { in: teams } };
+function isRequestingSomeMembers({
+  count,
+}: FieldsOf<"FestivalTaskMobilizationTeam">) {
+  return count.neq(ALL_TEAM_MEMBERS);
+}
 
-    return { teams: { some: { team: isMemberOf } } };
-  }
+function isMemberOf(teams: string[]) {
+  return (user: FieldsOf<"User">) =>
+    teams.length === 0
+      ? all()
+      : user.teams.some(({ teamCode }) => teamCode.in(teams));
+}
+
+function isActiveMemberOf(teams: string[]) {
+  return ({ volunteer }: FieldsOf<"FestivalTaskMobilizationVolunteer">) =>
+    volunteer.some((user) =>
+      and(user.isDeleted.eq(false), isMemberOf(teams)(user)),
+    );
 }

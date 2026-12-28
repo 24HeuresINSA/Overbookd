@@ -1,13 +1,14 @@
 import { Charisma } from "@overbookd/charisma";
 import { CharismaEventPotentialParticipant } from "@overbookd/http";
 import {
-  SELECT_CHARISMA_PERIOD,
-  SELECT_USER_DATA_FOR_CHARISMA,
+  CHARISMA_PERIOD,
+  selectAvailabilities,
+  selectCharisma,
 } from "../../common/query/charisma.query";
 import { IS_NOT_DELETED } from "../../common/query/not-deleted.query";
 import {
-  IS_MEMBER_OF_VOLUNTEER_TEAM,
-  SELECT_USER_IDENTIFIER,
+  isMemberOfVolunteerTeam,
+  USER_IDENTIFIER,
 } from "../../common/query/user.query";
 import { PrismaService } from "../../prisma.service";
 import { PotentialParticipants } from "../charisma-event.service";
@@ -17,11 +18,13 @@ export class PrismaCharismaEventPotentialParticipants implements PotentialPartic
 
   async findAll(): Promise<CharismaEventPotentialParticipant[]> {
     const [participants, charismaPeriods] = await Promise.all([
-      this.prisma.user.findMany({
-        where: { ...IS_NOT_DELETED, ...IS_MEMBER_OF_VOLUNTEER_TEAM },
-        select: { ...SELECT_USER_IDENTIFIER, ...SELECT_USER_DATA_FOR_CHARISMA },
-      }),
-      this.prisma.charismaPeriod.findMany({ select: SELECT_CHARISMA_PERIOD }),
+      this.prisma.orm.User.select(...USER_IDENTIFIER)
+        .where(IS_NOT_DELETED)
+        .where(isMemberOfVolunteerTeam)
+        .include("charismaEventParticipations", selectCharisma)
+        .include("availabilities", selectAvailabilities)
+        .all(),
+      this.prisma.orm.CharismaPeriod.select(...CHARISMA_PERIOD).all(),
     ]);
     return participants.map(
       ({ charismaEventParticipations, availabilities, ...participant }) => {

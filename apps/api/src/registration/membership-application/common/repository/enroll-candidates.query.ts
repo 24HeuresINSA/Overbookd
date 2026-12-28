@@ -1,79 +1,68 @@
 import { Membership, STAFF, VOLUNTEER } from "@overbookd/registration";
 import { HARD, PERSONNE } from "@overbookd/team-code";
 import { Edition, IProvidePeriod } from "@overbookd/time";
-import { IS_NOT_DELETED } from "../../../../common/query/not-deleted.query";
-import { SELECT_PERIOD } from "../../../../common/query/period.query";
-import { SELECT_USER_TEAMS } from "../../../../user/user.query";
+import { and } from "@prisma/orm-postgres/orm-client";
+import { selectAvailabilities } from "../../../../common/query/charisma.query";
+import { FieldsOf, orm } from "../../../../orm";
+import { selectTeamWithCode } from "../../../../user/user.query";
 
-export const SELECT_STAFF = {
-  id: true,
-  firstName: true,
-  lastName: true,
-  email: true,
-  ...SELECT_USER_TEAMS,
-};
+const STAFF_FIELDS = ["id", "firstName", "lastName", "email"] as const;
 
-export const SELECT_VOLUNTEER = {
-  ...SELECT_STAFF,
-  nickname: true,
-  availabilities: { select: SELECT_PERIOD },
-  phoneNumber: true,
-  birthDate: true,
-  comment: true,
-  note: true,
-};
+export type ApplicationStatus = { isRejected: boolean };
 
-const IS_NOT_HARD = {
-  teams: { none: { team: { code: HARD } } },
-};
-
-function buildHasMembershipApplicationCondition(membership: Membership) {
-  const edition = Edition.current;
-  return {
-    membershipApplications: {
-      some: { membership, edition, isRejected: false },
-    },
-  };
+export function selectStaffCandidates({ isRejected }: ApplicationStatus) {
+  return orm.User.fragment((users) =>
+    users
+      .select(...STAFF_FIELDS)
+      .include("teams", selectTeamWithCode)
+      .include("membershipApplications", (applications) =>
+        applications
+          .select("candidatedAt")
+          .where({ membership: STAFF, edition: Edition.current, isRejected }),
+      ),
+  );
 }
 
-function buildHasRejectedMembershipApplicationCondition(
+export function selectVolunteerCandidates({ isRejected }: ApplicationStatus) {
+  return orm.User.fragment((users) =>
+    users
+      .select(
+        ...STAFF_FIELDS,
+        "nickname",
+        "phoneNumber",
+        "birthDate",
+        "comment",
+        "note",
+      )
+      .include("teams", selectTeamWithCode)
+      .include("availabilities", selectAvailabilities)
+      .include("membershipApplications", (applications) =>
+        applications.select("candidatedAt").where({
+          membership: VOLUNTEER,
+          edition: Edition.current,
+          isRejected,
+        }),
+      ),
+  );
+}
+
+const TEAM_JOINED_ONCE_ENROLLED = { [STAFF]: HARD, [VOLUNTEER]: PERSONNE };
+const CURRENT_EDITION = Edition.current;
+
+export function isCandidateFor(
   membership: Membership,
+  { isRejected }: ApplicationStatus,
 ) {
-  const edition = Edition.current;
-  return {
-    membershipApplications: {
-      some: { membership, edition, isRejected: true },
-    },
-  };
+  const teamCode = TEAM_JOINED_ONCE_ENROLLED[membership];
+  const application = { membership, edition: CURRENT_EDITION, isRejected };
+
+  return ({ isDeleted, teams, membershipApplications }: FieldsOf<"User">) =>
+    and(
+      isDeleted.eq(false),
+      teams.none({ teamCode }),
+      membershipApplications.some(application),
+    );
 }
-
-export const IS_ENROLLABLE_STAFF = {
-  ...IS_NOT_DELETED,
-  ...IS_NOT_HARD,
-  ...buildHasMembershipApplicationCondition(STAFF),
-};
-
-export const IS_REJECTED_STAFF = {
-  ...IS_NOT_DELETED,
-  ...IS_NOT_HARD,
-  ...buildHasRejectedMembershipApplicationCondition(STAFF),
-};
-
-const IS_NOT_VOLUNTEER = {
-  teams: { none: { team: { code: PERSONNE } } },
-};
-
-export const IS_ENROLLABLE_VOLUNTEER = {
-  ...IS_NOT_DELETED,
-  ...IS_NOT_VOLUNTEER,
-  ...buildHasMembershipApplicationCondition(VOLUNTEER),
-};
-
-export const IS_REJECTED_VOLUNTEER = {
-  ...IS_NOT_DELETED,
-  ...IS_NOT_VOLUNTEER,
-  ...buildHasRejectedMembershipApplicationCondition(VOLUNTEER),
-};
 
 export type DatabaseStaffCandidate = {
   id: number;

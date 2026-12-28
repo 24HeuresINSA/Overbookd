@@ -1,24 +1,32 @@
 import { IProvidePeriod } from "@overbookd/time";
+import { and } from "@prisma/orm-postgres/orm-client";
+import { FieldsOf } from "../../orm";
 
-export const SELECT_PERIOD = { start: true, end: true };
+export const PERIOD = ["start", "end"] as const;
 
-export const SELECT_PERIOD_WITH_ID = { id: true, ...SELECT_PERIOD };
+export const PERIOD_WITH_ID = ["id", ...PERIOD] as const;
 
-export const ORDER_BY_PERIOD = [
-  { start: "asc" } as const,
-  { end: "asc" } as const,
-];
+export type PeriodFields = Pick<
+  FieldsOf<"VolunteerAvailability">,
+  "start" | "end"
+>;
 
-export function overlapPeriodCondition(period: IProvidePeriod) {
-  return {
-    start: { lt: period.end },
-    end: { gt: period.start },
-  };
+type SortableByPeriod<Order> = {
+  start: { asc: () => Order };
+  end: { asc: () => Order };
+};
+
+export const BY_PERIOD = [
+  <Order>({ start }: SortableByPeriod<Order>) => start.asc(),
+  <Order>({ end }: SortableByPeriod<Order>) => end.asc(),
+] as const;
+
+export function isOverlapping(period: IProvidePeriod) {
+  return ({ start, end }: PeriodFields) =>
+    and(start.lt(period.end), end.gt(period.start));
 }
 
-export function includePeriodCondition(period: IProvidePeriod) {
-  return {
-    start: { lte: period.start },
-    end: { gte: period.end },
-  };
+export function isIncluding(period: IProvidePeriod) {
+  return ({ start, end }: PeriodFields) =>
+    and(start.lte(period.start), end.gte(period.end));
 }

@@ -1,4 +1,5 @@
 import { FestivalTask } from "@overbookd/festival-event";
+import { REFUSED } from "@overbookd/festival-event-constants";
 import { Statistics } from "@overbookd/http";
 import { IS_NOT_DELETED } from "../../../common/query/not-deleted.query";
 import { PrismaService } from "../../../prisma.service";
@@ -19,9 +20,12 @@ export class PrismaFestivalTaskStatistics<
   constructor(private readonly prisma: PrismaService) {}
 
   async byTeams(): Promise<Statistics<T>[]> {
-    const statusStatistics = await this.prisma.festivalTask.groupBy(
-      FestivalEventStatisticsBuilder.groupByTeamAndStatus,
-    );
+    const statusStatistics = await this.prisma.orm.FestivalTask.where(
+      IS_NOT_DELETED,
+    )
+      .groupBy("teamCode", "status")
+      .orderBy(({ teamCode }) => teamCode.asc())
+      .aggregate((events) => ({ count: events.count() }));
 
     return FestivalEventStatisticsBuilder.generateStatistics(
       INIT_STATUS_STATISTICS,
@@ -29,13 +33,12 @@ export class PrismaFestivalTaskStatistics<
     );
   }
 
-  countRefusalsByUser(administratorId: number): Promise<number> {
-    return this.prisma.festivalTask.count({
-      where: {
-        ...IS_NOT_DELETED,
-        administratorId,
-        status: "REFUSED",
-      },
-    });
+  async countRefusalsByUser(administratorId: number): Promise<number> {
+    const { refusals } = await this.prisma.orm.FestivalTask.where({
+      ...IS_NOT_DELETED,
+      status: REFUSED,
+      administratorId,
+    }).aggregate((events) => ({ refusals: events.count() }));
+    return refusals;
   }
 }

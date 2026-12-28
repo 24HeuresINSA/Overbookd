@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { ORDER_BY_PERIOD } from "../common/query/period.query";
+import { existing } from "../common/query/existing";
+import { BY_PERIOD } from "../common/query/period.query";
 import { PrismaService } from "../prisma.service";
 import { CharismaPeriodResponseDto } from "./dto/charisma-period.response.dto";
 import { CreateCharismaPeriodRequestDto } from "./dto/create-charisma-period.request.dto";
@@ -12,36 +13,37 @@ export class CharismaPeriodService {
   async createCharismaPeriod(
     charismaPeriod: CreateCharismaPeriodRequestDto,
   ): Promise<CharismaPeriodResponseDto> {
-    return this.prisma.charismaPeriod.create({
-      data: charismaPeriod,
+    return this.prisma.orm.CharismaPeriod.create({
+      ...charismaPeriod,
+      start: new Date(charismaPeriod.start),
+      end: new Date(charismaPeriod.end),
     });
   }
 
   async updateCharismaPeriod(
     id: number,
-    charismaPeriod: UpdateCharismaPeriodRequestDto,
+    { start, end, ...charismaPeriod }: UpdateCharismaPeriodRequestDto,
   ): Promise<CharismaPeriodResponseDto> {
-    return this.prisma.charismaPeriod.update({
-      where: { id },
-      data: charismaPeriod,
-    });
+    return existing(
+      this.prisma.orm.CharismaPeriod.where({ id }).updateFirst({
+        ...charismaPeriod,
+        start: start && new Date(start),
+        end: end && new Date(end),
+      }),
+    );
   }
 
   async findAllCharismaPeriods(): Promise<CharismaPeriodResponseDto[]> {
-    return this.prisma.charismaPeriod.findMany({
-      orderBy: ORDER_BY_PERIOD,
-    });
+    return this.prisma.orm.CharismaPeriod.orderBy(BY_PERIOD).all();
   }
 
-  async findOneCharismaPeriod(id: number): Promise<CharismaPeriodResponseDto> {
-    return this.prisma.charismaPeriod.findUnique({
-      where: { id },
-    });
+  async findOneCharismaPeriod(
+    id: number,
+  ): Promise<CharismaPeriodResponseDto | null> {
+    return this.prisma.orm.CharismaPeriod.where({ id }).first();
   }
 
   async deleteCharismaPeriod(id: number): Promise<void> {
-    await this.prisma.charismaPeriod.delete({
-      where: { id },
-    });
+    await existing(this.prisma.orm.CharismaPeriod.where({ id }).deleteFirst());
   }
 }

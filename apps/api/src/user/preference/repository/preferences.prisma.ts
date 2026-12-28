@@ -6,6 +6,8 @@ import {
   Preference,
 } from "@overbookd/http";
 import { isPageURL, PageURL } from "@overbookd/web-page";
+import { existing } from "../../../common/query/existing";
+import { DatabaseList, toList } from "../../../common/query/list";
 import { PrismaService } from "../../../prisma.service";
 import { Preferences } from "../preference.service";
 
@@ -13,10 +15,13 @@ export class PrismaPreferences implements Preferences {
   constructor(private readonly prisma: PrismaService) {}
 
   async findOne(userId: number): Promise<Preference> {
-    const dbPreference = await this.prisma.preference.findUnique({
-      where: { userId },
-      select: { paperPlanning: true, assignment: true, favoritePages: true },
-    });
+    const dbPreference = await this.prisma.orm.Preference.select(
+      "paperPlanning",
+      "assignment",
+      "favoritePages",
+    )
+      .where({ userId })
+      .first();
     if (!dbPreference) return DEFAULT_PREFERENCE;
 
     const pagesPreference = this.toPagePreference(dbPreference.favoritePages);
@@ -27,11 +32,9 @@ export class PrismaPreferences implements Preferences {
     userId: number,
     preference: PlanningPreference,
   ): Promise<PlanningPreference> {
-    return this.prisma.preference.upsert({
-      where: { userId },
+    return this.prisma.orm.Preference.select("paperPlanning").upsert({
+      create: { userId, favoritePages: [], ...preference },
       update: preference,
-      create: { userId, ...preference },
-      select: { paperPlanning: true },
     });
   }
 
@@ -39,11 +42,9 @@ export class PrismaPreferences implements Preferences {
     userId: number,
     preference: AssignmentPreference,
   ): Promise<AssignmentPreference> {
-    return this.prisma.preference.upsert({
-      where: { userId },
+    return this.prisma.orm.Preference.select("assignment").upsert({
+      create: { userId, favoritePages: [], ...preference },
       update: preference,
-      create: { userId, ...preference },
-      select: { assignment: true },
     });
   }
 
@@ -51,11 +52,19 @@ export class PrismaPreferences implements Preferences {
     userId: number,
     page: PageURL,
   ): Promise<PagesPreference> {
-    const { favoritePages } = await this.prisma.preference.upsert({
-      where: { userId },
-      update: { favoritePages: { push: page } },
-      create: { userId, favoritePages: { set: [page] } },
-      select: { favoritePages: true },
+    const { favoritePages } = await this.prisma.transaction(async (orm) => {
+      await orm.Preference.createAndCount([{ userId, favoritePages: [] }], {
+        onConflict: "skip",
+      });
+      const preference = orm.Preference.select("favoritePages").where({
+        userId,
+      });
+      const saved = await existing(preference.forUpdate().first());
+      return existing(
+        preference.updateFirst({
+          favoritePages: [...(saved.favoritePages ?? []), page],
+        }),
+      );
     });
     return this.toPagePreference(favoritePages);
   }
@@ -64,26 +73,27 @@ export class PrismaPreferences implements Preferences {
     userId: number,
     page: PageURL,
   ): Promise<PagesPreference> {
-    const currentPreferences = await this.prisma.preference.findUnique({
-      where: { userId },
-      select: { favoritePages: true },
-    });
-    if (!currentPreferences) return;
+    const currentPreferences = await this.prisma.orm.Preference.select(
+      "favoritePages",
+    )
+      .where({ userId })
+      .first();
+    if (!currentPreferences) return undefined!;
 
-    const updatedFavoritePages = currentPreferences.favoritePages.filter(
-      (favoritePage) => favoritePage !== page,
-    );
+    const updatedFavoritePages = toList(
+      currentPreferences.favoritePages,
+    ).filter((favoritePage) => favoritePage !== page);
 
-    const { favoritePages } = await this.prisma.preference.upsert({
-      where: { userId },
-      update: { favoritePages: { set: updatedFavoritePages } },
-      create: { userId, favoritePages: { set: updatedFavoritePages } },
-      select: { favoritePages: true },
+    const { favoritePages } = await this.prisma.orm.Preference.select(
+      "favoritePages",
+    ).upsert({
+      create: { userId, favoritePages: updatedFavoritePages },
+      update: { favoritePages: updatedFavoritePages },
     });
     return this.toPagePreference(favoritePages);
   }
 
-  private toPagePreference(pages: string[]): PagesPreference {
-    return { favoritePages: pages.filter((page) => isPageURL(page)) };
+  private toPagePreference(pages: DatabaseList): PagesPreference {
+    return { favoritePages: toList(pages).filter((page) => isPageURL(page)) };
   }
 }

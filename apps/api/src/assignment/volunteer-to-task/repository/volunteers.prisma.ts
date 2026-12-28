@@ -3,17 +3,16 @@ import { Charisma } from "@overbookd/charisma";
 import { NO_PREF } from "@overbookd/preference";
 import { Period } from "@overbookd/time";
 import {
+  CHARISMA_PERIOD,
   MinimalCharismaPeriod,
-  SELECT_CHARISMA_PERIOD,
 } from "../../../common/query/charisma.query";
 import { IS_NOT_DELETED } from "../../../common/query/not-deleted.query";
-import { IS_MEMBER_OF_VOLUNTEER_TEAM } from "../../../common/query/user.query";
+import { isMemberOfVolunteerTeam } from "../../../common/query/user.query";
 import { PrismaService } from "../../../prisma.service";
-import { HAS_AVAILABILITIES } from "../../common/repository/availabilities.query";
 import { getFriendCount } from "../../common/repository/friend.query";
 import {
   DatabaseAssigneeWithAssignments,
-  SELECT_VOLUNTEER_WITH_ASSIGNMENTS,
+  selectVolunteerWithAssignments,
 } from "./volunteer.query";
 
 export class PrismaVolunteers implements Volunteers {
@@ -21,15 +20,12 @@ export class PrismaVolunteers implements Volunteers {
 
   async findAll(): Promise<VolunteerWithAssignments[]> {
     const [volunteers, charismaPeriods] = await Promise.all([
-      this.prisma.user.findMany({
-        where: {
-          ...IS_NOT_DELETED,
-          ...HAS_AVAILABILITIES,
-          ...IS_MEMBER_OF_VOLUNTEER_TEAM,
-        },
-        select: SELECT_VOLUNTEER_WITH_ASSIGNMENTS,
-      }),
-      this.prisma.charismaPeriod.findMany({ select: SELECT_CHARISMA_PERIOD }),
+      this.prisma.orm.User.with(selectVolunteerWithAssignments)
+        .where(IS_NOT_DELETED)
+        .where(({ availabilities }) => availabilities.some())
+        .where(isMemberOfVolunteerTeam)
+        .all(),
+      this.prisma.orm.CharismaPeriod.select(...CHARISMA_PERIOD).all(),
     ]);
     return volunteers
       .map((volunteer) =>

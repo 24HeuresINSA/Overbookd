@@ -1,25 +1,26 @@
 import type { Barrels, ConfiguredBarrel } from "@overbookd/personal-account";
+import { existing } from "../../common/query/existing";
 import { PrismaService } from "../../prisma.service";
 
 export class PrismaBarrels implements Barrels {
   constructor(private readonly prisma: PrismaService) {}
 
-  findBySlug(slug: string): Promise<ConfiguredBarrel | undefined> {
-    return this.prisma.barrel.findUnique({ where: { slug } });
+  async findBySlug(slug: string): Promise<ConfiguredBarrel | undefined> {
+    const barrel = await this.prisma.orm.Barrel.where({ slug }).first();
+    return barrel ?? undefined;
   }
-  find(): Promise<ConfiguredBarrel[]> {
-    return this.prisma.barrel.findMany();
+  async find(): Promise<ConfiguredBarrel[]> {
+    return this.prisma.orm.Barrel.all();
   }
   create(barrel: ConfiguredBarrel): Promise<ConfiguredBarrel> {
-    return this.prisma.barrel.create({ data: barrel });
+    return this.prisma.orm.Barrel.create(barrel);
   }
   save(barrel: ConfiguredBarrel): Promise<ConfiguredBarrel> {
-    return this.prisma.barrel.update({
-      where: { slug: barrel.slug },
-      data: barrel,
-    });
+    return existing(
+      this.prisma.orm.Barrel.where({ slug: barrel.slug }).updateFirst(barrel),
+    );
   }
   async remove(slug: string): Promise<void> {
-    await this.prisma.barrel.delete({ where: { slug } });
+    await existing(this.prisma.orm.Barrel.where({ slug }).deleteFirst());
   }
 }

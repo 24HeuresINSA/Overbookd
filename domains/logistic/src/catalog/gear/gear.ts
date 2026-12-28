@@ -13,7 +13,7 @@ export type SavedCatalogGear = {
   isPonctualUsage: boolean;
   isConsumable: boolean;
   slug: string;
-  owner?: CategoryOwner;
+  owner?: CategoryOwner | null;
   category?: CatalogCategoryIdentifier;
 };
 

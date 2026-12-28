@@ -5,16 +5,15 @@ import {
 } from "@overbookd/logistic";
 import { PrismaService } from "../../prisma.service";
 import { filterGears } from "./filter-gears";
-import { convertGearToApiContract, SELECT_GEAR } from "./gear.query";
+import { convertGearToApiContract, selectGear } from "./gear.query";
 import { SearchGears } from "./search-gears";
 
 export class PrismaSearchGears implements SearchGears {
   constructor(private readonly prismaService: PrismaService) {}
 
   async search(searchOptions: GearSearchOptions): Promise<CatalogGear[]> {
-    const gears = await this.prismaService.catalogGear.findMany({
-      select: SELECT_GEAR,
-    });
+    const gears =
+      await this.prismaService.orm.CatalogGear.with(selectGear).all();
     const filteredGears = filterGears(gears, searchOptions);
     return filteredGears.map((gear) => ({
       ...convertGearToApiContract(gear),

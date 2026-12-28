@@ -1,18 +1,18 @@
 import { CharismaEventParticipation } from "@overbookd/charisma";
 import { DateString } from "@overbookd/time";
+import { existing } from "../../common/query/existing";
 import { PrismaService } from "../../prisma.service";
 import { ViewParticipations } from "../charisma-event.service";
-import { SELECT_CHARISMA_EVENT_PARTICIPATION } from "./participation.query";
+import { selectParticipation } from "./participation.query";
 
 export class PrismaViewCharismaEventParticipations implements ViewParticipations {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(): Promise<CharismaEventParticipation[]> {
     const participations =
-      await this.prisma.charismaEventParticipation.findMany({
-        select: SELECT_CHARISMA_EVENT_PARTICIPATION,
-        orderBy: { eventDate: "desc" },
-      });
+      await this.prisma.orm.CharismaEventParticipation.with(selectParticipation)
+        .orderBy(({ eventDate }) => eventDate.desc())
+        .all();
     return participations.map((participation) => ({
       ...participation,
       eventDate: participation.eventDate as DateString,
@@ -24,14 +24,12 @@ export class PrismaViewCharismaEventParticipations implements ViewParticipations
     eventDate: DateString,
     participantId: number,
   ): Promise<void> {
-    await this.prisma.charismaEventParticipation.delete({
-      where: {
-        participantId_slug_eventDate: {
-          participantId,
-          slug,
-          eventDate,
-        },
-      },
-    });
+    await existing(
+      this.prisma.orm.CharismaEventParticipation.where({
+        participantId,
+        slug,
+        eventDate,
+      }).deleteFirst(),
+    );
   }
 }

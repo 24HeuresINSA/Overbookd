@@ -1,5 +1,6 @@
 import { TeamRevoking, TeamsRevoking } from "@overbookd/access-manager";
 import { Permission } from "@overbookd/permission";
+import { existing } from "../../common/query/existing";
 import { PrismaService } from "../../prisma.service";
 
 export class PrismaTeamsRevoking implements TeamsRevoking {
@@ -10,9 +11,12 @@ export class PrismaTeamsRevoking implements TeamsRevoking {
   } {
     return {
       revoke: async (permission: Permission) => {
-        await this.prisma.teamPermission.delete({
-          where: unique({ team, permission }),
-        });
+        await existing(
+          this.prisma.orm.TeamPermission.where({
+            teamCode: team,
+            permissionName: permission,
+          }).deleteFirst(),
+        );
       },
     };
   }
@@ -22,17 +26,12 @@ export class PrismaTeamsRevoking implements TeamsRevoking {
   } {
     return {
       ableTo: async (permission: Permission) => {
-        const teamPermission = await this.prisma.teamPermission.findUnique({
-          where: unique({ team, permission }),
-        });
+        const teamPermission = await this.prisma.orm.TeamPermission.where({
+          teamCode: team,
+          permissionName: permission,
+        }).first();
         return teamPermission !== null;
       },
     };
   }
-}
-
-function unique({ team, permission }: { team: string; permission: string }) {
-  return {
-    permissionName_teamCode: { teamCode: team, permissionName: permission },
-  };
 }

@@ -1,7 +1,7 @@
 import type { Signage } from "@overbookd/signa";
 
 type WithPotentialImage = {
-  image?: string;
+  image?: string | null;
   imageBlob?: string;
 };
 

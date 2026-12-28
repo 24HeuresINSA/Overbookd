@@ -41,10 +41,10 @@ import { PrismaViewBorrows } from "./repositories/view-borrows.prisma";
     {
       provide: InitBorrow,
       useFactory: async (borrows: PrismaInitBorrows, prisma: PrismaService) => {
-        const {
-          _max: { id: maxId },
-        } = await prisma.borrow.aggregate({ _max: { id: true } });
-        return new InitBorrow(borrows, maxId + 1);
+        const { maxId } = await prisma.orm.Borrow.aggregate((rows) => ({
+          maxId: rows.max("id"),
+        }));
+        return new InitBorrow(borrows, (maxId ?? 0) + 1);
       },
       inject: [PrismaInitBorrows, PrismaService],
     },

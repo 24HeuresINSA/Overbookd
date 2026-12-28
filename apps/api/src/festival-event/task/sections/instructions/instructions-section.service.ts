@@ -24,7 +24,7 @@ export class InstructionsSectionService {
     instructions: UpdateInstructionsForm,
     user: RequestHydratedUser,
   ): Promise<FestivalTask> {
-    const instigator = await this.adherents.findOne(user.id);
+    const instigator = (await this.adherents.findOne(user.id))!;
     const appointment = instructions.appointmentId
       ? { appointment: await this.locations.find(instructions.appointmentId) }
       : {};
@@ -42,7 +42,7 @@ export class InstructionsSectionService {
     instructions: ForceInstructions,
     user: RequestHydratedUser,
   ): Promise<FestivalTask> {
-    const instigator = await this.adherents.findOne(user.id);
+    const instigator = (await this.adherents.findOne(user.id))!;
 
     return this.prepare.forceInstructions(id, instructions, instigator);
   }
@@ -51,7 +51,7 @@ export class InstructionsSectionService {
     id: FestivalTask["id"],
     contactId: Contact["id"],
   ): Promise<FestivalTask> {
-    const contact = await this.adherents.findContact(contactId);
+    const contact = (await this.adherents.findContact(contactId))!;
     return this.prepare.addContact(id, contact);
   }
 
@@ -66,7 +66,7 @@ export class InstructionsSectionService {
     id: FestivalTask["id"],
     volunteerId: Volunteer["id"],
   ): Promise<FestivalTask> {
-    const contact = await this.adherents.findOne(volunteerId);
+    const contact = (await this.adherents.findOne(volunteerId))!;
     return this.prepare.addInChargeVolunteer(id, contact);
   }
 
@@ -82,7 +82,7 @@ export class InstructionsSectionService {
     { volunteers, instruction }: InitInChargeForm,
     user: RequestHydratedUser,
   ): Promise<FestivalTask> {
-    const instigator = await this.adherents.findOne(user.id);
+    const instigator = (await this.adherents.findOne(user.id))!;
     const form = {
       volunteers: await this.adherents.findMatching(volunteers),
       instruction,
@@ -94,7 +94,7 @@ export class InstructionsSectionService {
     id: FestivalTask["id"],
     user: RequestHydratedUser,
   ): Promise<FestivalTask> {
-    const instigator = await this.adherents.findOne(user.id);
+    const instigator = (await this.adherents.findOne(user.id))!;
     return this.prepare.clearInCharge(id, instigator);
   }
 }

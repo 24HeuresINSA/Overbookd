@@ -5,14 +5,16 @@ import {
 } from "@overbookd/assignment";
 import { Volunteer } from "@overbookd/festival-event";
 import { ALL_TEAM_MEMBERS } from "@overbookd/festival-event-constants";
+import { and } from "@prisma/orm-postgres/orm-client";
+import { existing } from "../../../common/query/existing";
 import { IS_NOT_DELETED } from "../../../common/query/not-deleted.query";
-import { SELECT_TEAM_CODES } from "../../../common/query/user.query";
+import { selectUserWithTeamCodes } from "../../../common/query/user.query";
+import { FieldsOf, required } from "../../../orm";
 import { PrismaService } from "../../../prisma.service";
 import {
+  ASSIGNMENT_IDENTIFIER,
   DatabaseAssignmentIdentifier,
-  SELECT_ASSIGNMENT_IDENTIFIER,
-  uniqueAssignment,
-  updateAssigneeOnAssignmentWithTeam,
+  uniqueAssignee,
 } from "./assignment.query";
 
 type DatabaseAssignmentForTeamAssignment = DatabaseAssignmentIdentifier & {
@@ -25,30 +27,33 @@ export class PrismaTeamAssignments implements TeamAssignments {
   async findTeamAssignmentsToAddForVolunteer(
     volunteerId: Volunteer["id"],
   ): Promise<AssignmentIdentifierWithTeam[]> {
-    const volunteer = await this.prisma.user.findUnique({
-      where: { id: volunteerId, ...IS_NOT_DELETED },
-      select: SELECT_TEAM_CODES,
-    });
-    const teams = volunteer.teams.map(({ teamCode }) => teamCode);
+    const teams = await this.findTeamsOf(volunteerId);
 
-    const teamsCondition = {
-      teamCode: { in: teams },
-      count: ALL_TEAM_MEMBERS,
-    };
-    const assignments = await this.prisma.assignment.findMany({
-      where: {
-        mobilization: { teams: { some: teamsCondition } },
-        assignees: { none: { userId: volunteerId } },
-      },
-      select: {
-        ...SELECT_ASSIGNMENT_IDENTIFIER,
-        mobilization: {
-          select: {
-            teams: { where: teamsCondition, select: { teamCode: true } },
-          },
-        },
-      },
-    });
+    const isFullyRequested = ({
+      teamCode,
+      count,
+    }: FieldsOf<"FestivalTaskMobilizationTeam">) =>
+      and(teamCode.in(teams), count.eq(ALL_TEAM_MEMBERS));
+
+    const assignments = await this.prisma.orm.Assignment.select(
+      ...ASSIGNMENT_IDENTIFIER,
+    )
+      .where(({ mobilization, assignees }) =>
+        and(
+          mobilization.some(({ teams }) => teams.some(isFullyRequested)),
+          assignees.none({ userId: volunteerId }),
+        ),
+      )
+      .include("mobilization", (mobilization) =>
+        required(
+          mobilization
+            .select("id")
+            .include("teams", (teams) =>
+              teams.select("teamCode").where(isFullyRequested),
+            ),
+        ),
+      )
+      .all();
 
     return assignments.map(toAssignmentIdentifierWithTeam);
   }
@@ -56,23 +61,21 @@ export class PrismaTeamAssignments implements TeamAssignments {
   async findTeamAssignmentsToRemoveForVolunteer(
     volunteerId: Volunteer["id"],
   ): Promise<AssignmentIdentifier[]> {
-    const volunteer = await this.prisma.user.findUnique({
-      where: { id: volunteerId, ...IS_NOT_DELETED },
-      select: SELECT_TEAM_CODES,
-    });
-    const teams = volunteer.teams.map(({ teamCode }) => teamCode);
+    const teams = await this.findTeamsOf(volunteerId);
 
-    const assignments = await this.prisma.assignment.findMany({
-      where: {
-        assignees: {
-          some: {
-            userId: volunteerId,
-            teamCode: { not: null, notIn: teams },
-          },
-        },
-      },
-      select: SELECT_ASSIGNMENT_IDENTIFIER,
-    });
+    const assignments = await this.prisma.orm.Assignment.select(
+      ...ASSIGNMENT_IDENTIFIER,
+    )
+      .where(({ assignees }) =>
+        assignees.some(({ userId, teamCode }) =>
+          and(
+            userId.eq(volunteerId),
+            teamCode.isNotNull(),
+            teamCode.notIn(teams),
+          ),
+        ),
+      )
+      .all();
 
     return assignments.map(toAssignmentIdentifier);
   }
@@ -81,38 +84,36 @@ export class PrismaTeamAssignments implements TeamAssignments {
     assignments: AssignmentIdentifierWithTeam[],
     volunteerId: Volunteer["id"],
   ): Promise<void> {
-    await this.prisma.$transaction(
-      assignments.map((assignment) => {
-        const upsert = updateAssigneeOnAssignmentWithTeam(
-          volunteerId,
-          assignment,
-        );
-        return this.prisma.assignment.update({
-          where: uniqueAssignment(assignment),
-          data: { assignees: { upsert } },
+    await this.prisma.transaction(async (orm) => {
+      for (const { as, ...identifier } of assignments) {
+        await orm.Assignee.upsert({
+          create: { ...uniqueAssignee(identifier, volunteerId), teamCode: as },
+          update: { teamCode: as },
         });
-      }),
-    );
+      }
+    });
   }
 
   async unassign(
     assignments: AssignmentIdentifier[],
     assigneeId: number,
   ): Promise<void> {
-    await this.prisma.$transaction(
-      assignments.map(({ assignmentId, mobilizationId, taskId }) =>
-        this.prisma.assignee.delete({
-          where: {
-            userId_assignmentId_mobilizationId_festivalTaskId: {
-              assignmentId,
-              mobilizationId,
-              festivalTaskId: taskId,
-              userId: assigneeId,
-            },
-          },
-        }),
-      ),
-    );
+    await this.prisma.transaction(async (orm) => {
+      for (const identifier of assignments) {
+        await existing(
+          orm.Assignee.where(
+            uniqueAssignee(identifier, assigneeId),
+          ).deleteFirst(),
+        );
+      }
+    });
+  }
+
+  private async findTeamsOf(volunteerId: Volunteer["id"]): Promise<string[]> {
+    const volunteer = await this.prisma.orm.User.with(selectUserWithTeamCodes)
+      .where({ id: volunteerId, ...IS_NOT_DELETED })
+      .first();
+    return volunteer!.teams.map(({ teamCode }) => teamCode);
   }
 }
 
@@ -122,7 +123,7 @@ function toAssignmentIdentifierWithTeam({
   festivalTaskId,
   mobilization,
 }: DatabaseAssignmentForTeamAssignment): AssignmentIdentifierWithTeam {
-  const team = mobilization.teams.at(0).teamCode;
+  const team = mobilization.teams.at(0)!.teamCode;
   return {
     assignmentId: id,
     mobilizationId,

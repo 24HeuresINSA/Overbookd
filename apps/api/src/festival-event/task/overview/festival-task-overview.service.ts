@@ -41,9 +41,9 @@ export class FestivalTaskOverviewService {
     { name, festivalActivityId }: FestivalTaskCreationForm,
     authorId: number,
   ): Promise<FestivalTaskDraft> {
-    const author = await this.repositories.adherents.findOne(authorId);
+    const author = (await this.repositories.adherents.findOne(authorId))!;
     const festivalActivity =
-      await this.repositories.festivalActivities.find(festivalActivityId);
+      (await this.repositories.festivalActivities.find(festivalActivityId))!;
 
     const task = await this.useCases.create.apply({
       author,

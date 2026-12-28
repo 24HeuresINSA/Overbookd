@@ -1,39 +1,28 @@
 import { CatalogGear, GearReferenceCodeGenerator } from "@overbookd/logistic";
+import { orm } from "../../orm";
 
-export const SELECT_GEAR = {
-  id: true,
-  name: true,
-  isPonctualUsage: true,
-  isConsumable: true,
-  slug: true,
-  category: {
-    select: {
-      id: true,
-      name: true,
-      path: true,
-      owner: {
-        select: {
-          name: true,
-          code: true,
-        },
-      },
-    },
-  },
-};
+const GEAR = ["id", "name", "isPonctualUsage", "isConsumable", "slug"] as const;
+
+export const selectGear = orm.CatalogGear.fragment((gears) =>
+  gears
+    .select(...GEAR)
+    .include("category", (category) =>
+      category
+        .select("id", "name", "path")
+        .include("owner", (owner) => owner.select("name", "code")),
+    ),
+);
 
 type DatabaseGear = {
   id: number;
   name: string;
   slug: string;
   category: {
-    owner: {
-      name: string;
-      code: string;
-    };
+    owner: { name: string; code: string } | null;
     id: number;
     name: string;
     path: string;
-  };
+  } | null;
   isPonctualUsage: boolean;
   isConsumable: boolean;
 };

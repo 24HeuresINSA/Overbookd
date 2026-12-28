@@ -5,30 +5,24 @@ import {
 } from "@overbookd/festival-event";
 import { PrismaService } from "../../../../prisma.service";
 import { FestivalActivityBuilder } from "./festival-activity.builder";
-import {
-  FestivalActivityQueryBuilder,
-  SELECT_FESTIVAL_ACTIVITY,
-  buildFestivalActivityCondition,
-} from "./festival-activity.query";
+import { findFestivalActivity } from "./festival-activity.query";
+import { FestivalActivityWriter } from "./festival-activity.writer";
 
 export class PrismaReviewingFestivalActivities implements ReviewingFestivalActivities {
-  constructor(private prisma: PrismaService) {}
+  private readonly writer: FestivalActivityWriter;
+
+  constructor(private readonly prisma: PrismaService) {
+    this.writer = new FestivalActivityWriter(prisma);
+  }
 
   async findById(id: FestivalActivity["id"]): Promise<FestivalActivity | null> {
-    const activity = await this.prisma.festivalActivity.findUnique({
-      where: buildFestivalActivityCondition(id),
-      select: SELECT_FESTIVAL_ACTIVITY,
-    });
+    const activity = await findFestivalActivity(this.prisma.orm, id);
     if (!activity) return null;
     return FestivalActivityBuilder.fromDatabase(activity).festivalActivity;
   }
 
   async save<T extends FestivalActivityReviewable>(activity: T): Promise<T> {
-    const updated = await this.prisma.festivalActivity.update({
-      where: buildFestivalActivityCondition(activity.id),
-      select: SELECT_FESTIVAL_ACTIVITY,
-      data: FestivalActivityQueryBuilder.update(activity),
-    });
+    const updated = await this.writer.update(activity);
     return FestivalActivityBuilder.fromDatabase(updated).festivalActivity as T;
   }
 }

@@ -8,25 +8,27 @@ import { PrismaService } from "../../../prisma.service";
 import {
   DatabaseTask,
   IS_READY_AND_EXISTS,
-  SELECT_TASK_WITH_ASSIGNMENTS,
+  selectTaskWithAssignments,
 } from "./task.query";
 
 export class PrismaTasks implements Tasks {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(): Promise<Task[]> {
-    const tasks = await this.prisma.festivalTask.findMany({
-      where: IS_READY_AND_EXISTS,
-      select: SELECT_TASK_WITH_ASSIGNMENTS,
-    });
+    const tasks = await this.prisma.orm.FestivalTask.with(
+      selectTaskWithAssignments,
+    )
+      .where(IS_READY_AND_EXISTS)
+      .all();
     return tasks.map(toTask);
   }
 
   async findOne(id: TaskIdentifier["id"]): Promise<Task> {
-    const task = await this.prisma.festivalTask.findFirst({
-      where: { id, ...IS_READY_AND_EXISTS },
-      select: SELECT_TASK_WITH_ASSIGNMENTS,
-    });
+    const task = await this.prisma.orm.FestivalTask.with(
+      selectTaskWithAssignments,
+    )
+      .where({ id, ...IS_READY_AND_EXISTS })
+      .first();
     if (!task) throw new TaskNotFoundError(id);
     return toTask(task);
   }
@@ -64,9 +66,9 @@ function toTask(task: DatabaseTask): Task {
   return {
     id: task.id,
     name: task.name,
-    topPriority: task.topPriority,
+    topPriority: task.topPriority!,
     category: task.category,
-    inChargeTeam: task.teamCode,
+    inChargeTeam: task.teamCode!,
     assignments,
   };
 }

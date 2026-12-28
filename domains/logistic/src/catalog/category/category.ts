@@ -21,12 +21,12 @@ export type CatalogCategoryIdentifier = {
 };
 
 export type CatalogCategoryTree = CatalogCategoryIdentifier & {
-  owner?: CategoryOwner;
-  parent?: number;
+  owner?: CategoryOwner | null;
+  parent?: number | null;
   subCategories?: CatalogCategoryTree[];
 };
 
 export type CatalogCategory = CatalogCategoryIdentifier & {
-  owner?: CategoryOwner;
-  parent?: number;
+  owner?: CategoryOwner | null;
+  parent?: number | null;
 };

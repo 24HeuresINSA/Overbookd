@@ -29,5 +29,5 @@ export class InventoryRecordDto implements InventoryRecord {
     description: "Gear comment",
     type: String,
   })
-  comment?: string;
+  comment?: string | null;
 }

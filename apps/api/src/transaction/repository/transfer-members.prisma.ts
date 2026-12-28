@@ -1,21 +1,19 @@
+import { HAVE_PERSONAL_ACCOUNT } from "@overbookd/permission";
 import { Balance, Member, TransferMembers } from "@overbookd/personal-account";
-import { SELECT_TRANSACTIONS_FOR_BALANCE } from "../../common/query/transaction.query";
+import { selectTransactionsForBalance } from "../../common/query/transaction.query";
+import { hasPermission } from "../../common/query/user.query";
 import { PrismaService } from "../../prisma.service";
-import { CAN_HAVE_PERSONAL_ACCOUNT } from "./transaction.query";
 
 export class PrismaTransferMembers implements TransferMembers {
   constructor(private readonly prisma: PrismaService) {}
 
   async getById(adherentId: number): Promise<Member> {
-    const member = await this.prisma.user.findFirst({
-      where: {
-        id: adherentId,
-        ...CAN_HAVE_PERSONAL_ACCOUNT,
-      },
-      select: SELECT_TRANSACTIONS_FOR_BALANCE,
-    });
+    const member = await this.prisma.orm.User.with(selectTransactionsForBalance)
+      .where({ id: adherentId })
+      .where(hasPermission(HAVE_PERSONAL_ACCOUNT))
+      .first();
     const havePersonalAccount = Boolean(member);
-    const balance = havePersonalAccount ? Balance.calculate(member) : undefined;
-    return { havePersonalAccount, balance };
+    const balance = member ? Balance.calculate(member) : undefined;
+    return { havePersonalAccount, balance: balance! };
   }
 }

@@ -9,7 +9,7 @@ export class VolunteerForPlanningLeafletResponseDto implements VolunteerForPlann
   lastName: string;
 
   @ApiProperty({ type: String, required: false })
-  nickname?: string;
+  nickname?: string | null;
 
   @ApiProperty({ type: Number })
   id: number;

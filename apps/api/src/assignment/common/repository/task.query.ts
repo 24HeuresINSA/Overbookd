@@ -1,11 +1,10 @@
 import { READY_TO_ASSIGN } from "@overbookd/festival-event-constants";
-import { IS_NOT_DELETED } from "../../../common/query/not-deleted.query";
+import { and } from "@prisma/orm-postgres/orm-client";
+import { FieldsOf } from "../../../orm";
 
-const NOT_READY_TO_ASSIGN = {
-  status: { not: READY_TO_ASSIGN },
-} as const;
-
-export const EXISTS_AND_NOT_READY_TO_ASSIGN = {
-  ...IS_NOT_DELETED,
-  ...NOT_READY_TO_ASSIGN,
-} as const;
+export function existsAndIsNotReadyToAssign({
+  isDeleted,
+  status,
+}: FieldsOf<"FestivalTask">) {
+  return and(isDeleted.eq(false), status.neq(READY_TO_ASSIGN));
+}

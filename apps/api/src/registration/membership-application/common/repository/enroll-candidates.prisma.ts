@@ -1,92 +1,71 @@
 import { Charisma } from "@overbookd/charisma";
 import { StaffCandidate, VolunteerCandidate } from "@overbookd/http";
-import { STAFF, VOLUNTEER } from "@overbookd/registration";
-import { Edition } from "@overbookd/time";
+import { Membership, STAFF, VOLUNTEER } from "@overbookd/registration";
 import {
+  CHARISMA_PERIOD,
   MinimalCharismaPeriod,
-  SELECT_CHARISMA_PERIOD,
 } from "../../../../common/query/charisma.query";
 import { PrismaService } from "../../../../prisma.service";
 import { EnrollCandidatesRepository } from "./enroll-candidates";
 import {
+  ApplicationStatus,
   DatabaseEnrollableVolunteer,
   DatabaseStaffCandidate,
-  IS_ENROLLABLE_STAFF,
-  IS_ENROLLABLE_VOLUNTEER,
-  IS_REJECTED_STAFF,
-  IS_REJECTED_VOLUNTEER,
-  SELECT_STAFF,
-  SELECT_VOLUNTEER,
+  isCandidateFor,
+  selectStaffCandidates,
+  selectVolunteerCandidates,
 } from "./enroll-candidates.query";
+
+const PENDING = { isRejected: false };
+const REJECTED = { isRejected: true };
 
 export class PrismaEnrollCandidates implements EnrollCandidatesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findStaffCandidates(): Promise<StaffCandidate[]> {
-    const candidates = await this.prisma.user.findMany({
-      orderBy: { id: "asc" },
-      where: IS_ENROLLABLE_STAFF,
-      select: {
-        ...SELECT_STAFF,
-        membershipApplications: {
-          select: {
-            candidatedAt: true,
-          },
-          where: {
-            membership: STAFF,
-            edition: Edition.current,
-            isRejected: false,
-          },
-        },
-      },
-    });
-    return candidates.map(formatToStaffCandidate);
+  findStaffCandidates(): Promise<StaffCandidate[]> {
+    return this.findStaffs(PENDING);
   }
 
   countStaffCandidates(): Promise<number> {
-    return this.prisma.user.count({ where: IS_ENROLLABLE_STAFF });
+    return this.count(STAFF);
   }
 
-  async findRejectedStaffCandidates(): Promise<StaffCandidate[]> {
-    const rejectedCandidates = await this.prisma.user.findMany({
-      orderBy: { id: "asc" },
-      where: IS_REJECTED_STAFF,
-      select: {
-        ...SELECT_STAFF,
-        membershipApplications: {
-          select: {
-            candidatedAt: true,
-          },
-          where: {
-            membership: STAFF,
-            edition: Edition.current,
-            isRejected: true,
-          },
-        },
-      },
-    });
-    return rejectedCandidates.map(formatToStaffCandidate);
+  findRejectedStaffCandidates(): Promise<StaffCandidate[]> {
+    return this.findStaffs(REJECTED);
   }
 
-  async findVolunteerCandidates(): Promise<VolunteerCandidate[]> {
+  findVolunteerCandidates(): Promise<VolunteerCandidate[]> {
+    return this.findVolunteers(PENDING);
+  }
+
+  countVolunteerCandidates(): Promise<number> {
+    return this.count(VOLUNTEER);
+  }
+
+  findRejectedVolunteerCandidates(): Promise<VolunteerCandidate[]> {
+    return this.findVolunteers(REJECTED);
+  }
+
+  private async findStaffs(
+    status: ApplicationStatus,
+  ): Promise<StaffCandidate[]> {
+    const candidates = await this.prisma.orm.User.with(
+      selectStaffCandidates(status),
+    )
+      .where(isCandidateFor(STAFF, status))
+      .orderBy(({ id }) => id.asc())
+      .all();
+    return candidates.map(formatToStaffCandidate);
+  }
+
+  private async findVolunteers(
+    status: ApplicationStatus,
+  ): Promise<VolunteerCandidate[]> {
     const [volunteers, charismaPeriods] = await Promise.all([
-      this.prisma.user.findMany({
-        orderBy: { id: "asc" },
-        where: IS_ENROLLABLE_VOLUNTEER,
-        select: {
-          ...SELECT_VOLUNTEER,
-          membershipApplications: {
-            select: {
-              candidatedAt: true,
-            },
-            where: {
-              membership: VOLUNTEER,
-              edition: Edition.current,
-              isRejected: false,
-            },
-          },
-        },
-      }),
+      this.prisma.orm.User.with(selectVolunteerCandidates(status))
+        .where(isCandidateFor(VOLUNTEER, status))
+        .orderBy(({ id }) => id.asc())
+        .all(),
       this.selectCharismaPeriods(),
     ]);
     return volunteers.map((volunteer) =>
@@ -94,40 +73,15 @@ export class PrismaEnrollCandidates implements EnrollCandidatesRepository {
     );
   }
 
-  countVolunteerCandidates(): Promise<number> {
-    return this.prisma.user.count({ where: IS_ENROLLABLE_VOLUNTEER });
-  }
-
-  async findRejectedVolunteerCandidates(): Promise<VolunteerCandidate[]> {
-    const [rejectedVolunteers, charismaPeriods] = await Promise.all([
-      this.prisma.user.findMany({
-        orderBy: { id: "asc" },
-        where: IS_REJECTED_VOLUNTEER,
-        select: {
-          ...SELECT_VOLUNTEER,
-          membershipApplications: {
-            select: {
-              candidatedAt: true,
-            },
-            where: {
-              membership: VOLUNTEER,
-              edition: Edition.current,
-              isRejected: true,
-            },
-          },
-        },
-      }),
-      this.selectCharismaPeriods(),
-    ]);
-    return rejectedVolunteers.map((volunteer) =>
-      formatToEnrollableVolunteer(volunteer, charismaPeriods),
-    );
+  private async count(membership: Membership): Promise<number> {
+    const { candidates } = await this.prisma.orm.User.where(
+      isCandidateFor(membership, PENDING),
+    ).aggregate((user) => ({ candidates: user.count() }));
+    return candidates;
   }
 
   private async selectCharismaPeriods(): Promise<MinimalCharismaPeriod[]> {
-    return this.prisma.charismaPeriod.findMany({
-      select: SELECT_CHARISMA_PERIOD,
-    });
+    return this.prisma.orm.CharismaPeriod.select(...CHARISMA_PERIOD).all();
   }
 }
 
@@ -154,6 +108,6 @@ function formatToStaffCandidate(staff: DatabaseStaffCandidate): StaffCandidate {
   return {
     ...staff,
     teams: staff.teams.map(({ team }) => team.code),
-    candidatedAt: staff.membershipApplications.at(0).candidatedAt,
+    candidatedAt: staff.membershipApplications.at(0)!.candidatedAt,
   };
 }

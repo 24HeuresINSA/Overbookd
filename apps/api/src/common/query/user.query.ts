@@ -1,34 +1,39 @@
+import { Permission } from "@overbookd/permission";
 import { PERSONNE } from "@overbookd/team-code";
+import { FieldsOf, orm } from "../../orm";
 
-export const SELECT_USER_NAME = {
-  firstName: true,
-  lastName: true,
-  nickname: true,
-};
-export const SELECT_USER_IDENTIFIER = {
-  ...SELECT_USER_NAME,
-  id: true,
-};
-export const SELECT_USER_WITH_PROFILE_PICTURE = {
-  ...SELECT_USER_IDENTIFIER,
-  profilePicture: true,
-};
-export const SELECT_USER_ASSIGNMENT_PREFERENCE = {
-  preference: {
-    select: {
-      assignment: true,
-    },
-  },
-};
-export const IS_MEMBER_OF_VOLUNTEER_TEAM = {
-  teams: { some: { team: { code: PERSONNE } } },
-};
+export const USER_NAME = ["firstName", "lastName", "nickname"] as const;
+export const USER_IDENTIFIER = [...USER_NAME, "id"] as const;
+export const USER_WITH_PROFILE_PICTURE = [
+  ...USER_IDENTIFIER,
+  "profilePicture",
+] as const;
 
-export const SELECT_TEAM_CODES = {
-  teams: { select: { teamCode: true } },
-};
+export const selectUserIdentifier = orm.User.fragment((users) =>
+  users.select(...USER_IDENTIFIER),
+);
 
-export const SELECT_USER_WITH_TEAM_CODES = {
-  ...SELECT_USER_IDENTIFIER,
-  ...SELECT_TEAM_CODES,
-};
+export const selectUserWithProfilePicture = orm.User.fragment((users) =>
+  users.select(...USER_WITH_PROFILE_PICTURE),
+);
+
+export const selectTeamCode = orm.UserTeam.fragment((teams) =>
+  teams.select("teamCode"),
+);
+
+export const selectUserWithTeamCodes = orm.User.fragment((users) =>
+  users.select(...USER_IDENTIFIER).include("teams", selectTeamCode),
+);
+
+export function isMemberOfVolunteerTeam({ teams }: FieldsOf<"User">) {
+  return teams.some({ teamCode: PERSONNE });
+}
+
+export function hasPermission(permission: Permission) {
+  return ({ teams }: FieldsOf<"User">) =>
+    teams.some(({ team }) =>
+      team.some(({ permissions }) =>
+        permissions.some({ permissionName: permission }),
+      ),
+    );
+}

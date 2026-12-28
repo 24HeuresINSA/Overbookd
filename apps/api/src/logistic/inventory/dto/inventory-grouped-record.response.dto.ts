@@ -26,7 +26,7 @@ class LiteInventoryRecordDto implements LiteInventoryRecord {
     description: "Gear comment",
     type: String,
   })
-  comment?: string;
+  comment?: string | null;
 }
 
 export class InventoryGroupedRecordResponseDto implements InventoryGroupedRecord {

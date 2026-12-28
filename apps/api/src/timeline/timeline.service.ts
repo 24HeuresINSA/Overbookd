@@ -6,9 +6,10 @@ import {
   TimelineTask,
 } from "@overbookd/http";
 import { IProvidePeriod } from "@overbookd/time";
-import { PrismaService } from "../../src/prisma.service";
-import { SELECT_PERIOD } from "../common/query/period.query";
-import { SELECT_TEAM_CODES } from "../common/query/user.query";
+import { isOverlapping, PERIOD } from "../common/query/period.query";
+import { selectTeamCode } from "../common/query/user.query";
+import { FieldsOf, required } from "../orm";
+import { PrismaService } from "../prisma.service";
 
 type DatabaseAssignment = IProvidePeriod & {
   assignees: {
@@ -18,7 +19,7 @@ type DatabaseAssignment = IProvidePeriod & {
       phoneNumber: string;
       teams: { teamCode: string }[];
     };
-    as?: { teamCode: string };
+    teamCode: string | null;
   }[];
 };
 
@@ -31,14 +32,14 @@ type DatabaseTask = {
   id: number;
   name: string;
   mobilizations: DatabaseMobilization[];
-  topPriority: boolean;
-  appointment: { name: string };
+  topPriority: boolean | null;
+  appointment: { name: string } | null;
 };
 
 type DatabaseTimeline = {
   id: number;
   name: string;
-  teamCode: string;
+  teamCode: string | null;
   festivalTasks: DatabaseTask[];
 };
 
@@ -47,94 +48,53 @@ export class TimelineService {
   constructor(private prisma: PrismaService) {}
 
   async getTimelines(period: IProvidePeriod): Promise<TimelineEvent[]> {
-    const where = this.buildTimelineCondition(period);
-    const select = this.buildTimelineSelection(period);
+    const hasAssignmentsDuringPeriod = this.buildTasksCondition(period);
 
-    const timelines = await this.prisma.festivalActivity.findMany({
-      where,
-      select,
-    });
+    const timelines = await this.prisma.orm.FestivalActivity.select(
+      "id",
+      "name",
+      "teamCode",
+    )
+      .where(({ festivalTasks }) =>
+        festivalTasks.some(hasAssignmentsDuringPeriod),
+      )
+      .include("festivalTasks", (tasks) =>
+        tasks
+          .select("id", "name", "topPriority")
+          .where(hasAssignmentsDuringPeriod)
+          .include("appointment", (appointment) => appointment.select("name"))
+          .include("mobilizations", (mobilizations) =>
+            mobilizations
+              .select(...PERIOD)
+              .where(isOverlapping(period))
+              .include("teams", (teams) => teams.select("teamCode"))
+              .include("assignments", (assignments) =>
+                assignments
+                  .select(...PERIOD)
+                  .where(isOverlapping(period))
+                  .include("assignees", (assignees) =>
+                    assignees
+                      .select("teamCode")
+                      .include("personalData", (user) =>
+                        required(
+                          user
+                            .select("firstName", "lastName", "phoneNumber")
+                            .include("teams", selectTeamCode),
+                        ),
+                      ),
+                  ),
+              ),
+          ),
+      )
+      .all();
     return formatTimelines(timelines);
   }
 
-  private buildTimelineSelection(period: IProvidePeriod) {
-    const tasksSelection = this.buildTasksSelection(period);
-    const tasksCondition = this.buildTasksCondition(period);
-
-    return {
-      id: true,
-      name: true,
-      teamCode: true,
-      festivalTasks: {
-        select: tasksSelection,
-        where: tasksCondition,
-      },
-    };
-  }
-
-  private buildTimelineCondition(period: IProvidePeriod) {
-    const tasksCondition = this.buildTasksCondition(period);
-    return { festivalTasks: { some: tasksCondition } };
-  }
-
-  private buildTasksSelection(period: IProvidePeriod) {
-    const mobilizationSelection =
-      this.buildMobilizationsWithAssignmentsSelection(period);
-
-    return {
-      id: true,
-      name: true,
-      topPriority: true,
-      appointment: { select: { name: true } },
-      ...mobilizationSelection,
-    };
-  }
-
-  private buildMobilizationsWithAssignmentsSelection(period: IProvidePeriod) {
-    const overlapPeriodCondition = this.buildOverlapPeriodCondition(period);
-    const selectAssignee = {
-      personalData: {
-        select: {
-          firstName: true,
-          lastName: true,
-          phoneNumber: true,
-          ...SELECT_TEAM_CODES,
-        },
-      },
-      as: true,
-    };
-
-    return {
-      mobilizations: {
-        where: overlapPeriodCondition,
-        select: {
-          ...SELECT_PERIOD,
-          ...SELECT_TEAM_CODES,
-          assignments: {
-            where: overlapPeriodCondition,
-            select: {
-              ...SELECT_PERIOD,
-              assignees: { select: selectAssignee },
-            },
-          },
-        },
-      },
-    };
-  }
-
   private buildTasksCondition(period: IProvidePeriod) {
-    const overlapPeriodCondition = this.buildOverlapPeriodCondition(period);
-    return {
-      mobilizations: {
-        some: {
-          assignments: { some: overlapPeriodCondition },
-        },
-      },
-    };
-  }
-
-  private buildOverlapPeriodCondition({ start, end }: IProvidePeriod) {
-    return { start: { lt: end }, end: { gt: start } };
+    return ({ mobilizations }: FieldsOf<"FestivalTask">) =>
+      mobilizations.some(({ assignments }) =>
+        assignments.some(isOverlapping(period)),
+      );
   }
 }
 
@@ -147,7 +107,7 @@ function formatTimeline(timeline: DatabaseTimeline): TimelineEvent {
     activity: {
       id: timeline.id,
       name: timeline.name,
-      team: timeline.teamCode,
+      team: timeline.teamCode!,
     },
     tasks: timeline.festivalTasks.map(formatTask),
   };
@@ -157,9 +117,9 @@ function formatTask(task: DatabaseTask): TimelineTask {
   return {
     id: task.id,
     name: task.name,
-    appointment: task.appointment.name,
+    appointment: task.appointment!.name,
     mobilizations: task.mobilizations.map(formatMobilization),
-    topPriority: task.topPriority,
+    topPriority: task.topPriority!,
   };
 }
 
@@ -183,7 +143,7 @@ function formatAssignment(assignment: DatabaseAssignment): TimelineAssignment {
       lastName: assignee.personalData.lastName,
       phoneNumber: assignee.personalData.phoneNumber,
       teams: assignee.personalData.teams.map(({ teamCode }) => teamCode),
-      as: assignee.as?.teamCode,
+      as: assignee.teamCode ?? undefined,
     })),
   };
 }

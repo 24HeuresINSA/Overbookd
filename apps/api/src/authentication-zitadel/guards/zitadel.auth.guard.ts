@@ -6,9 +6,11 @@ import {
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { AuthGuard } from "@nestjs/passport";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { lastValueFrom, Observable } from "rxjs";
 import { PrismaService } from "../../prisma.service";
 import { retrievePermissions } from "../../team/utils/permissions";
+import { selectTeamWithPermissions } from "../../user/user.query";
 import { IS_PUBLIC_KEY } from "../decorators/public.decorator";
 import { SSE_KEY } from "../decorators/sse-auth.decorator";
 import { AdditionalOverbookdUserData } from "../request-hydrated-user";
@@ -54,28 +56,13 @@ export class ZitadelAuthGuard extends AuthGuard("zitadel") {
       const zitadelUser: ConnectedZitadelUser | undefined = request.user;
       if (!zitadelUser) return canActivate;
 
-      const rawOverbookdData = await this.prisma.user.findFirst({
-        where: {
-          OR: [{ email: zitadelUser.email }, { zitadelId: zitadelUser.sub }],
-        },
-        select: {
-          id: true,
-          teams: {
-            select: {
-              team: {
-                select: {
-                  code: true,
-                  permissions: {
-                    select: {
-                      permissionName: true,
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-      });
+      const rawOverbookdData = await this.prisma.orm.User.select("id")
+        .where(({ email, zitadelId }) =>
+          or(email.eq(zitadelUser.email), zitadelId.eq(zitadelUser.sub)),
+        )
+        .include("teams", selectTeamWithPermissions)
+        .orderBy(({ id }) => id.asc())
+        .first();
       if (!rawOverbookdData) return canActivate;
 
       const userData: RawRequestUserData = {

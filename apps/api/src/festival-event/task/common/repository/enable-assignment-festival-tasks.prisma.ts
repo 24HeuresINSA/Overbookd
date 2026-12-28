@@ -10,22 +10,20 @@ import {
   FestivalTaskBuilder,
   ReadyToReviewBuilder,
 } from "./festival-task.builder";
-import {
-  FestivalTaskQueryBuilder,
-  SELECT_FESTIVAL_TASK,
-  buildFestivalTaskCondition,
-} from "./festival-task.query";
+import { findFestivalTask } from "./festival-task.query";
+import { FestivalTaskWriter } from "./festival-task.writer";
 
 export class PrismaEnableAssignmentFestivalTasks implements FestivalTasksForEnableAssignment {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly writer: FestivalTaskWriter;
+
+  constructor(private readonly prisma: PrismaService) {
+    this.writer = new FestivalTaskWriter(prisma);
+  }
 
   async findById(
     id: FestivalTask["id"],
   ): Promise<FestivalTaskWithoutConflicts | null> {
-    const task = await this.prisma.festivalTask.findUnique({
-      where: buildFestivalTaskCondition(id),
-      select: SELECT_FESTIVAL_TASK,
-    });
+    const task = await findFestivalTask(this.prisma.orm, id);
     if (!task) return null;
     return FestivalTaskBuilder.fromDatabase(task).festivalTask;
   }
@@ -33,11 +31,7 @@ export class PrismaEnableAssignmentFestivalTasks implements FestivalTasksForEnab
   async save(
     task: FestivalTaskReadyToAssign,
   ): Promise<ReadyToAssignWithoutConflicts> {
-    const readyToAssign = await this.prisma.festivalTask.update({
-      where: buildFestivalTaskCondition(task.id),
-      data: FestivalTaskQueryBuilder.enableAssignment(task),
-      select: SELECT_FESTIVAL_TASK,
-    });
+    const readyToAssign = await this.writer.enableAssignment(task);
     return ReadyToReviewBuilder.fromDatabase(readyToAssign).festivalTask;
   }
 }

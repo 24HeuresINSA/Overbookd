@@ -1,7 +1,6 @@
 import {
   BaseFulfilledRegistration,
   NewcomerRepository,
-  RegistrationTeamCode,
   Registree,
 } from "@overbookd/registration";
 import { PrismaService } from "../../../prisma.service";
@@ -10,32 +9,28 @@ export class PrismaNewcomerRepository implements NewcomerRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async isEmailUsed(email: string): Promise<boolean> {
-    const existing = await this.prisma.user.findFirst({
-      where: { email },
-      select: { id: true },
-    });
+    const existing = await this.prisma.orm.User.select("id")
+      .where({ email })
+      .first();
     return existing !== null;
   }
 
   async save(fulfilledForm: BaseFulfilledRegistration): Promise<Registree> {
     const { mobilePhone, ...similarProperties } = fulfilledForm;
-    const data = {
-      ...similarProperties,
-      phoneNumber: mobilePhone,
-      teams: {
-        createMany: {
-          data: fulfilledForm.teams.map((team: RegistrationTeamCode) => ({
-            teamCode: team,
-          })),
-          skipDuplicates: true,
-        },
-      },
-    };
-    const { id } = await this.prisma.user.upsert({
-      where: { email: fulfilledForm.email },
-      update: data,
-      create: data,
-      select: { id: true },
+    const { teams, ...personalData } = similarProperties;
+    const user = { ...personalData, phoneNumber: mobilePhone };
+
+    const { id } = await this.prisma.transaction(async (orm) => {
+      const { id } = await orm.User.select("id").upsert({
+        create: user,
+        update: user,
+        conflictOn: ["email"],
+      });
+      await orm.UserTeam.createAndCount(
+        teams.map((teamCode) => ({ userId: id, teamCode })),
+        { onConflict: "skip" },
+      );
+      return { id };
     });
 
     return {

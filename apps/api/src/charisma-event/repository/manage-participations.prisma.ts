@@ -7,9 +7,9 @@ import {
 } from "@overbookd/charisma";
 import { DateString } from "@overbookd/time";
 import { User } from "@overbookd/user";
-import { SELECT_USER_IDENTIFIER } from "../../common/query/user.query";
+import { existing } from "../../common/query/existing";
 import { PrismaService } from "../../prisma.service";
-import { SELECT_CHARISMA_EVENT_PARTICIPATION } from "./participation.query";
+import { selectParticipation } from "./participation.query";
 
 export class PrismaManageCharismaEventParticipations implements CharismaEventParticipations {
   constructor(private readonly prisma: PrismaService) {}
@@ -20,14 +20,12 @@ export class PrismaManageCharismaEventParticipations implements CharismaEventPar
     participants: ParticipantTakingPartInCharismaEvent[],
   ): Promise<User[]> {
     const participations =
-      await this.prisma.charismaEventParticipation.findMany({
-        where: {
-          slug,
-          eventDate,
-          participantId: { in: participants.map(({ id }) => id) },
-        },
-        select: { participant: { select: SELECT_USER_IDENTIFIER } },
-      });
+      await this.prisma.orm.CharismaEventParticipation.with(selectParticipation)
+        .where({ slug, eventDate })
+        .where(({ participantId }) =>
+          participantId.in(participants.map(({ id }) => id)),
+        )
+        .all();
     return participations.map(({ participant }) => participant);
   }
 
@@ -36,10 +34,9 @@ export class PrismaManageCharismaEventParticipations implements CharismaEventPar
   ): Promise<CharismaEventParticipation[]> {
     const newParticipations = await Promise.all(
       participations.map((participation) =>
-        this.prisma.charismaEventParticipation.create({
-          data: participation,
-          select: SELECT_CHARISMA_EVENT_PARTICIPATION,
-        }),
+        this.prisma.orm.CharismaEventParticipation.with(
+          selectParticipation,
+        ).create(participation),
       ),
     );
     return newParticipations.map((participation) => ({
@@ -54,27 +51,23 @@ export class PrismaManageCharismaEventParticipations implements CharismaEventPar
     participantId: number,
   ): Promise<boolean> {
     const participation =
-      await this.prisma.charismaEventParticipation.findFirst({
-        where: { slug, eventDate, participantId },
-      });
+      await this.prisma.orm.CharismaEventParticipation.where({
+        slug,
+        eventDate,
+        participantId,
+      }).first();
     return participation !== null;
   }
 
   async edit(
     participation: EditCharismaEventParticipation,
   ): Promise<CharismaEventParticipation> {
-    const updatedParticipation =
-      await this.prisma.charismaEventParticipation.update({
-        where: {
-          participantId_slug_eventDate: {
-            slug: participation.slug,
-            eventDate: participation.eventDate,
-            participantId: participation.participantId,
-          },
-        },
-        data: participation,
-        select: SELECT_CHARISMA_EVENT_PARTICIPATION,
-      });
+    const { slug, eventDate, participantId } = participation;
+    const updatedParticipation = await existing(
+      this.prisma.orm.CharismaEventParticipation.with(selectParticipation)
+        .where({ slug, eventDate, participantId })
+        .updateFirst(participation),
+    );
     return {
       ...updatedParticipation,
       eventDate: updatedParticipation.eventDate as DateString,

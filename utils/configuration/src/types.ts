@@ -1,6 +1,6 @@
 export type Configuration<
-  T extends object | string | number | boolean =
-    object | string | number | boolean,
+  T extends object | string | number | boolean | null =
+    object | string | number | boolean | null,
 > = {
   key: string;
   value: T;

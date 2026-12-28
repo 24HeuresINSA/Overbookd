@@ -99,7 +99,7 @@ export class MailService implements OnApplicationBootstrap {
       async ({ data: enrolling }) => {
         this.logger.log("Send volunteer-enrolled mail");
         const volunteer = await this.members.byId(enrolling.candidate.id);
-        this.enrollVolunteer(volunteer);
+        this.enrollVolunteer(volunteer!);
       },
     );
 
@@ -117,12 +117,17 @@ export class MailService implements OnApplicationBootstrap {
         const activity = { id, name: general.name };
         const reason = rejected.reason;
 
-        const [rejector, { email }] = await Promise.all([
+        const [rejector, recipient] = await Promise.all([
           this.members.byId(rejected.by),
           this.members.byId(inCharge.adherent.id),
         ]);
 
-        this.festivalActivityRejected({ email, reason, rejector, activity });
+        this.festivalActivityRejected({
+          email: recipient!.email,
+          reason,
+          rejector: rejector!,
+          activity,
+        });
       },
     );
 
@@ -139,12 +144,17 @@ export class MailService implements OnApplicationBootstrap {
       const task = { id, name: general.name };
       const reason = event.reason;
 
-      const [rejector, { email }] = await Promise.all([
+      const [rejector, recipient] = await Promise.all([
         this.members.byId(event.by),
         this.members.byId(general.administrator.id),
       ]);
 
-      this.festivalTaskRejected({ email, reason, rejector, task });
+      this.festivalTaskRejected({
+        email: recipient!.email,
+        reason,
+        rejector: rejector!,
+        task,
+      });
     });
 
     this.eventStore.festivalActivityApproved.subscribe(
@@ -156,7 +166,7 @@ export class MailService implements OnApplicationBootstrap {
         if (stillInReviewCount > 0) return;
 
         this.logger.log("Send festival-activity-validated mail");
-        const { email } = await this.members.byId(inCharge.adherent.id);
+        const { email } = (await this.members.byId(inCharge.adherent.id))!;
         const activity = { name: general.name, id };
 
         this.festivalActivityValidated({ email, activity });

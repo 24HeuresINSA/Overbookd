@@ -1,30 +1,25 @@
 import { Adherent, Contact } from "@overbookd/festival-event";
+import { selectUserIdentifier } from "../../../../common/query/user.query";
 import { PrismaService } from "../../../../prisma.service";
-import { SELECT_VOLUNTEER } from "../../../common/repository/volunteer.query";
 import { Adherents } from "../festival-task-common.model";
-import { SELECT_CONTACT } from "./adherent.query";
+import { selectContact } from "./adherent.query";
 
 export class PrismaAdherents implements Adherents {
   constructor(private readonly prisma: PrismaService) {}
 
-  findOne(id: Adherent["id"]): Promise<Adherent | null> {
-    return this.prisma.user.findFirst({
-      where: { id },
-      select: SELECT_VOLUNTEER,
-    });
+  async findOne(id: Adherent["id"]): Promise<Adherent | null> {
+    return this.prisma.orm.User.with(selectUserIdentifier)
+      .where({ id })
+      .first();
   }
 
-  findMatching(ids: Adherent["id"][]): Promise<Adherent[]> {
-    return this.prisma.user.findMany({
-      where: { id: { in: ids } },
-      select: SELECT_VOLUNTEER,
-    });
+  async findMatching(ids: Adherent["id"][]): Promise<Adherent[]> {
+    return this.prisma.orm.User.with(selectUserIdentifier)
+      .where(({ id }) => id.in(ids))
+      .all();
   }
 
-  findContact(id: Contact["id"]): Promise<Contact | null> {
-    return this.prisma.user.findFirst({
-      where: { id },
-      select: SELECT_CONTACT,
-    });
+  async findContact(id: Contact["id"]): Promise<Contact | null> {
+    return this.prisma.orm.User.with(selectContact).where({ id }).first();
   }
 }

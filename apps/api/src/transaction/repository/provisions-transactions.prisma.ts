@@ -4,9 +4,8 @@ import {
   ProvisionsTransactionForm,
   ProvisionsTransactions,
 } from "@overbookd/personal-account";
-import { SELECT_USER_IDENTIFIER } from "../../common/query/user.query";
 import { PrismaService } from "../../prisma.service";
-import { SELECT_BASE_TRANSACTION } from "./transaction.query";
+import { selectTransactionWithPayee } from "./transaction.query";
 
 export class PrismaProvisionsTransactions implements ProvisionsTransactions {
   constructor(private readonly prisma: PrismaService) {}
@@ -16,18 +15,12 @@ export class PrismaProvisionsTransactions implements ProvisionsTransactions {
   ): Promise<ProvisionsTransaction[]> {
     const created = await Promise.all(
       transactions.map((transaction) =>
-        this.prisma.transaction.create({
-          data: {
-            amount: transaction.amount,
-            context: transaction.context,
-            createdAt: transaction.date,
-            from: transaction.from,
-            type: transaction.type,
-          },
-          select: {
-            ...SELECT_BASE_TRANSACTION,
-            payee: { select: SELECT_USER_IDENTIFIER },
-          },
+        this.prisma.orm.Transaction.with(selectTransactionWithPayee).create({
+          amount: transaction.amount,
+          context: transaction.context,
+          createdAt: transaction.date,
+          from: transaction.from,
+          type: transaction.type,
         }),
       ),
     );
@@ -36,7 +29,7 @@ export class PrismaProvisionsTransactions implements ProvisionsTransactions {
       amount: transaction.amount,
       context: transaction.context,
       type: transaction.type as typeof PROVISIONS,
-      from: transaction.payee,
+      from: transaction.payee!,
       date: transaction.createdAt,
     }));
   }

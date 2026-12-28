@@ -6,12 +6,10 @@ export class PrismaMembershipApplicationForRegistrationRepository implements Mem
   constructor(private readonly prisma: PrismaService) {}
 
   async hasValidApplication(id: number): Promise<boolean> {
-    const application = await this.prisma.membershipApplication.findFirst({
-      where: {
-        user: { id },
-        edition: Edition.current,
-      },
-    });
+    const application = await this.prisma.orm.MembershipApplication.where({
+      userId: id,
+      edition: Edition.current,
+    }).first();
     return application !== null;
   }
 }

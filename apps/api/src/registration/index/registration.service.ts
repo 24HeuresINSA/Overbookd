@@ -95,8 +95,8 @@ export class RegistrationService {
           firstName: user.givenName,
           lastName: user.familyName,
           nickname: user.nickname,
-          mobilePhone: user.phoneNumber,
-          birthDate: user.birthDate,
+          mobilePhone: user.phoneNumber!,
+          birthDate: user.birthDate!,
           teams: [],
           hasApprovedEULA: true,
           status: registrationAccountStatuses.EXISTING,
@@ -200,7 +200,7 @@ export class RegistrationService {
   private async updateZitadelUser(form: ExistingAccountFulfilledRegistration) {
     const zitadelId =
       (await this.repository.user.getZitadelIdByEmail(form.email)) ??
-      (await this.service.zitadel.getZitadelUserByEmail(form.email)).userId;
+      (await this.service.zitadel.getZitadelUserByEmail(form.email))!.userId;
 
     return this.service.zitadel.updateZitadelUser(zitadelId, {
       profile: {

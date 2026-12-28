@@ -1,4 +1,5 @@
-export const SELECT_LOCATION = {
-  id: true,
-  name: true,
-};
+import { orm } from "../../../orm";
+
+export const selectLocation = orm.SignaLocation.fragment((locations) =>
+  locations.select("id", "name"),
+);

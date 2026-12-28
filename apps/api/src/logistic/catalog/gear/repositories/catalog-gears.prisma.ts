@@ -5,10 +5,11 @@ import {
   GearLinkedItems,
   SavedCatalogGear,
 } from "@overbookd/logistic";
+import { existing } from "../../../../common/query/existing";
 import { PrismaService } from "../../../../prisma.service";
 import {
   convertGearToApiContract,
-  SELECT_GEAR,
+  selectGear,
 } from "../../../common/gear.query";
 
 @Injectable()
@@ -16,53 +17,56 @@ export class PrismaCatalogGears implements CatalogGears {
   constructor(private readonly prismaService: PrismaService) {}
 
   async findById(id: number): Promise<CatalogGear | undefined> {
-    const gear = await this.prismaService.catalogGear.findUnique({
-      where: { id },
-      select: SELECT_GEAR,
-    });
+    const gear = await this.prismaService.orm.CatalogGear.with(selectGear)
+      .where({ id })
+      .first();
     return gear ? convertGearToApiContract(gear) : undefined;
   }
 
   async findBySlug(slug: string): Promise<CatalogGear | undefined> {
-    const gear = await this.prismaService.catalogGear.findUnique({
-      where: { slug },
-      select: SELECT_GEAR,
-    });
+    const gear = await this.prismaService.orm.CatalogGear.with(selectGear)
+      .where({ slug })
+      .first();
     return gear ? convertGearToApiContract(gear) : undefined;
   }
 
   async addGear(gear: Omit<SavedCatalogGear, "id">): Promise<CatalogGear> {
     const { category, owner: _, ...baseGear } = gear;
-    const newGear = await this.prismaService.catalogGear.create({
-      data: { ...baseGear, category: { connect: { id: category.id } } },
-      select: SELECT_GEAR,
-    });
+    const newGear = await this.prismaService.orm.CatalogGear.with(
+      selectGear,
+    ).create({ ...baseGear, categoryId: category!.id });
     return convertGearToApiContract(newGear);
   }
 
   async updateGear(gear: SavedCatalogGear): Promise<CatalogGear> {
     const { id, category, owner: _, ...data } = gear;
-    const updatedGear = await this.prismaService.catalogGear.update({
-      data: { ...data, category: { connect: { id: category.id } } },
-      select: SELECT_GEAR,
-      where: { id },
-    });
+    const updatedGear = await existing(
+      this.prismaService.orm.CatalogGear.with(selectGear)
+        .where({ id })
+        .updateFirst({ ...data, categoryId: category!.id }),
+    );
     return convertGearToApiContract(updatedGear);
   }
 
   async removeGear(id: number): Promise<void> {
-    await this.prismaService.catalogGear.delete({ where: { id } });
+    await existing(
+      this.prismaService.orm.CatalogGear.where({ id }).deleteFirst(),
+    );
   }
 
   async getLinkedItems(id: number): Promise<GearLinkedItems> {
-    const gear = await this.prismaService.catalogGear.findUnique({
-      where: { id },
-      select: {
-        festivalActivityInquiries: { select: { faId: true } },
-        festivalTaskInquiries: { select: { ftId: true } },
-        borrows: { select: { borrowId: true } },
-      },
-    });
+    const gear = await existing(
+      this.prismaService.orm.CatalogGear.select("id")
+        .where({ id })
+        .include("festivalActivityInquiries", (inquiries) =>
+          inquiries.select("faId"),
+        )
+        .include("festivalTaskInquiries", (inquiries) =>
+          inquiries.select("ftId"),
+        )
+        .include("borrows", (borrows) => borrows.select("borrowId"))
+        .first(),
+    );
     return {
       activities: gear.festivalActivityInquiries.map(({ faId }) => faId),
       tasks: gear.festivalTaskInquiries.map(({ ftId }) => ftId),

@@ -1,23 +1,22 @@
 import { IProvidePeriod } from "@overbookd/time";
-import { SELECT_PERIOD } from "./period.query";
-
-const SELECT_CHARISMA = { charisma: true };
-
-export const SELECT_USER_DATA_FOR_CHARISMA = {
-  charismaEventParticipations: { select: SELECT_CHARISMA },
-  availabilities: { select: SELECT_PERIOD },
-};
+import { orm } from "../../orm";
+import { PERIOD } from "./period.query";
 
 export type UserDataForCharisma = {
   charismaEventParticipations: { charisma: number }[];
   availabilities: IProvidePeriod[];
 };
 
-export const SELECT_CHARISMA_PERIOD = {
-  ...SELECT_PERIOD,
-  ...SELECT_CHARISMA,
-};
+export const CHARISMA_PERIOD = [...PERIOD, "charisma"] as const;
 
 export type MinimalCharismaPeriod = IProvidePeriod & {
   charisma: number;
 };
+
+export const selectCharisma = orm.CharismaEventParticipation.fragment(
+  (participations) => participations.select("charisma"),
+);
+
+export const selectAvailabilities = orm.VolunteerAvailability.fragment(
+  (availabilities) => availabilities.select(...PERIOD),
+);

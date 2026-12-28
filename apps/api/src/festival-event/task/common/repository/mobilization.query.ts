@@ -1,19 +1,28 @@
 import { Volunteer } from "@overbookd/festival-event";
-import { SELECT_PERIOD_WITH_ID } from "../../../../common/query/period.query";
-import { SELECT_VOLUNTEER } from "../../../common/repository/volunteer.query";
+import {
+  BY_PERIOD,
+  PERIOD_WITH_ID,
+} from "../../../../common/query/period.query";
+import { selectUserIdentifier } from "../../../../common/query/user.query";
+import { orm, required } from "../../../../orm";
 
-const SELECT_TEAM = {
-  count: true,
-  teamCode: true,
-};
-
-export const SELECT_MOBILIZATION = {
-  ...SELECT_PERIOD_WITH_ID,
-  volunteers: { select: { volunteer: { select: SELECT_VOLUNTEER } } },
-  teams: { select: SELECT_TEAM },
-  durationSplitInHour: true,
-  assignments: { select: SELECT_PERIOD_WITH_ID },
-};
+export const selectMobilization = orm.FestivalTaskMobilization.fragment(
+  (mobilizations) =>
+    mobilizations
+      .select(...PERIOD_WITH_ID, "durationSplitInHour")
+      .include("volunteers", (volunteers) =>
+        volunteers
+          .select("volunteerId")
+          .include("volunteer", (volunteer) =>
+            required(volunteer.with(selectUserIdentifier)),
+          ),
+      )
+      .include("teams", (teams) => teams.select("count", "teamCode"))
+      .include("assignments", (assignments) =>
+        assignments.select(...PERIOD_WITH_ID),
+      )
+      .orderBy(BY_PERIOD),
+);
 
 type DatabaseTeam = {
   count: number;

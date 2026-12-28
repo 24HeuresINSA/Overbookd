@@ -1,5 +1,5 @@
-export const SELECT_CATALOG_SIGNAGE = {
-  id: true,
-  name: true,
-  type: true,
-};
+import { orm } from "../../../../orm";
+
+export const selectCatalogSignage = orm.CatalogSignage.fragment((signages) =>
+  signages.select("id", "name", "type"),
+);

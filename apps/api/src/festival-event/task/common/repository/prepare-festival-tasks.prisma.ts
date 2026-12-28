@@ -5,22 +5,20 @@ import {
 } from "@overbookd/festival-event";
 import { PrismaService } from "../../../../prisma.service";
 import { FestivalTaskBuilder } from "./festival-task.builder";
-import {
-  FestivalTaskQueryBuilder,
-  SELECT_FESTIVAL_TASK,
-  buildFestivalTaskCondition,
-} from "./festival-task.query";
+import { findFestivalTask } from "./festival-task.query";
+import { FestivalTaskWriter } from "./festival-task.writer";
 
 export class PrismaPrepareFestivalTasks implements FestivalTasksForPrepare {
-  constructor(private prisma: PrismaService) {}
+  private readonly writer: FestivalTaskWriter;
+
+  constructor(private readonly prisma: PrismaService) {
+    this.writer = new FestivalTaskWriter(prisma);
+  }
 
   async findById(
     id: FestivalTask["id"],
   ): Promise<FestivalTaskWithoutConflicts | null> {
-    const task = await this.prisma.festivalTask.findUnique({
-      where: buildFestivalTaskCondition(id),
-      select: SELECT_FESTIVAL_TASK,
-    });
+    const task = await findFestivalTask(this.prisma.orm, id);
     if (!task) return null;
     return FestivalTaskBuilder.fromDatabase(task).festivalTask;
   }
@@ -28,11 +26,7 @@ export class PrismaPrepareFestivalTasks implements FestivalTasksForPrepare {
   async save(
     task: FestivalTaskWithoutConflicts,
   ): Promise<FestivalTaskWithoutConflicts> {
-    const updated = await this.prisma.festivalTask.update({
-      where: buildFestivalTaskCondition(task.id),
-      select: SELECT_FESTIVAL_TASK,
-      data: FestivalTaskQueryBuilder.update(task),
-    });
+    const updated = await this.writer.update(task);
     return FestivalTaskBuilder.fromDatabase(updated).festivalTask;
   }
 }

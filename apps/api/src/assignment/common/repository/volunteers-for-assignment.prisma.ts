@@ -3,25 +3,24 @@ import {
   VolunteerNotFoundError,
   VolunteersForAssignmentRepository,
 } from "@overbookd/assignment";
+import { selectAvailabilities } from "../../../common/query/charisma.query";
 import { IS_NOT_DELETED } from "../../../common/query/not-deleted.query";
-import { SELECT_PERIOD } from "../../../common/query/period.query";
-import { SELECT_TEAM_CODES } from "../../../common/query/user.query";
+import { PERIOD } from "../../../common/query/period.query";
+import { selectTeamCode } from "../../../common/query/user.query";
 import { PrismaService } from "../../../prisma.service";
+import { selectAssignedPeriod } from "./assignment.query";
 
 export class PrismaVolunteersForAssignment implements VolunteersForAssignmentRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async findOne(volunteerId: number): Promise<VolunteerForAssignment> {
-    const volunteer = await this.prisma.user.findUnique({
-      where: { id: volunteerId, ...IS_NOT_DELETED },
-      select: {
-        id: true,
-        ...SELECT_TEAM_CODES,
-        availabilities: { select: SELECT_PERIOD },
-        assigned: { select: { assignment: { select: SELECT_PERIOD } } },
-        breaks: { select: SELECT_PERIOD },
-      },
-    });
+    const volunteer = await this.prisma.orm.User.select("id")
+      .where({ id: volunteerId, ...IS_NOT_DELETED })
+      .include("teams", selectTeamCode)
+      .include("availabilities", selectAvailabilities)
+      .include("assigned", selectAssignedPeriod)
+      .include("breaks", (breaks) => breaks.select(...PERIOD))
+      .first();
     if (!volunteer) throw new VolunteerNotFoundError(volunteerId);
 
     return {

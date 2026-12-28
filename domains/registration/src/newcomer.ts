@@ -14,7 +14,7 @@ export type Registree = {
   firstName: string;
   lastName: string;
   mobilePhone: string;
-  nickname?: string;
+  nickname?: string | null;
   birthDate: Date;
   comment?: string;
   teams: Teams;

@@ -177,7 +177,7 @@ export class CatalogCategoryManager {
   private async findOwner(
     owner?: string,
     parentCategory?: CatalogCategory,
-  ): Promise<CategoryOwner | undefined> {
+  ): Promise<CategoryOwner | null | undefined> {
     if (parentCategory) return parentCategory.owner;
     return owner ? this.teams.getTeam(owner) : undefined;
   }

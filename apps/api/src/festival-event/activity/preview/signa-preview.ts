@@ -7,7 +7,7 @@ export type PreviewForSigna = {
   name: FestivalActivity["general"]["name"];
   status: FestivalActivity["status"];
   team: FestivalActivity["inCharge"]["team"];
-  locationName: FestivalActivity["signa"]["location"]["name"];
+  locationName: NonNullable<FestivalActivity["signa"]["location"]>["name"];
   signages: (BaseSignage & { catalogName?: string })[];
 };
 

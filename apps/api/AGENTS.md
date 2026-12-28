@@ -29,8 +29,12 @@ src/<feature>/
 
 ## Database
 
-- Change `prisma/schema.prisma`, then create a migration with `pnpm db:migrate`. A migration already on `main` stays as it is: add a new one.
-- Run `pnpm db:generate` when the Prisma client in `src/generated/` is missing or stale.
+- Change `prisma/schema.prisma`, create the migration with `pnpm db:plan <name>`, review it, then apply it with `pnpm db:migrate`. A migration already on `main` stays as it is: add a new one.
+- Run `pnpm db:generate` when the Prisma contract in `src/generated/` is missing or stale.
+- A database created before Prisma 8 must be signed once with `pnpm db:sign` before its first `pnpm db:migrate`.
+- Query through `prisma.orm.<Model>`. Share selections as fragments and conditions as functions of `FieldsOf<"Model">` (`src/orm.ts`, `src/common/query/`).
+- `updateFirst` and `deleteFirst` return `null` when no row matches: wrap them with `existing(...)` when the row must exist. Tables without a primary key only support `updateAndCount` and `deleteAndCount`, wrapped with `atLeastOne(...)`.
+- Give dates as `Date` objects: Prisma refuses text.
 
 ## Tests
 

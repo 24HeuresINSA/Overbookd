@@ -27,8 +27,8 @@ export class LiveNotificationService {
     const { permissions, teams, id } = user;
 
     return merge(
-      ...this.myPermissionBasedNotifications(permissions),
-      ...this.myAccessManagmentNotifications({ teams, id }),
+      ...this.myPermissionBasedNotifications(permissions!),
+      ...this.myAccessManagmentNotifications({ teams: teams!, id }),
     );
   }
 

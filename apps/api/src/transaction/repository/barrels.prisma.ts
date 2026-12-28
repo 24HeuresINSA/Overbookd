@@ -7,9 +7,7 @@ export class PrismaBarrels implements Barrels {
   constructor(private readonly prisma: PrismaService) {}
 
   async findBySlug(slug: string): Promise<ConfiguredBarrel> {
-    const barrel = await this.prisma.barrel.findUnique({
-      where: { slug },
-    });
+    const barrel = await this.prisma.orm.Barrel.where({ slug }).first();
     if (!barrel) throw new NotFoundException("Fût introuvable");
     return barrel;
   }

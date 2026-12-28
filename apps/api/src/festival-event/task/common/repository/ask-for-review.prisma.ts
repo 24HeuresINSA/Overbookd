@@ -14,22 +14,20 @@ import {
   FestivalTaskBuilder,
   ReviewableBuilder,
 } from "./festival-task.builder";
-import {
-  buildFestivalTaskCondition,
-  FestivalTaskQueryBuilder,
-  SELECT_FESTIVAL_TASK,
-} from "./festival-task.query";
+import { findFestivalTask } from "./festival-task.query";
+import { FestivalTaskWriter } from "./festival-task.writer";
 
 export class PrismaAskForReview implements AskForReviewTasks {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly writer: FestivalTaskWriter;
+
+  constructor(private readonly prisma: PrismaService) {
+    this.writer = new FestivalTaskWriter(prisma);
+  }
 
   async findById(
     id: number,
   ): Promise<DraftWithoutConflicts | RefusedWithoutConflicts | null> {
-    const task = await this.prisma.festivalTask.findUnique({
-      where: buildFestivalTaskCondition(id),
-      select: SELECT_FESTIVAL_TASK,
-    });
+    const task = await findFestivalTask(this.prisma.orm, id);
     if (!task) return null;
     if (task.status === DRAFT) {
       return DraftBuilder.fromDatabase(task).festivalTask;
@@ -39,11 +37,7 @@ export class PrismaAskForReview implements AskForReviewTasks {
   }
 
   async save(task: FestivalTaskInReview): Promise<FestivalTaskInReview> {
-    const updated = await this.prisma.festivalTask.update({
-      where: buildFestivalTaskCondition(task.id),
-      select: SELECT_FESTIVAL_TASK,
-      data: FestivalTaskQueryBuilder.askForReview(task),
-    });
+    const updated = await this.writer.askForReview(task);
     const { festivalTask } = FestivalTaskBuilder.fromDatabase(updated);
     if (!isInReview(festivalTask)) {
       throw new FestivalTaskError("La FT n'est pas encore en relecture");

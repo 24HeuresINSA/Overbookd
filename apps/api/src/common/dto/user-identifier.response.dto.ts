@@ -28,5 +28,5 @@ export class UserIdentifierResponseDto implements User {
     description: "user nickname",
     type: String,
   })
-  nickname?: string;
+  nickname?: string | null;
 }

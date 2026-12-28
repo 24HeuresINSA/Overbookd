@@ -224,7 +224,7 @@ export class UserController {
     @Param("id", ParseIntPipe) id: number,
     @AuthenticatedUser() user: RequestHydratedUser,
   ): Promise<UserPersonalData> {
-    return this.userService.getById(id, user);
+    return this.userService.getById(id, user) as Promise<UserPersonalData>;
   }
 
   @Get(":id/mobilizations")

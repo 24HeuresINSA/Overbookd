@@ -6,38 +6,37 @@ import {
   CategoryAlreadyExists,
   CategorySearchOptions,
 } from "@overbookd/logistic";
+import { existing } from "../../../../common/query/existing";
+import { FieldsOf, Orm } from "../../../../orm";
 import { PrismaService } from "../../../../prisma.service";
-import { SELECT_CATALOG_CATEGORY } from "./catalog-categories.query";
+import { selectCatalogCategory } from "./catalog-categories.query";
 
 @Injectable()
 export class PrismaCatalogCategories implements CatalogCategories {
   constructor(private readonly prismaService: PrismaService) {}
 
-  getCategory(id: number): Promise<CatalogCategory> {
-    return this.prismaService.catalogCategory.findUnique({
-      select: SELECT_CATALOG_CATEGORY,
-      where: { id },
-    });
+  async getCategory(id: number): Promise<CatalogCategory | undefined> {
+    const category = await this.prismaService.orm.CatalogCategory.with(
+      selectCatalogCategory,
+    )
+      .where({ id })
+      .first();
+    return category ?? undefined;
   }
 
-  getSubCategories(parentId: number): Promise<CatalogCategory[]> {
-    return this.prismaService.catalogCategory.findMany({
-      select: SELECT_CATALOG_CATEGORY,
-      where: {
-        parent: parentId,
-      },
-    });
+  async getSubCategories(parentId: number): Promise<CatalogCategory[]> {
+    return this.prismaService.orm.CatalogCategory.with(selectCatalogCategory)
+      .where({ parent: parentId })
+      .all();
   }
 
   async addCategory(
     category: Omit<CatalogCategory, "id">,
   ): Promise<CatalogCategory> {
     try {
-      const data = this.buildUpsertData(category);
-      return await this.prismaService.catalogCategory.create({
-        select: SELECT_CATALOG_CATEGORY,
-        data,
-      });
+      return await this.prismaService.orm.CatalogCategory.with(
+        selectCatalogCategory,
+      ).create(this.buildUpsertData(category));
     } catch (e) {
       if (this.prismaService.isUniqueConstraintViolation(e)) {
         throw new CategoryAlreadyExists(category.name);
@@ -46,73 +45,76 @@ export class PrismaCatalogCategories implements CatalogCategories {
     }
   }
 
-  removeCategory(id: number): Promise<CatalogCategory> {
-    return this.prismaService.catalogCategory.delete({ where: { id } });
-  }
-
-  updateCategories(categories: CatalogCategory[]): Promise<CatalogCategory[]> {
-    return this.prismaService.$transaction(
-      categories.map((category) => this.updateCategory(category)),
+  async removeCategory(id: number): Promise<CatalogCategory> {
+    return existing(
+      this.prismaService.orm.CatalogCategory.where({ id }).deleteFirst(),
     );
   }
 
-  updateCategory(category: CatalogCategory) {
+  updateCategories(categories: CatalogCategory[]): Promise<CatalogCategory[]> {
+    return this.prismaService.transaction(async (orm) => {
+      const updatedCategories: CatalogCategory[] = [];
+      for (const category of categories) {
+        updatedCategories.push(await this.saveCategory(orm, category));
+      }
+      return updatedCategories;
+    });
+  }
+
+  async updateCategory(category: CatalogCategory): Promise<CatalogCategory> {
+    return this.saveCategory(this.prismaService.orm, category);
+  }
+
+  private saveCategory(orm: Orm, category: CatalogCategory) {
     const { id, ...baseCategory } = category;
-    const data = this.buildUpsertData(baseCategory);
-    return this.prismaService.catalogCategory.update({
-      where: { id },
-      data,
-      select: SELECT_CATALOG_CATEGORY,
-    });
+    return existing(
+      orm.CatalogCategory.with(selectCatalogCategory)
+        .where({ id })
+        .updateFirst(this.buildUpsertData(baseCategory)),
+    );
   }
 
-  getCategoryTrees(): Promise<CatalogCategoryTree[]> {
-    return this.prismaService.catalogCategory.findMany({
-      select: {
-        ...SELECT_CATALOG_CATEGORY,
-        subCategories: {
-          select: {
-            ...SELECT_CATALOG_CATEGORY,
-            subCategories: {
-              select: {
-                ...SELECT_CATALOG_CATEGORY,
-                subCategories: {
-                  select: {
-                    ...SELECT_CATALOG_CATEGORY,
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-      where: { parent: null },
-    });
+  async getCategoryTrees(): Promise<CatalogCategoryTree[]> {
+    return this.prismaService.orm.CatalogCategory.with(selectCatalogCategory)
+      .where({ parent: null })
+      .include("subCategories", (categories) =>
+        categories
+          .with(selectCatalogCategory)
+          .include("subCategories", (subCategories) =>
+            subCategories
+              .with(selectCatalogCategory)
+              .include("subCategories", selectCatalogCategory),
+          ),
+      )
+      .all();
   }
 
-  searchCategory(search: CategorySearchOptions): Promise<CatalogCategory[]> {
-    const where = this.buildSearchConditions(search);
-    return this.prismaService.catalogCategory.findMany({
-      select: SELECT_CATALOG_CATEGORY,
-      where,
-    });
-  }
-
-  private buildSearchConditions({ name, owner }: CategorySearchOptions) {
-    const nameCondition = name ? { path: { contains: name } } : {};
-    const ownerCondition = owner
-      ? { owner: { code: { contains: owner } } }
-      : {};
-    return { ...nameCondition, ...ownerCondition };
+  async searchCategory({
+    name,
+    owner,
+  }: CategorySearchOptions): Promise<CatalogCategory[]> {
+    return this.prismaService.orm.CatalogCategory.with(selectCatalogCategory)
+      .with((categories) => name && categories.where(hasPathContaining(name)))
+      .with(
+        (categories) => owner && categories.where(hasOwnerContaining(owner)),
+      )
+      .all();
   }
 
   private buildUpsertData(category: Omit<CatalogCategory, "id">) {
     const { owner, parent, ...baseCategory } = category;
-    const ownerLink = owner ? { owner: { connect: { code: owner.code } } } : {};
-    const parentLink = parent
-      ? { parentCategory: { connect: { id: parent } } }
-      : {};
+    const ownerLink = owner ? { ownerCode: owner.code } : {};
+    const parentLink = parent ? { parent } : {};
 
     return { ...baseCategory, ...ownerLink, ...parentLink };
   }
+}
+
+function hasPathContaining(name: string) {
+  return ({ path }: FieldsOf<"CatalogCategory">) => path.like(`%${name}%`);
+}
+
+function hasOwnerContaining(ownerCode: string) {
+  return ({ owner }: FieldsOf<"CatalogCategory">) =>
+    owner.some(({ code }) => code.like(`%${ownerCode}%`));
 }

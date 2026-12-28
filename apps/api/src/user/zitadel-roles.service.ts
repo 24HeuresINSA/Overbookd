@@ -13,7 +13,7 @@ import { DomainEventService } from "../domain-event/domain-event.service";
 import { PrismaService } from "../prisma.service";
 import { ZitadelService } from "./zitadel.service";
 
-type RoleWithProject = { role: OidcRole; projectId: string };
+type RoleWithProject = { role: OidcRole; projectId?: string };
 
 @Injectable()
 export class ZitadelRoleService implements OnApplicationBootstrap {
@@ -67,11 +67,10 @@ export class ZitadelRoleService implements OnApplicationBootstrap {
   }
 
   private async getZitadelId(id: number): Promise<string | null> {
-    const { zitadelId } = await this.prisma.user.findUnique({
-      where: { id },
-      select: { zitadelId: true },
-    });
-    return zitadelId;
+    const user = await this.prisma.orm.User.select("zitadelId")
+      .where({ id })
+      .first();
+    return user!.zitadelId;
   }
 
   private async addZitadelOrganizerRoles(id: number) {

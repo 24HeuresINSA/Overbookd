@@ -48,7 +48,9 @@ export class ZitadelService {
 
   private readonly logger = new Logger(ZitadelService.name);
 
-  async getZitadelUserByEmail(userEmail: string): Promise<ApiZitadelUser> {
+  async getZitadelUserByEmail(
+    userEmail: string,
+  ): Promise<ApiZitadelUser | undefined> {
     const data = JSON.stringify({
       query: {
         offset: "0",
@@ -80,7 +82,7 @@ export class ZitadelService {
   async getZitadelRoles(
     zitadelUserId: string,
     projectId?: string,
-  ): Promise<ApiZitadelRoles> {
+  ): Promise<ApiZitadelRoles | undefined> {
     const data = JSON.stringify({
       query: {
         offset: "0",
@@ -273,7 +275,7 @@ export class ZitadelService {
   private buildMetadata({
     dateOfBirth,
   }: UserMetadataForm): ApiZitadelMetadata[] {
-    const metadata = [];
+    const metadata: ApiZitadelMetadata[] = [];
     metadata.push({
       key: "dateOfBirth",
       value: btoa(OverDate.from(dateOfBirth).dateString),

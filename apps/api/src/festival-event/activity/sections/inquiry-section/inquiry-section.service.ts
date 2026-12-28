@@ -56,7 +56,7 @@ export class InquirySectionService {
     timeWindow: IProvidePeriod,
     user: RequestHydratedUser,
   ) {
-    const instigator = await this.adherents.find(user.id);
+    const instigator = (await this.adherents.find(user.id))!;
     return this.prepare.addTimeWindowInInquiry(faId, timeWindow, instigator);
   }
 
@@ -66,7 +66,7 @@ export class InquirySectionService {
     period: IProvidePeriod,
     user: RequestHydratedUser,
   ) {
-    const instigator = await this.adherents.find(user.id);
+    const instigator = (await this.adherents.find(user.id))!;
     return this.prepare.updateTimeWindowInInquiry(
       faId,
       timeWindowId,
@@ -80,7 +80,7 @@ export class InquirySectionService {
     timeWindowId: TimeWindow["id"],
     user: RequestHydratedUser,
   ) {
-    const instigator = await this.adherents.find(user.id);
+    const instigator = (await this.adherents.find(user.id))!;
     return this.prepare.removeTimeWindowFromInquiry(
       faId,
       timeWindowId,
@@ -118,7 +118,7 @@ export class InquirySectionService {
     const inquiry = await this.inquiries.find(slug);
     return this.prepare.removeInquiryRequest(faId, {
       slug,
-      owner: inquiry.owner,
+      owner: inquiry!.owner,
     });
   }
 

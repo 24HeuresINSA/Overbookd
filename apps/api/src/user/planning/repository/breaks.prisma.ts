@@ -1,30 +1,25 @@
 import { BreakPeriod, Breaks } from "@overbookd/assignment";
-import { SELECT_PERIOD } from "../../../common/query/period.query";
+import { atLeastOne } from "../../../common/query/existing";
+import { PERIOD } from "../../../common/query/period.query";
 import { PrismaService } from "../../../prisma.service";
-
-const SELECT_BREAK_PERIOD = {
-  name: true,
-  ...SELECT_PERIOD,
-};
 
 export class PrismaBreaks implements Breaks {
   constructor(private readonly prisma: PrismaService) {}
 
   async of(volunteerId: number): Promise<BreakPeriod[]> {
-    return this.prisma.breakPeriod.findMany({
-      where: { volunteerId },
-      select: SELECT_BREAK_PERIOD,
-    });
+    return this.prisma.orm.BreakPeriod.select("name", ...PERIOD)
+      .where({ volunteerId })
+      .all();
   }
 
   async save(
     volunteerId: number,
     breaks: BreakPeriod[],
   ): Promise<BreakPeriod[]> {
-    await this.prisma.breakPeriod.createMany({
-      data: breaks.map((breaks) => ({ ...breaks, volunteerId })),
-      skipDuplicates: true,
-    });
+    await this.prisma.orm.BreakPeriod.createAndCount(
+      breaks.map((breaks) => ({ ...breaks, volunteerId })),
+      { onConflict: "skip" },
+    );
     return breaks;
   }
 
@@ -32,10 +27,13 @@ export class PrismaBreaks implements Breaks {
     volunteerId: number,
     { start, end }: BreakPeriod,
   ): Promise<BreakPeriod[]> {
-    await this.prisma.breakPeriod.delete({
-      where: { volunteerId_start_end: { volunteerId, start, end } },
-      select: SELECT_BREAK_PERIOD,
-    });
+    await atLeastOne(
+      this.prisma.orm.BreakPeriod.where({
+        volunteerId,
+        start,
+        end,
+      }).deleteAndCount(),
+    );
     return this.of(volunteerId);
   }
 }

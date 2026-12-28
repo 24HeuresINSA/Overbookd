@@ -123,7 +123,8 @@ export class PdfRenderStrategy implements RenderStrategy {
   }
 
   async render(tasks: Task[], volunteerId: Volunteer["id"]): Promise<unknown> {
-    const { teams, ...volunteer } = await this.volunteers.findOne(volunteerId);
+    const { teams, ...volunteer } =
+      (await this.volunteers.findOne(volunteerId))!;
     const volunteerWithName = {
       id: volunteer.id,
       name: buildUserNameWithNickname(volunteer),
@@ -351,7 +352,7 @@ export class PdfRenderStrategy implements RenderStrategy {
       style: ["contact"],
     };
     const listing = contacts
-      .reduce((rows, { name, phoneNumber }) => {
+      .reduce<{ text: string }[][]>((rows, { name, phoneNumber }) => {
         const previousRow = rows.at(-1);
         const contact = { text: `${name} (${phoneNumber})` };
         if (!previousRow) return [[contact]];
@@ -394,7 +395,7 @@ export class PdfRenderStrategy implements RenderStrategy {
   }
 
   private extractLocation(location: AppointmentLocation): Content {
-    const { lat, lng } = this.retrieveGeo(location.geoLocation);
+    const { lat, lng } = this.retrieveGeo(location.geoLocation!);
     return {
       text: [
         { text: "Lieu de rendez-vous : ", style: ["details", "bold"] },

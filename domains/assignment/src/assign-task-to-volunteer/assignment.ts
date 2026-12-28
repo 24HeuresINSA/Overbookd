@@ -26,8 +26,8 @@ export type TeamMemberForDetails = BaseAssigneeForDetails & {
   teams: string[];
   as: string;
   friends: BaseAssigneeForDetails[];
-  comment?: string;
-  note?: string;
+  comment?: string | null;
+  note?: string | null;
   assignmentDuration: number;
 };
 

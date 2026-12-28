@@ -7,40 +7,38 @@ import { IS_NOT_DELETED } from "../../../../common/query/not-deleted.query";
 import { PrismaService } from "../../../../prisma.service";
 import { FestivalActivityBuilder } from "./festival-activity.builder";
 import {
-  FestivalActivityQueryBuilder,
-  SELECT_FESTIVAL_ACTIVITY,
-  buildFestivalActivityCondition,
+  findFestivalActivity,
+  selectFestivalActivity,
 } from "./festival-activity.query";
+import { FestivalActivityWriter } from "./festival-activity.writer";
 
 export class PrismaPrepareFestivalActivities implements PrepareFestivalActivityRepository {
-  constructor(private prisma: PrismaService) {}
+  private readonly writer: FestivalActivityWriter;
+
+  constructor(private readonly prisma: PrismaService) {
+    this.writer = new FestivalActivityWriter(prisma);
+  }
 
   async findAll(): Promise<PreviewFestivalActivity[]> {
-    const activities = await this.prisma.festivalActivity.findMany({
-      where: IS_NOT_DELETED,
-      select: SELECT_FESTIVAL_ACTIVITY,
-      orderBy: { id: "asc" },
-    });
+    const activities = await this.prisma.orm.FestivalActivity.with(
+      selectFestivalActivity,
+    )
+      .where(IS_NOT_DELETED)
+      .orderBy(({ id }) => id.asc())
+      .all();
     return activities.map(
       (activity) => FestivalActivityBuilder.fromDatabase(activity).preview,
     );
   }
 
   async findById(id: FestivalActivity["id"]): Promise<FestivalActivity | null> {
-    const activity = await this.prisma.festivalActivity.findUnique({
-      where: buildFestivalActivityCondition(id),
-      select: SELECT_FESTIVAL_ACTIVITY,
-    });
+    const activity = await findFestivalActivity(this.prisma.orm, id);
     if (!activity) return null;
     return FestivalActivityBuilder.fromDatabase(activity).festivalActivity;
   }
 
   async save(activity: FestivalActivity): Promise<FestivalActivity> {
-    const updated = await this.prisma.festivalActivity.update({
-      where: buildFestivalActivityCondition(activity.id),
-      select: SELECT_FESTIVAL_ACTIVITY,
-      data: FestivalActivityQueryBuilder.update(activity),
-    });
+    const updated = await this.writer.update(activity);
     return FestivalActivityBuilder.fromDatabase(updated).festivalActivity;
   }
 }

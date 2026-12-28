@@ -1,12 +1,9 @@
-import { SELECT_VOLUNTEER } from "../../../common/repository/volunteer.query";
+import { selectUserIdentifier } from "../../../../common/query/user.query";
+import { orm, required } from "../../../../orm";
 
-export const SELECT_FEEDBACKS = {
-  feedbacks: {
-    select: {
-      author: { select: SELECT_VOLUNTEER },
-      content: true,
-      publishedAt: true,
-    },
-    orderBy: { publishedAt: "asc" },
-  },
-} as const;
+export const selectFeedback = orm.FestivalTaskFeedback.fragment((feedbacks) =>
+  feedbacks
+    .select("content", "publishedAt")
+    .include("author", (author) => required(author.with(selectUserIdentifier)))
+    .orderBy(({ publishedAt }) => publishedAt.asc()),
+);

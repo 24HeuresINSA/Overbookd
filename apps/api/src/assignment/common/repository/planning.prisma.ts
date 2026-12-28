@@ -5,24 +5,28 @@ import {
   PlanningEventTask,
 } from "@overbookd/assignment";
 import { IProvidePeriod } from "@overbookd/time";
-import { SELECT_PERIOD_WITH_ID } from "../../../common/query/period.query";
+import { and } from "@prisma/orm-postgres/orm-client";
+import { PERIOD_WITH_ID } from "../../../common/query/period.query";
+import { required } from "../../../orm";
 import { PrismaService } from "../../../prisma.service";
-import { friendAssigneesCount } from "./assignment.query";
-import { SELECT_TASK, selectPlanningEventFor } from "./planning.query";
-import { EXISTS_AND_NOT_READY_TO_ASSIGN } from "./task.query";
+import { isFriendWith } from "./assignment.query";
+import { selectPlanningEventFor, selectTask } from "./planning.query";
+import { existsAndIsNotReadyToAssign } from "./task.query";
 
 type DatabaseAssignment = IProvidePeriod & {
   id: string;
   mobilizationId: string;
   festivalTask: Omit<PlanningEventTask, "hasFriendsAssigned">;
-  _count: { assignees: number };
-  assignees: { teamCode: string | null }[];
+  assignees: {
+    volunteer: { teamCode: string | null }[];
+    friendsCount: number;
+  };
 };
 
 type DatabaseMobilization = IProvidePeriod & {
   id: string;
   ft: Omit<PlanningEventTask, "hasFriendsAssigned">;
-  _count: { assignees: number };
+  assignees: number;
 };
 
 export class PrismaPlanning implements Planning {
@@ -30,21 +34,21 @@ export class PrismaPlanning implements Planning {
 
   async for(volunteerId: number): Promise<PlanningEvent[]> {
     const [dbAssignments, dbMobilizations] = await Promise.all([
-      this.prisma.assignment.findMany({
-        where: { assignees: { some: { userId: volunteerId } } },
-        select: selectPlanningEventFor(volunteerId),
-      }),
-      this.prisma.festivalTaskMobilization.findMany({
-        where: {
-          volunteers: { some: { volunteerId } },
-          ft: EXISTS_AND_NOT_READY_TO_ASSIGN,
-        },
-        select: {
-          ...SELECT_PERIOD_WITH_ID,
-          ft: { select: SELECT_TASK },
-          ...friendAssigneesCount(volunteerId),
-        },
-      }),
+      this.prisma.orm.Assignment.with(selectPlanningEventFor(volunteerId))
+        .where(({ assignees }) => assignees.some({ userId: volunteerId }))
+        .all(),
+      this.prisma.orm.FestivalTaskMobilization.select(...PERIOD_WITH_ID)
+        .where(({ volunteers, ft }) =>
+          and(
+            volunteers.some({ volunteerId }),
+            ft.some(existsAndIsNotReadyToAssign),
+          ),
+        )
+        .include("ft", (task) => required(task.with(selectTask)))
+        .include("assignees", (assignees) =>
+          assignees.where(isFriendWith(volunteerId)).count(),
+        )
+        .all(),
     ]);
 
     const assignments = dbAssignments.map(toPlanningEventFromAssignment);
@@ -56,25 +60,27 @@ export class PrismaPlanning implements Planning {
 export function toPlanningEventFromAssignment(
   assignment: DatabaseAssignment,
 ): AssignmentEvent {
-  const { start, end, id, mobilizationId, festivalTask, _count, assignees } =
+  const { start, end, id, mobilizationId, festivalTask, assignees } =
     assignment;
   return {
     start,
     end,
-    task: { ...festivalTask, hasFriendsAssigned: _count.assignees > 0 },
+    task: { ...festivalTask, hasFriendsAssigned: assignees.friendsCount > 0 },
     mobilizationId,
     assignmentId: id,
-    isNamelyAssigned: assignees.some(({ teamCode }) => teamCode === null),
+    isNamelyAssigned: assignees.volunteer.some(
+      ({ teamCode }) => teamCode === null,
+    ),
   };
 }
 
 function toPlanningEventFromMobilization(
   mobilization: DatabaseMobilization,
 ): PlanningEvent {
-  const { start, end, ft, _count } = mobilization;
+  const { start, end, ft, assignees } = mobilization;
   return {
     start,
     end,
-    task: { ...ft, hasFriendsAssigned: _count.assignees > 0 },
+    task: { ...ft, hasFriendsAssigned: assignees > 0 },
   };
 }

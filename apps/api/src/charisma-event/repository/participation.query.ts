@@ -1,9 +1,11 @@
-import { SELECT_USER_IDENTIFIER } from "../../common/query/user.query";
+import { selectUserIdentifier } from "../../common/query/user.query";
+import { orm, required } from "../../orm";
 
-export const SELECT_CHARISMA_EVENT_PARTICIPATION = {
-  slug: true,
-  name: true,
-  charisma: true,
-  participant: { select: SELECT_USER_IDENTIFIER },
-  eventDate: true,
-};
+export const selectParticipation = orm.CharismaEventParticipation.fragment(
+  (participations) =>
+    participations
+      .select("slug", "name", "charisma", "eventDate")
+      .include("participant", (participant) =>
+        required(participant.with(selectUserIdentifier)),
+      ),
+);

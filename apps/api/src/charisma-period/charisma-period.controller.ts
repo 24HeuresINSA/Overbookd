@@ -56,7 +56,9 @@ export class CharismaPeriodController {
   findOne(
     @Param("id", ParseIntPipe) id: number,
   ): Promise<CharismaPeriodResponseDto> {
-    return this.charismaPeriodService.findOneCharismaPeriod(id);
+    return this.charismaPeriodService.findOneCharismaPeriod(
+      id,
+    ) as Promise<CharismaPeriodResponseDto>;
   }
 
   @Post()

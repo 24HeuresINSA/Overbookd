@@ -20,7 +20,7 @@ export class PermissionResponseDto {
     description: "The description of the permission",
     type: String,
   })
-  description: string;
+  description: string | null;
 
   @ApiProperty({
     name: "teams",

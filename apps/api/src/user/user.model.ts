@@ -16,7 +16,7 @@ export type DatabaseMyUserInformation = Omit<
   UserDataForCharisma &
   WithTransactionsForBalance & {
     teams: TeamWithNestedPermissions[];
-    _count: { assigned: number };
+    assigned: number;
     membershipApplications: { membership: Membership }[];
   };
 

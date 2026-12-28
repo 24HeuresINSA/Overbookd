@@ -96,10 +96,14 @@ import { PrismaVolunteerConflicts } from "./repository/volunteer-conflicts.prism
         translator: FestivalTaskTranslator,
         prisma: PrismaService,
       ) => {
-        const {
-          _max: { id: maxId },
-        } = await prisma.festivalTask.aggregate({ _max: { id: true } });
-        return new CreateFestivalTask(festivalTasks, translator, maxId + 1);
+        const { maxId } = await prisma.orm.FestivalTask.aggregate((rows) => ({
+          maxId: rows.max("id"),
+        }));
+        return new CreateFestivalTask(
+          festivalTasks,
+          translator,
+          (maxId ?? 0) + 1,
+        );
       },
       inject: [
         PrismaCreateFestivalTasks,

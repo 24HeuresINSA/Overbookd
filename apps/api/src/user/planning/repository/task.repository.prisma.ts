@@ -1,54 +1,27 @@
 import { Injectable } from "@nestjs/common";
-import {
-  ALL_TEAM_MEMBERS,
-  READY_TO_ASSIGN,
-} from "@overbookd/festival-event-constants";
+import { ALL_TEAM_MEMBERS } from "@overbookd/festival-event-constants";
 import { GeoLocation } from "@overbookd/geo-location";
 import { PlanningTask } from "@overbookd/http";
 import { IProvidePeriod } from "@overbookd/time";
 import { buildUserName } from "@overbookd/user";
+import { and, or } from "@prisma/orm-postgres/orm-client";
+import { isAssignedToOnExistingTask } from "../../../assignment/common/repository/planning.query";
+import { existsAndIsNotReadyToAssign } from "../../../assignment/common/repository/task.query";
 import { IS_NOT_DELETED } from "../../../common/query/not-deleted.query";
-import {
-  SELECT_PERIOD,
-  SELECT_PERIOD_WITH_ID,
-} from "../../../common/query/period.query";
-import { SELECT_TEAM_CODES } from "../../../common/query/user.query";
-import { JsonValue } from "../../../generated/prisma/internal/prismaNamespace";
+import { PERIOD, PERIOD_WITH_ID } from "../../../common/query/period.query";
+import { selectUserWithTeamCodes } from "../../../common/query/user.query";
+import { selectLocation } from "../../../festival-event/common/repository/location.query";
+import { required } from "../../../orm";
 import { PrismaService } from "../../../prisma.service";
 import { TaskRepository } from "../domain/planning";
 import { JsonStoredTask } from "../domain/stored-task";
 
-const SELECT_LOCATION = { id: true, name: true };
-const SELECT_FESTIVAL_TASK = {
-  id: true,
-  name: true,
-  status: true,
-  appointment: { select: SELECT_LOCATION },
-};
-const SELECT_MOBILIZATION = {
-  ...SELECT_PERIOD_WITH_ID,
-  ft: {
-    select: SELECT_FESTIVAL_TASK,
-  },
-};
-
-const SELECT_CONTACT = {
-  contact: {
-    select: {
-      id: true,
-      firstName: true,
-      lastName: true,
-      phoneNumber: true,
-    },
-  },
-};
-
 type DatabaseTask = {
   id: number;
   name: string;
-  appointment: { name: string; geoLocation: JsonValue | null };
-  globalInstruction: string;
-  inChargeInstruction: string;
+  appointment: { name: string; geoLocation: unknown } | null;
+  globalInstruction: string | null;
+  inChargeInstruction: string | null;
   inChargeVolunteers: { volunteerId: number }[];
   contacts: {
     contact: {
@@ -79,25 +52,62 @@ export class PrismaTaskRepository implements TaskRepository {
     volunteerId: number,
     after?: Date,
   ): Promise<JsonStoredTask[]> {
-    const volunteerAssignments = await this.prisma.assignment.findMany({
-      where: {
-        assignees: { some: { userId: volunteerId } },
-        festivalTask: IS_NOT_DELETED,
-        ...this.buildAfterGivenDateCondition(after),
-      },
-      select: this.buildAssignmentWithTaskSelection(volunteerId),
-      orderBy: { start: "asc" },
-    });
+    const volunteerAssignments = await this.prisma.orm.Assignment.select(
+      ...PERIOD,
+    )
+      .where(isAssignedToOnExistingTask(volunteerId))
+      .with(
+        (assignments) =>
+          after && assignments.where(({ start }) => start.gte(after)),
+      )
+      .include("festivalTask", (task) =>
+        required(
+          task
+            .select("id", "name", "globalInstruction", "inChargeInstruction")
+            .include("appointment", (appointment) =>
+              appointment.select("name", "geoLocation"),
+            )
+            .include("inChargeVolunteers", (volunteers) =>
+              volunteers.select("volunteerId").where({ volunteerId }),
+            )
+            .include("contacts", (contacts) =>
+              contacts
+                .select("contactId")
+                .include("contact", (contact) =>
+                  required(
+                    contact.select(
+                      "id",
+                      "firstName",
+                      "lastName",
+                      "phoneNumber",
+                    ),
+                  ),
+                ),
+            ),
+        ),
+      )
+      .orderBy(({ start }) => start.asc())
+      .all();
 
     const taskIds = volunteerAssignments.map(
       ({ festivalTask }) => festivalTask.id,
     );
 
-    const allAssignments = await this.prisma.assignment.findMany({
-      where: { festivalTaskId: { in: taskIds } },
-      select: this.buildAssignmentWithAssigneesSelection(volunteerId),
-      orderBy: { start: "asc" },
-    });
+    const allAssignments = await this.prisma.orm.Assignment.select(
+      ...PERIOD,
+      "festivalTaskId",
+    )
+      .where(({ festivalTaskId }) => festivalTaskId.in(taskIds))
+      .include("assignees", (assignees) =>
+        assignees
+          .select("userId")
+          .where(({ userId }) => userId.neq(volunteerId))
+          .include("personalData", (volunteer) =>
+            required(volunteer.select("id", "firstName", "lastName")),
+          ),
+      )
+      .orderBy(({ start }) => start.asc())
+      .all();
 
     const assignmentsByTaskId = allAssignments.reduce(
       (byTaskId, assignment) => {
@@ -119,76 +129,37 @@ export class PrismaTaskRepository implements TaskRepository {
   async getVolunteerTasksHeIsPartOf(
     volunteerId: number,
   ): Promise<PlanningTask[]> {
-    const volunteer = await this.prisma.user.findUnique({
-      where: { id: volunteerId, ...IS_NOT_DELETED },
-      select: SELECT_TEAM_CODES,
-    });
-    const teams = volunteer.teams.map(({ teamCode }) => teamCode);
+    const volunteer = await this.prisma.orm.User.with(selectUserWithTeamCodes)
+      .where({ id: volunteerId, ...IS_NOT_DELETED })
+      .first();
+    const teams = volunteer!.teams.map(({ teamCode }) => teamCode);
 
-    const volunteerIsPartOfMobilization = {
-      OR: [
-        { volunteers: { some: { volunteerId } } },
-        {
-          teams: {
-            some: {
-              count: ALL_TEAM_MEMBERS,
-              teamCode: { in: teams },
-            },
-          },
-        },
-      ],
-    };
-
-    const mobilizations = await this.prisma.festivalTaskMobilization.findMany({
-      where: {
-        ...volunteerIsPartOfMobilization,
-        ft: { ...IS_NOT_DELETED, status: { not: READY_TO_ASSIGN } },
-      },
-      select: SELECT_MOBILIZATION,
-    });
+    const mobilizations = await this.prisma.orm.FestivalTaskMobilization.select(
+      ...PERIOD_WITH_ID,
+    )
+      .where((mobilization) =>
+        and(
+          or(
+            mobilization.volunteers.some({ volunteerId }),
+            mobilization.teams.some(({ count, teamCode }) =>
+              and(count.eq(ALL_TEAM_MEMBERS), teamCode.in(teams)),
+            ),
+          ),
+          mobilization.ft.some(existsAndIsNotReadyToAssign),
+        ),
+      )
+      .include("ft", (task) =>
+        required(
+          task
+            .select("id", "name", "status")
+            .include("appointment", selectLocation),
+        ),
+      )
+      .all();
 
     return mobilizations.map(({ ft, ...timeWindow }) => {
       return { ...ft, timeWindow };
     });
-  }
-
-  private buildAfterGivenDateCondition(after?: Date) {
-    return after ? { start: { gte: after } } : {};
-  }
-
-  private buildAssignmentWithTaskSelection(volunteerId: number) {
-    return {
-      ...SELECT_PERIOD,
-      festivalTask: {
-        select: {
-          id: true,
-          name: true,
-          appointment: { select: { name: true, geoLocation: true } },
-          globalInstruction: true,
-          inChargeInstruction: true,
-          inChargeVolunteers: {
-            select: { volunteerId: true },
-            where: { volunteerId },
-          },
-          contacts: { select: SELECT_CONTACT },
-        },
-      },
-    };
-  }
-
-  private buildAssignmentWithAssigneesSelection(volunteerIdToAvoid: number) {
-    return {
-      ...SELECT_PERIOD,
-      festivalTaskId: true,
-      assignees: {
-        select: {
-          personalData: {
-            select: { id: true, firstName: true, lastName: true },
-          },
-        },
-        where: { userId: { not: volunteerIdToAvoid } },
-      },
-    };
   }
 }
 
@@ -218,8 +189,8 @@ function toTask(
   const { appointment } = festivalTask;
 
   const location = {
-    name: appointment.name,
-    geoLocation: appointment.geoLocation as GeoLocation | null,
+    name: appointment!.name,
+    geoLocation: appointment!.geoLocation as GeoLocation | null,
   };
 
   return {

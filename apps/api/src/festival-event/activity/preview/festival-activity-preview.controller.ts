@@ -184,7 +184,7 @@ export class FestivalActivityPreviewController {
     @Res() response: Response,
   ) {
     try {
-      response.setHeader("content-type", request.headers.accept);
+      response.setHeader("content-type", request.headers.accept!);
       const csv = await this.previewService.findForSignaInCsv();
       response.send(csv);
       return;

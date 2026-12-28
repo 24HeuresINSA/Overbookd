@@ -12,12 +12,12 @@ datasource db {
 }
 
 enum TransactionType {
-  INITIALIZATION
   DEPOSIT
   TRANSFER
   BARREL
   PROVISIONS
   SHARED_MEAL
+  INITIALIZATION
   EXTERNAL_EVENT
 
   @@map("transaction_type")
@@ -776,9 +776,9 @@ enum FestivalTaskReviewer {
 enum FestivalTaskReviewStatus {
   REVIEWING
   NOT_ASKING_TO_REVIEW
-  WILL_NOT_REVIEW
   REJECTED
   APPROVED
+  WILL_NOT_REVIEW
 
   @@map("festival_task_review_status")
 }

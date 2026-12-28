@@ -4,20 +4,19 @@ import {
 } from "@overbookd/festival-event";
 import { PrismaService } from "../../../../prisma.service";
 import { DraftBuilder } from "./festival-activity.builder";
-import {
-  FestivalActivityQueryBuilder,
-  SELECT_FESTIVAL_ACTIVITY,
-} from "./festival-activity.query";
+import { FestivalActivityWriter } from "./festival-activity.writer";
 
 export class PrismaCreateFestivalActivities implements CreateFestivalActivityRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly writer: FestivalActivityWriter;
+
+  constructor(prisma: PrismaService) {
+    this.writer = new FestivalActivityWriter(prisma);
+  }
+
   async create(
     activity: FestivalActivityDraft,
   ): Promise<FestivalActivityDraft> {
-    const saved = await this.prisma.festivalActivity.create({
-      select: SELECT_FESTIVAL_ACTIVITY,
-      data: FestivalActivityQueryBuilder.create(activity),
-    });
+    const saved = await this.writer.create(activity);
     return DraftBuilder.fromDatabase(saved).festivalActivity;
   }
 }

@@ -8,7 +8,7 @@ export type InventoryRecord = {
   gear: CatalogGear;
   quantity: number;
   storage: string;
-  comment?: string;
+  comment?: string | null;
 };
 
 export type LiteInventoryRecord = Omit<InventoryRecord, "gear">;

@@ -31,7 +31,7 @@ export type TransactionUser = {
   id: number;
   firstName: string;
   lastName: string;
-  nickname?: string;
+  nickname?: string | null;
 };
 
 export type MyDepositTransaction = BaseTransaction & {

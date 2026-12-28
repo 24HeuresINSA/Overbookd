@@ -49,6 +49,7 @@ COPY --chown=node:node --from=builder /overbookd/apps/api/dist /overbookd/apps/a
 COPY --chown=node:node --from=builder /overbookd/apps/api/package.json /overbookd/apps/api/package.json
 COPY --chown=node:node --from=builder /overbookd/apps/api/prisma /overbookd/apps/api/prisma
 COPY --chown=node:node --from=builder /overbookd/apps/api/prisma.config.ts /overbookd/apps/api/prisma.config.ts
+COPY --chown=node:node --from=builder /overbookd/apps/api/src/generated /overbookd/apps/api/src/generated
 COPY --chown=node:node --from=builder /overbookd/apps/api/node_modules /overbookd/apps/api/node_modules
 COPY --chown=node:node --from=builder /overbookd/libraries /overbookd/libraries
 COPY --chown=node:node --from=builder /overbookd/constants /overbookd/constants

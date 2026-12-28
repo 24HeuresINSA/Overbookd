@@ -75,10 +75,10 @@ import { PrismaReviewingFestivalActivities } from "./repository/reviewing-festiv
         festivalActivities: PrismaCreateFestivalActivities,
         prisma: PrismaService,
       ) => {
-        const {
-          _max: { id: maxId },
-        } = await prisma.festivalActivity.aggregate({ _max: { id: true } });
-        return new CreateFestivalActivity(festivalActivities, maxId + 1);
+        const { maxId } = await prisma.orm.FestivalActivity.aggregate(
+          (rows) => ({ maxId: rows.max("id") }),
+        );
+        return new CreateFestivalActivity(festivalActivities, (maxId ?? 0) + 1);
       },
       inject: [PrismaCreateFestivalActivities, PrismaService],
     },
