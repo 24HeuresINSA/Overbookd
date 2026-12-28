@@ -1,18 +1,23 @@
 import { Injectable } from "@nestjs/common";
-import { InventoryRecord, InventoryRecords } from "@overbookd/logistic";
+import {
+  InventoryRecord,
+  InventoryRecordIdentifier,
+  InventoryRecords,
+} from "@overbookd/logistic";
 import { PrismaService } from "../../../prisma.service";
 import { convertGearToApiContract, SELECT_GEAR } from "../../common/gear.query";
 
+type DatabaseInventoryRecord = Omit<InventoryRecord, "gear"> & {
+  gear: Parameters<typeof convertGearToApiContract>[0];
+};
+
 @Injectable()
 export class PrismaInventoryRepository implements InventoryRecords {
-  private readonly SELECT_LITE_RECORD = {
+  private readonly SELECT_RECORD = {
     storage: true,
     quantity: true,
     comment: true,
-  };
-
-  private readonly SELECT_RECORD = {
-    ...this.SELECT_LITE_RECORD,
+    updatedAt: true,
     gear: {
       select: SELECT_GEAR,
     },
@@ -24,10 +29,7 @@ export class PrismaInventoryRepository implements InventoryRecords {
     const records = await this.prismaService.inventoryRecord.findMany({
       select: this.SELECT_RECORD,
     });
-    return records.map((record) => ({
-      ...record,
-      gear: convertGearToApiContract(record.gear),
-    }));
+    return records.map((record) => this.toInventoryRecord(record));
   }
 
   async findByGearId(gearId: number): Promise<InventoryRecord[]> {
@@ -37,12 +39,7 @@ export class PrismaInventoryRepository implements InventoryRecords {
         gearId,
       },
     });
-    return records.map((r) => ({
-      storage: r.storage,
-      quantity: r.quantity,
-      comment: r.comment,
-      gear: convertGearToApiContract(r.gear),
-    }));
+    return records.map((record) => this.toInventoryRecord(record));
   }
 
   async getStorages(): Promise<string[]> {
@@ -53,24 +50,44 @@ export class PrismaInventoryRepository implements InventoryRecords {
     return storages.map(({ storage }) => storage);
   }
 
-  async replaceAll(records: InventoryRecord[]): Promise<void> {
-    await this.prismaService.$transaction([
-      this.deleteAllRecords(),
-      this.insertRecords(records),
-    ]);
+  async add(record: InventoryRecord): Promise<InventoryRecord> {
+    const addedRecord = await this.prismaService.inventoryRecord.create({
+      data: this.toDatabaseRecord(record),
+      select: this.SELECT_RECORD,
+    });
+    return this.toInventoryRecord(addedRecord);
   }
 
-  private deleteAllRecords() {
-    return this.prismaService.inventoryRecord.deleteMany({});
+  async update(
+    { gearId, storage }: InventoryRecordIdentifier,
+    record: InventoryRecord,
+  ): Promise<InventoryRecord> {
+    const updatedRecord = await this.prismaService.inventoryRecord.update({
+      where: { gearId_storage: { gearId, storage } },
+      data: this.toDatabaseRecord(record),
+      select: this.SELECT_RECORD,
+    });
+    return this.toInventoryRecord(updatedRecord);
   }
 
-  private insertRecords(records: InventoryRecord[]) {
-    const data = records.map(({ storage, quantity, comment, gear }) => ({
-      quantity,
-      storage,
-      comment,
+  async remove({ gearId, storage }: InventoryRecordIdentifier): Promise<void> {
+    await this.prismaService.inventoryRecord.deleteMany({
+      where: { gearId, storage },
+    });
+  }
+
+  private toDatabaseRecord(record: InventoryRecord) {
+    const { gear, storage, quantity, comment, updatedAt } = record;
+    return {
       gearId: gear.id,
-    }));
-    return this.prismaService.inventoryRecord.createMany({ data });
+      storage,
+      quantity,
+      comment: comment ?? null,
+      updatedAt,
+    };
+  }
+
+  private toInventoryRecord(record: DatabaseInventoryRecord): InventoryRecord {
+    return { ...record, gear: convertGearToApiContract(record.gear) };
   }
 }

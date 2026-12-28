@@ -27,6 +27,13 @@ class LiteInventoryRecordDto implements LiteInventoryRecord {
     type: String,
   })
   comment?: string;
+
+  @ApiProperty({
+    required: true,
+    description: "Record last update date",
+    type: Date,
+  })
+  updatedAt: Date;
 }
 
 export class InventoryGroupedRecordResponseDto implements InventoryGroupedRecord {
@@ -51,4 +58,11 @@ export class InventoryGroupedRecordResponseDto implements InventoryGroupedRecord
     type: LiteInventoryRecordDto,
   })
   records: LiteInventoryRecord[];
+
+  @ApiProperty({
+    required: true,
+    description: "Most recent update date among the records",
+    type: Date,
+  })
+  updatedAt: Date;
 }

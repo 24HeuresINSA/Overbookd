@@ -41,11 +41,16 @@ export { toLiteRecord } from "./inventory/inventory";
 export type {
   InventoryGroupedRecord,
   InventoryRecord,
+  InventoryRecordForm,
+  InventoryRecordIdentifier,
   InventoryRecordSearchOptions,
   LiteInventoryRecord,
 } from "./inventory/inventory";
 export { InventoryManager } from "./inventory/inventory-manager";
-export type { InventoryRecords } from "./inventory/inventory-manager";
+export type {
+  InventoryGears,
+  InventoryRecords,
+} from "./inventory/inventory-manager";
 export { matchesInventorySearch } from "./inventory/inventory-search.builder";
 
 export { GearNotFound, LogisticError } from "./logistic.error";

@@ -1,4 +1,4 @@
-import { InventoryRecord } from "./inventory";
+import { InventoryRecord, InventoryRecordIdentifier } from "./inventory";
 import { InventoryRecords } from "./inventory-manager";
 
 export class InMemoryInventoryRecords implements InventoryRecords {
@@ -14,8 +14,25 @@ export class InMemoryInventoryRecords implements InventoryRecords {
     );
   }
 
-  replaceAll(records: InventoryRecord[]): Promise<void> {
-    this.records = records;
+  add(record: InventoryRecord): Promise<InventoryRecord> {
+    this.records = [...this.records, record];
+    return Promise.resolve(record);
+  }
+
+  update(
+    identifier: InventoryRecordIdentifier,
+    updatedRecord: InventoryRecord,
+  ): Promise<InventoryRecord> {
+    this.records = this.records.map((record) =>
+      this.isIdentifiedBy(identifier, record) ? updatedRecord : record,
+    );
+    return Promise.resolve(updatedRecord);
+  }
+
+  remove(identifier: InventoryRecordIdentifier): Promise<void> {
+    this.records = this.records.filter(
+      (record) => !this.isIdentifiedBy(identifier, record),
+    );
     return Promise.resolve();
   }
 
@@ -23,6 +40,13 @@ export class InMemoryInventoryRecords implements InventoryRecords {
     return Promise.resolve([
       ...new Set(this.records.map((record) => record.storage)),
     ]);
+  }
+
+  private isIdentifiedBy(
+    { gearId, storage }: InventoryRecordIdentifier,
+    record: InventoryRecord,
+  ): boolean {
+    return record.gear.id === gearId && record.storage === storage;
   }
 
   get savedRecords(): InventoryRecord[] {

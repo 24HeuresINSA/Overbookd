@@ -255,11 +255,12 @@ model Configuration {
 }
 
 model InventoryRecord {
-  gear     CatalogGear @relation(fields: [gearId], references: [id], onDelete: Cascade)
-  gearId   Int         @map("gear_id")
-  storage  String
-  quantity Int
-  comment  String?
+  gear      CatalogGear @relation(fields: [gearId], references: [id], onDelete: Cascade)
+  gearId    Int         @map("gear_id")
+  storage   String
+  quantity  Int
+  comment   String?
+  updatedAt DateTime    @default(now()) @map("updated_at")
 
   @@unique([gearId, storage])
   @@map("inventory_record")

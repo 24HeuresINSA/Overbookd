@@ -52,16 +52,6 @@
       </v-data-table>
     </v-card-text>
   </v-card>
-
-  <div class="action-buttons">
-    <v-btn
-      text="Réinitialiser"
-      prepend-icon="mdi-refresh"
-      color="primary"
-      size="large"
-      @click="askForInit"
-    />
-  </div>
 </template>
 
 <script lang="ts" setup>
@@ -121,20 +111,10 @@ inventoryStore.fetchStorages();
 
 const updateGearSearchOptions = (searchOptions: GearSearchOptions) =>
   (gearSearchOptions.value = searchOptions);
-
-const emit = defineEmits(["ask-init"]);
-const askForInit = () => emit("ask-init");
 </script>
 
 <style scoped>
 .card-content {
   padding-bottom: 0;
-}
-
-.action-buttons {
-  margin-top: 15px;
-  display: flex;
-  gap: 25px;
-  justify-content: center;
 }
 </style>
