@@ -40,7 +40,6 @@ function castWithDate(
 ): InventoryGroupedRecord {
   return {
     ...groupedRecord,
-    updatedAt: new Date(groupedRecord.updatedAt),
     records: groupedRecord.records.map((record) => ({
       ...record,
       updatedAt: new Date(record.updatedAt),

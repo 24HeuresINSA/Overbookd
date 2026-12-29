@@ -25,7 +25,6 @@ export type InventoryGroupedRecord = {
   gear: CatalogGear;
   quantity: number;
   records: LiteInventoryRecord[];
-  updatedAt: Date;
 };
 
 export function toLiteRecord(record: InventoryRecord): LiteInventoryRecord {

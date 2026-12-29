@@ -58,11 +58,4 @@ export class InventoryGroupedRecordResponseDto implements InventoryGroupedRecord
     type: LiteInventoryRecordDto,
   })
   records: LiteInventoryRecord[];
-
-  @ApiProperty({
-    required: true,
-    description: "Most recent update date among the records",
-    type: Date,
-  })
-  updatedAt: Date;
 }
