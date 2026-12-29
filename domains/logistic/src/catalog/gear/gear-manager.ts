@@ -16,7 +16,6 @@ type CatalogGearToUpdate = CatalogGearToAdd & {
 };
 
 export type CatalogGears = {
-  findById(id: number): Promise<CatalogGear | undefined>;
   findBySlug(slug: string): Promise<CatalogGear | undefined>;
   addGear(gear: Omit<SavedCatalogGear, "id">): Promise<CatalogGear>;
   updateGear(gear: SavedCatalogGear): Promise<CatalogGear | undefined>;
@@ -26,12 +25,6 @@ export type CatalogGears = {
 
 export class CatalogGearManager {
   constructor(private readonly gear: CatalogGears) {}
-
-  async find(id: number): Promise<CatalogGear> {
-    const gear = await this.gear.findById(id);
-    if (!gear) throw new GearNotFound(id);
-    return gear;
-  }
 
   async add({
     name,

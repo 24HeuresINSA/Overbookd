@@ -81,7 +81,7 @@ watch(
   },
 );
 
-const emit = defineEmits(["close"]);
+const emit = defineEmits(["saved", "close"]);
 const close = () => emit("close");
 
 const cantCreateOrUpdateGear = computed<boolean>(
@@ -99,6 +99,7 @@ const createOrUpdateGear = async () => {
     ? await catalogGearStore.updateGear(props.gear.id, gear)
     : await catalogGearStore.createGear(gear);
 
+  emit("saved");
   close();
   name.value = "";
   category.value = undefined;

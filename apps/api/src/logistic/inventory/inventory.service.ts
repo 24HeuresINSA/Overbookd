@@ -33,10 +33,6 @@ export class InventoryService {
     return this.inventory.search(searchOptions);
   }
 
-  getDetails(gearId: number): Promise<InventoryRecord[]> {
-    return this.inventory.getDetails(gearId);
-  }
-
   getStoragesHavingGear(): Promise<string[]> {
     return this.inventory.getStoragesHavingGear();
   }

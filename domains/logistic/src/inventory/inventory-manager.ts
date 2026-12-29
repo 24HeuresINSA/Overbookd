@@ -1,7 +1,6 @@
 import { SlugifyService } from "@overbookd/slugify";
 import { CatalogGear } from "../catalog/gear/gear";
 import { GearNotFound, NotEnoughQuantity } from "../logistic.error";
-import { groupInventoryRecords } from "./group-inventory-record";
 import {
   InventoryGroupedRecord,
   InventoryRecord,
@@ -14,6 +13,7 @@ import {
   InventoryRecordNotFound,
   StorageRequired,
 } from "./inventory.error";
+import { searchInventory } from "./search-inventory";
 
 export type InventoryRecords = {
   findAll(): Promise<InventoryRecord[]>;
@@ -27,14 +27,15 @@ export type InventoryRecords = {
   getStorages(): Promise<string[]>;
 };
 
-export type InventoryGears = {
+export type FindCatalogGears = {
   findById(id: number): Promise<CatalogGear | undefined>;
+  findAll(): Promise<CatalogGear[]>;
 };
 
 export class InventoryManager {
   constructor(
     private readonly records: InventoryRecords,
-    private readonly gears: InventoryGears,
+    private readonly gears: FindCatalogGears,
   ) {}
 
   async add(
@@ -87,12 +88,11 @@ export class InventoryManager {
   async search(
     options: InventoryRecordSearchOptions = {},
   ): Promise<InventoryGroupedRecord[]> {
-    const records = await this.records.findAll();
-    return groupInventoryRecords(records, options);
-  }
-
-  getDetails(gearId: number): Promise<InventoryRecord[]> {
-    return this.records.findByGearId(gearId);
+    const [gears, records] = await Promise.all([
+      this.gears.findAll(),
+      this.records.findAll(),
+    ]);
+    return searchInventory(gears, records, options);
   }
 
   getStoragesHavingGear(): Promise<string[]> {

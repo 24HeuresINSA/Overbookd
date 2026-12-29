@@ -74,6 +74,21 @@ const TABLE: CatalogGear = {
   isConsumable: false,
 };
 
+const SCIE: CatalogGear = {
+  id: 7,
+  name: "Scie",
+  slug: "scie",
+  category: {
+    id: OUTILS.id,
+    path: OUTILS.path,
+    name: OUTILS.name,
+  },
+  owner: teamMatos,
+  code: "BR_OU_007",
+  isPonctualUsage: true,
+  isConsumable: false,
+};
+
 const LAST_YEAR = new Date("2025-05-12");
 const THIS_YEAR = new Date("2026-04-20");
 
@@ -99,7 +114,7 @@ const MARTEAUX_IN_LOCAL: InventoryRecord = {
   updatedAt: LAST_YEAR,
 };
 
-const gears = new InMemoryCatalogGears([PONCEUSE, MARTEAU, TABLE]);
+const gears = new InMemoryCatalogGears([TABLE, MARTEAU, PONCEUSE]);
 
 describe("Inventory Manager", () => {
   describe("Add a record", () => {
@@ -347,52 +362,40 @@ describe("Inventory Manager", () => {
       },
     );
   });
-  describe("Retrieve inventory records for a dedicated gear", () => {
-    const records = [
-      { quantity: 3, gear: TABLE, storage: "Local", updatedAt: LAST_YEAR },
-      { quantity: 20, gear: TABLE, storage: "Cave du E", updatedAt: LAST_YEAR },
-      {
-        quantity: 7,
-        gear: TABLE,
-        storage: "Conteneur H",
-        updatedAt: LAST_YEAR,
-      },
-      {
-        quantity: 3,
-        gear: PONCEUSE,
-        storage: "Local",
-        updatedAt: LAST_YEAR,
-      },
-      {
-        quantity: 5,
-        gear: MARTEAU,
-        storage: "Local",
-        updatedAt: LAST_YEAR,
-      },
-      {
-        quantity: 15,
-        gear: MARTEAU,
-        storage: "Conteneur H",
-        updatedAt: LAST_YEAR,
-      },
-    ];
-    const inventoryRepository = new InMemoryInventoryRecords(records);
-    const inventoryManager = new InventoryManager(inventoryRepository, gears);
-    describe.each`
-      gear                          | expectedRecords
-      ${MARTEAU}                    | ${[{ quantity: 5, gear: MARTEAU, storage: "Local", updatedAt: LAST_YEAR }, { quantity: 15, gear: MARTEAU, storage: "Conteneur H", updatedAt: LAST_YEAR }]}
-      ${TABLE}                      | ${[{ quantity: 3, gear: TABLE, storage: "Local", updatedAt: LAST_YEAR }, { quantity: 20, gear: TABLE, storage: "Cave du E", updatedAt: LAST_YEAR }, { quantity: 7, gear: TABLE, storage: "Conteneur H", updatedAt: LAST_YEAR }]}
-      ${{ name: "Unkownn", id: 0 }} | ${[]}
-    `(
-      "When looking for $gear.name inventory records",
-      ({ gear, expectedRecords }) => {
-        it(`should return all ${expectedRecords.length} records matching it`, async () => {
-          const res = await inventoryManager.getDetails(gear.id);
-          expect(res).toHaveLength(expectedRecords.length);
-        });
-      },
+  describe("Search a catalog gear missing from the inventory", () => {
+    const inventoryManager = new InventoryManager(
+      new InMemoryInventoryRecords([TABLES_IN_LOCAL]),
+      new InMemoryCatalogGears([TABLE, SCIE]),
     );
+    const scieWithoutStock = { gear: SCIE, quantity: 0, records: [] };
+
+    describe("when searching without any filter", () => {
+      it("should list it without stock", async () => {
+        const groupedRecords = await inventoryManager.search();
+        expect(groupedRecords).toHaveLength(2);
+        expect(groupedRecords).toContainEqual(scieWithoutStock);
+      });
+    });
+
+    describe("when searching with a filter matching the gear", () => {
+      it("should list it without stock", async () => {
+        const groupedRecords = await inventoryManager.search({
+          search: "Scie",
+        });
+        expect(groupedRecords).toEqual([scieWithoutStock]);
+      });
+    });
+
+    describe("when searching the gears of a storage location", () => {
+      it("should not list it", async () => {
+        const groupedRecords = await inventoryManager.search({
+          storage: "Local",
+        });
+        expect(groupedRecords.map(({ gear }) => gear)).toEqual([TABLE]);
+      });
+    });
   });
+
   describe("Retrieve inventory records storages", () => {
     const records = [
       { quantity: 3, gear: TABLE, storage: "Local", updatedAt: LAST_YEAR },
