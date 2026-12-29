@@ -1,7 +1,7 @@
 import {
   HAVE_PERSONAL_ACCOUNT,
   SHOTGUN_SHARED_MEAL,
-  VIEW_MULTI_PLANNING,
+  VIEW_ALL_PLANNINGS,
   VIEW_PLANNING,
   VIEW_VOLUNTEER,
   VIEW_VOTES,
@@ -121,7 +121,7 @@ const MULTI_PLANNING_PAGE: PageInSummary = {
   icon: "mdi-calendar-multiple",
   title: "Multi Planning",
   shortTitle: "Multi Planning",
-  permission: VIEW_MULTI_PLANNING,
+  permission: VIEW_ALL_PLANNINGS,
   to: MULTI_PLANNING_URL,
   description:
     "Permet d'avoir un apercu de plusieurs plannings sur le festival",

@@ -1,5 +1,9 @@
 import { registrationSteps, type RegistrationStepKey } from "@overbookd/http";
-import type { Permission } from "@overbookd/permission";
+import {
+  VIEW_ALL_PLANNINGS,
+  VIEW_PLANNING,
+  type Permission,
+} from "@overbookd/permission";
 import type { Membership } from "@overbookd/registration";
 import { ADMIN } from "@overbookd/team-code";
 import { ONE_SECOND_IN_MS } from "@overbookd/time";
@@ -33,6 +37,16 @@ export const useMyStore = defineStore("authenticated-user", {
         const isAdmin = loggedUser.teams.includes(ADMIN);
         const hasPermission = loggedUser.permissions.includes(permission);
         return isAdmin || hasPermission;
+      },
+
+    canViewPlanningOf:
+      () =>
+      (volunteerId: number): boolean => {
+        const { can, loggedUser } = useMyStore();
+        if (!can(VIEW_PLANNING)) return false;
+
+        const isOwnPlanning = loggedUser?.id === volunteerId;
+        return isOwnPlanning || can(VIEW_ALL_PLANNINGS);
       },
 
     isMemberOf:

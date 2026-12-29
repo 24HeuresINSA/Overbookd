@@ -193,11 +193,7 @@ import {
   NON_MANAGEABLE_TEAMS,
   isTeamManageable,
 } from "@overbookd/access-manager";
-import {
-  AFFECT_VOLUNTEER,
-  MANAGE_USERS,
-  VIEW_PLANNING,
-} from "@overbookd/permission";
+import { AFFECT_VOLUNTEER, MANAGE_USERS } from "@overbookd/permission";
 import {
   formatEmailLink,
   formatPhoneLink,
@@ -279,7 +275,9 @@ const availabilities = shallowRef<Availabilities>(Availabilities.init());
 const savedAvailabilities = ref<Period[]>([]);
 
 const canManageUsers = computed<boolean>(() => myStore.can(MANAGE_USERS));
-const canViewPlanning = computed<boolean>(() => myStore.can(VIEW_PLANNING));
+const canViewPlanning = computed<boolean>(() =>
+  myStore.canViewPlanningOf(volunteer.id),
+);
 const canManageAvailabilities = computed<boolean>(() =>
   myStore.can(AFFECT_VOLUNTEER),
 );

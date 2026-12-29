@@ -31,11 +31,11 @@ import {
   SYNC_PLANNING,
   VALIDATE_FA,
   VALIDATE_FT,
+  VIEW_ALL_PLANNINGS,
   VIEW_FA_GEAR_DASHBOARD,
   VIEW_FESTIVAL_EVENTS_STATS,
   VIEW_GEAR_DASHBOARD,
   VIEW_LOCATION,
-  VIEW_MULTI_PLANNING,
   VIEW_ORGA_MOBILE_NAV,
   VIEW_PLANNING,
   VIEW_SECURITY_DASHBOARD,
@@ -369,11 +369,15 @@ export const permissions = [
     },
   },
   {
-    name: VIEW_MULTI_PLANNING,
-    description: "Peut accéder aux multi plannings",
+    name: VIEW_ALL_PLANNINGS,
+    description: "Peut voir tous les plannings",
     teams: {
       createMany: {
-        data: [{ teamCode: "hard" }, { teamCode: "vieux" }],
+        data: [
+          { teamCode: "hard" },
+          { teamCode: "vieux" },
+          { teamCode: "humain" },
+        ],
       },
     },
   },

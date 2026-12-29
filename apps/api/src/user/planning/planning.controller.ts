@@ -32,7 +32,7 @@ import {
   AFFECT_VOLUNTEER,
   DOWNLOAD_PLANNING,
   SYNC_PLANNING,
-  VIEW_MULTI_PLANNING,
+  VIEW_ALL_PLANNINGS,
 } from "@overbookd/permission";
 import { Duration, Edition, Period } from "@overbookd/time";
 import { Request, Response } from "express";
@@ -99,7 +99,7 @@ export class PlanningController {
   }
 
   @Get("volunteers/multi")
-  @Permissions(VIEW_MULTI_PLANNING)
+  @Permissions(VIEW_ALL_PLANNINGS)
   @ApiBearerAuth()
   @ApiQuery({
     name: "volunteerIds",

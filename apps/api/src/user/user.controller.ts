@@ -50,6 +50,7 @@ import { UpdateUserRequestDto } from "./dto/update-user.request.dto";
 import { UserPersonalDataResponseDto } from "./dto/user-personal-data.response.dto";
 import { UserWithAccountStatusResponseDto } from "./dto/user-with-account-status.response.dto";
 import { PlanningTaskResponseDto } from "./planning/dto/planning-task.response.dto";
+import { checkPlanningAccess } from "./planning/planning-access";
 import { PlanningService } from "./planning/planning.service";
 import { UserService } from "./user.service";
 
@@ -237,7 +238,9 @@ export class UserController {
   })
   async getMobilizationsUserTakePartOf(
     @Param("id", ParseIntPipe) id: number,
+    @AuthenticatedUser() reader: RequestHydratedUser,
   ): Promise<PlanningTaskResponseDto[]> {
+    checkPlanningAccess(reader, id);
     return this.planningService.getMobilizationsHeIsPartOf(id);
   }
 
@@ -251,7 +254,9 @@ export class UserController {
   })
   async getVolunteerAssignments(
     @Param("id", ParseIntPipe) id: number,
+    @AuthenticatedUser() reader: RequestHydratedUser,
   ): Promise<AssignmentEventResponseDto[]> {
+    checkPlanningAccess(reader, id);
     return this.userService.getVolunteerAssignments(id);
   }
 
