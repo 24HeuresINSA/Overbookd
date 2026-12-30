@@ -39,10 +39,17 @@ class LiteInventoryRecordDto implements LiteInventoryRecord {
 export class InventoryGroupedRecordResponseDto implements InventoryGroupedRecord {
   @ApiProperty({
     required: true,
-    description: "Gear quantity",
+    description: "Gear quantity in the storages matching the search",
     type: Number,
   })
   quantity: number;
+
+  @ApiProperty({
+    required: true,
+    description: "Gear quantity in all storages",
+    type: Number,
+  })
+  totalQuantity: number;
 
   @ApiProperty({
     required: true,

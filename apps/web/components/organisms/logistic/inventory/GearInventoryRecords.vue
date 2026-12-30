@@ -25,16 +25,8 @@
         items-per-page="-1"
         hide-default-footer
       >
-        <template #item.quantity="{ item }">
-          <strong>{{ item.quantity }}</strong>
-        </template>
-
-        <template #item.comment="{ item }">
-          {{ item.comment || "—" }}
-        </template>
-
         <template #item.updatedAt="{ item }">
-          <span>{{ formatDate(item.updatedAt) }}</span>
+          {{ formatDate(item.updatedAt) }}
         </template>
 
         <template #item.actions="{ item }">
@@ -133,30 +125,20 @@ const headers = computed<TableHeaders>(() => {
       title: "Lieu de stockage",
       value: "storage",
       sortable: true,
-      width: "30%",
     },
     {
       title: "Quantité",
       value: "quantity",
-      align: "end",
       sortable: true,
-      width: "1%",
     },
     { title: "Commentaire", value: "comment" },
     {
       title: "Dernière mise à jour",
       value: "updatedAt",
       sortable: true,
-      width: "1%",
-      nowrap: true,
     },
   ];
-  const actionsHeader = {
-    title: "Actions",
-    value: "actions",
-    width: "1%",
-    nowrap: true,
-  };
+  const actionsHeader = { title: "Actions", value: "actions" };
   return isInventoryWriter.value
     ? [...commonHeaders, actionsHeader]
     : commonHeaders;
@@ -210,7 +192,6 @@ const removeRecord = async () => {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-width: 900px;
   padding: 15px;
 
   &__header {

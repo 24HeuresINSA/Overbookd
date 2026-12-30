@@ -50,3 +50,4 @@ export type {
 } from "./inventory/inventory-manager";
 
 export { LogisticError } from "./logistic.error";
+export { sumQuantities } from "./quantity";

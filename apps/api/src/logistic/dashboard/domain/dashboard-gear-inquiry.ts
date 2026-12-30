@@ -1,11 +1,11 @@
 import { GearDetails } from "@overbookd/http";
+import { sumQuantities } from "@overbookd/logistic";
 import { Period } from "@overbookd/time";
 import {
   DatabaseActivityInquiry,
   DatabaseDashboardGear,
   DatabaseTaskInquiry,
 } from "../repository/dashboard.model";
-import { sumQuantity } from "./sum-quantity";
 
 export class DashboardGearInquiry {
   private constructor() {}
@@ -82,7 +82,7 @@ export class DashboardGearInquiry {
     activities: GearDetails["activities"],
     tasks: GearDetails["tasks"],
   ) {
-    return sumQuantity([...activities, ...tasks]);
+    return sumQuantities([...activities, ...tasks]);
   }
 
   private static findActivitiesUsingGearAt(
@@ -144,6 +144,6 @@ export class DashboardGearInquiry {
     const pastInquiries = [...faInquiries, ...ftInquiries].filter(
       ({ period: { start } }) => +start < +date,
     );
-    return sumQuantity(pastInquiries);
+    return sumQuantities(pastInquiries);
   }
 }

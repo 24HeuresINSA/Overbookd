@@ -1,8 +1,8 @@
 import { GearBorrow } from "@overbookd/http";
+import { sumQuantities } from "@overbookd/logistic";
 import { Period } from "@overbookd/time";
 import { DatabaseDashboardGear } from "../repository/dashboard.model";
 import { DashboardGearInquiry } from "./dashboard-gear-inquiry";
-import { sumQuantity } from "./sum-quantity";
 
 export class DashboardGearStock {
   private constructor() {}
@@ -19,7 +19,7 @@ export class DashboardGearStock {
       .map(({ borrow, quantity }) => {
         return { id: borrow.id, lender: borrow.lender, quantity };
       });
-    const borrowed = sumQuantity(borrows);
+    const borrowed = sumQuantities(borrows);
 
     const stock = inventory + borrowed;
     return { stock, inventory, borrows };
@@ -73,10 +73,10 @@ export class DashboardGearStock {
         ? +borrow.availableOn <= +date
         : period.isIncluding(date);
     });
-    return sumQuantity(borrows);
+    return sumQuantities(borrows);
   }
 
   static findInventoryQuantity(gear: DatabaseDashboardGear): number {
-    return sumQuantity(gear.inventoryRecords);
+    return sumQuantities(gear.inventoryRecords);
   }
 }

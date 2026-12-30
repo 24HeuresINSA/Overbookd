@@ -84,6 +84,13 @@
           </div>
         </template>
 
+        <template #item.quantity="{ item }">
+          {{ item.quantity }}
+          <span v-if="item.quantity !== item.totalQuantity">
+            (total {{ item.totalQuantity }})
+          </span>
+        </template>
+
         <template #item.actions="{ item }">
           <v-btn
             icon="mdi-pencil"
@@ -145,7 +152,9 @@
           <strong>{{ selectedGroupedRecord?.gear.name }}</strong>
           du catalogue.
           <template v-if="selectedGroupedRecord?.records.length">
-            Son stock (<strong>{{ selectedGroupedRecord.quantity }}</strong>
+            Son stock (<strong>{{
+              selectedGroupedRecord.totalQuantity
+            }}</strong>
             au total) sera supprimé aussi.
           </template>
           Tu devrais vérifier que ce matos n'est pas utilisé quelque part avant
@@ -157,12 +166,11 @@
       </ConfirmationDialogCard>
     </v-dialog>
 
-    <v-dialog
-      v-model="isCategoriesDialogOpen"
-      width="600"
-      @after-leave="fetchInventory"
-    >
-      <CategoriesDialogCard @close="closeCategoriesDialog" />
+    <v-dialog v-model="isCategoriesDialogOpen" width="600">
+      <CategoriesDialogCard
+        @updated="fetchInventory"
+        @close="closeCategoriesDialog"
+      />
     </v-dialog>
   </v-card>
 </template>

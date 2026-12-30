@@ -30,7 +30,7 @@
         </template>
       </v-treeview>
 
-      <v-dialog v-model="isCategoryFormDialogOpen" width="500px">
+      <v-dialog v-model="isCategoryFormDialogOpen" width="500">
         <CategoryFormDialog
           :category="selectedCategory"
           @add="addCategory"
@@ -39,7 +39,7 @@
         />
       </v-dialog>
 
-      <v-dialog v-model="isCategoryRemovalConfirmationDialogOpen" width="500px">
+      <v-dialog v-model="isCategoryRemovalConfirmationDialogOpen" width="500">
         <ConfirmationDialogCard
           confirm-color="error"
           @confirm="removeCategory"
@@ -69,7 +69,7 @@
 import type { CatalogCategoryTree, CategoryForm } from "@overbookd/logistic";
 import { WRITE_LOGISTIC_INVENTORY } from "@overbookd/permission";
 
-const emit = defineEmits(["close"]);
+const emit = defineEmits(["updated", "close"]);
 const close = () => emit("close");
 
 const catalogStore = useCatalogStore();
@@ -97,10 +97,12 @@ const openEditCategoryFormDialog = (category: CatalogCategoryTree) => {
 };
 const addCategory = async (category: CategoryForm) => {
   await catalogStore.addCategory(category);
+  emit("updated");
 };
 type UpdateCategory = { id: number; category: CategoryForm };
 const updateCategory = async ({ id, category }: UpdateCategory) => {
   await catalogStore.updateCategory(id, category);
+  emit("updated");
 };
 const closeCategoryFormDialog = () => {
   isCategoryFormDialogOpen.value = false;
@@ -117,6 +119,7 @@ const removeCategory = async () => {
   if (!selectedCategory.value) return;
   await catalogStore.removeCategory(selectedCategory.value);
   closeCategoryRemovalConfirmationDialog();
+  emit("updated");
 };
 const closeCategoryRemovalConfirmationDialog = () => {
   isCategoryRemovalConfirmationDialogOpen.value = false;

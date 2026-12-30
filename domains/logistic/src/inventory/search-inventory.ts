@@ -1,6 +1,7 @@
 import { SlugifyService } from "@overbookd/slugify";
 import { filterGears } from "../catalog/gear/filter-gears";
 import { CatalogGear } from "../catalog/gear/gear";
+import { sumQuantities } from "../quantity";
 import {
   InventoryGroupedRecord,
   InventoryRecord,
@@ -14,9 +15,8 @@ export function searchInventory(
   { storage, ...gearOptions }: InventoryRecordSearchOptions,
 ): InventoryGroupedRecord[] {
   const storageSlug = SlugifyService.applyOnOptional(storage);
-  const matchingRecords = records.filter(isStoredIn(storageSlug));
   const groupedRecords = filterGears(gears, gearOptions).map((gear) =>
-    groupGearRecords(gear, matchingRecords),
+    groupGearRecords(gear, records, storageSlug),
   );
 
   if (!storageSlug) return groupedRecords;
@@ -26,23 +26,23 @@ export function searchInventory(
 function groupGearRecords(
   gear: CatalogGear,
   records: InventoryRecord[],
+  storageSlug?: string,
 ): InventoryGroupedRecord {
   const gearRecords = records.filter((record) => record.gear.id === gear.id);
+  const matchingRecords = gearRecords.filter(isStoredIn(storageSlug));
   return {
     gear,
-    quantity: gearRecords.reduce((total, { quantity }) => total + quantity, 0),
-    records: gearRecords.map(toLiteRecord),
+    quantity: sumQuantities(matchingRecords),
+    totalQuantity: sumQuantities(gearRecords),
+    records: matchingRecords.map(toLiteRecord),
   };
 }
 
 function isStoredIn(
-  storageSearch?: string,
+  searchedStorageSlug?: string,
 ): (record: InventoryRecord) => boolean {
   return ({ storage }) => {
-    if (!storageSearch) return true;
-    const storageSlug = SlugifyService.apply(storage);
-    return (
-      storageSlug.includes(storageSearch) || storageSearch.includes(storageSlug)
-    );
+    if (!searchedStorageSlug) return true;
+    return SlugifyService.apply(storage) === searchedStorageSlug;
   };
 }
