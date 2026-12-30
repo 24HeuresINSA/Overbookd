@@ -119,7 +119,7 @@
 
     <v-dialog
       v-model="isUpsertGearDialogOpen"
-      width="600px"
+      width="600"
       @after-leave="clearSelection"
     >
       <CatalogGearFormDialogCard
@@ -131,7 +131,7 @@
 
     <v-dialog
       v-model="isDeleteGearDialogOpen"
-      width="600px"
+      width="600"
       @after-leave="clearSelection"
     >
       <ConfirmationDialogCard
@@ -159,7 +159,7 @@
 
     <v-dialog
       v-model="isCategoriesDialogOpen"
-      width="600px"
+      width="600"
       @after-leave="fetchInventory"
     >
       <CategoriesDialogCard @close="closeCategoriesDialog" />

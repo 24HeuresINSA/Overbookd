@@ -73,7 +73,7 @@
     </v-card-text>
   </v-card>
 
-  <v-dialog v-model="isCreateOrUpdateSignageDialogOpen" width="600px">
+  <v-dialog v-model="isCreateOrUpdateSignageDialogOpen" width="600">
     <SignageFormDialogCard
       :signage="selectedSignage"
       @close="closeCreateOrUpdateSignageDialog"
@@ -91,7 +91,7 @@
     />
   </v-dialog>
 
-  <v-dialog v-model="isDeleteSignageDialogOpen" width="600px">
+  <v-dialog v-model="isDeleteSignageDialogOpen" width="600">
     <ConfirmationDialogCard
       confirm-color="error"
       @close="closeDeleteSignageDialog"

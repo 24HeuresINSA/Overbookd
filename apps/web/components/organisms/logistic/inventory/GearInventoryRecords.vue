@@ -60,7 +60,7 @@
 
     <v-dialog
       v-model="isFormDialogOpen"
-      width="600px"
+      width="600"
       @after-leave="clearSelection"
     >
       <InventoryRecordFormDialogCard
@@ -73,7 +73,7 @@
 
     <v-dialog
       v-model="isRemoveDialogOpen"
-      width="600px"
+      width="600"
       @after-leave="clearSelection"
     >
       <ConfirmationDialogCard
