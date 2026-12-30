@@ -34,7 +34,7 @@
         </template>
 
         <template #item.updatedAt="{ item }">
-          <span class="update-date">{{ formatDate(item.updatedAt) }}</span>
+          <span>{{ formatDate(item.updatedAt) }}</span>
         </template>
 
         <template #item.actions="{ item }">
@@ -227,10 +227,5 @@ const removeRecord = async () => {
   &__table {
     overflow: hidden;
   }
-}
-
-.update-date {
-  font-size: 0.8rem;
-  color: gray;
 }
 </style>
