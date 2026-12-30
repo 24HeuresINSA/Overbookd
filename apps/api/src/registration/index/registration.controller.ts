@@ -20,7 +20,7 @@ import {
 import {
   RegistrationCompletedStep,
   RegistrationFormStep,
-  RegistrationFormStepWithData,
+  RegistrationFormStepWithoutData,
   RegistrationLoginStep,
 } from "@overbookd/http";
 import { ApiSwaggerResponse } from "../../api-swagger-response.decorator";
@@ -57,13 +57,13 @@ export class RegistrationController {
     schema: {
       anyOf: [
         { $ref: getSchemaPath(RegistrationLoginStepResponseDto) },
-        { $ref: getSchemaPath(RegistrationFormStepWithDataResponseDto) },
+        { $ref: getSchemaPath(RegistrationFormStepWithoutDataResponseDto) },
       ],
     },
   })
   checkUnauthenticatedUser(
     @Param("email") email: string,
-  ): Promise<RegistrationLoginStep | RegistrationFormStepWithData> {
+  ): Promise<RegistrationLoginStep | RegistrationFormStepWithoutData> {
     return this.registrationService.checkUnauthenticatedUser(email);
   }
 
@@ -99,19 +99,52 @@ export class RegistrationController {
   @Post()
   @Public()
   @UseFilters(RegistrationErrorFilter, MembershipApplicationErrorFilter)
-  @HttpCode(204)
+  @HttpCode(200)
   @ApiResponse({
-    status: 204,
-    description: "Newcomer registered",
+    status: 200,
+    description:
+      "Newcomer registered with a new account, or login required to complete an existing member registration",
+    schema: {
+      anyOf: [
+        { $ref: getSchemaPath(RegistrationLoginStepResponseDto) },
+        { $ref: getSchemaPath(RegistrationCompletedStepResponseDto) },
+      ],
+    },
   })
   @ApiBody({
-    description: "Register a newcomer",
+    description: "Register a newcomer with a new account",
     type: RegistrationRequestDto,
   })
-  registerNewcomer(
+  registerNewAccount(
     @Body()
     { newcomer, token }: RegistrationRequestDto,
-  ): Promise<void> {
-    return this.registrationService.register(newcomer, token);
+  ): Promise<RegistrationLoginStep | RegistrationCompletedStep> {
+    return this.registrationService.registerNewAccount(newcomer, token);
+  }
+
+  @Post("authenticated")
+  @ApiBearerAuth()
+  @UseFilters(RegistrationErrorFilter, MembershipApplicationErrorFilter)
+  @HttpCode(200)
+  @ApiResponse({
+    status: 200,
+    description: "Authenticated newcomer registered with its existing account",
+    type: RegistrationCompletedStepResponseDto,
+  })
+  @ApiBody({
+    description:
+      "Register the authenticated newcomer with its existing account",
+    type: RegistrationRequestDto,
+  })
+  registerExistingAccount(
+    @AuthenticatedUser() user: RequestHydratedUser,
+    @Body()
+    { newcomer, token }: RegistrationRequestDto,
+  ): Promise<RegistrationCompletedStep> {
+    return this.registrationService.registerExistingAccount(
+      user,
+      newcomer,
+      token,
+    );
   }
 }

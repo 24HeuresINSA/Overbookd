@@ -8,9 +8,8 @@ import { ZitadelService } from "../../user/zitadel.service";
 import { PrismaCandidates } from "../membership-application/common/repository/candidates.prisma";
 import { RegistrationController } from "./registration.controller";
 import { RegistrationService } from "./registration.service";
-import { PrismaMembershipApplicationForRegistrationRepository } from "./repository/membership-application-repository.prisma";
+import { ZitadelAccounts } from "./repository/accounts.zitadel";
 import { PrismaNewcomerRepository } from "./repository/newcomer-repository.prisma";
-import { PrismaUserForRegistrationRepository } from "./repository/user-repository.prisma";
 
 @Module({
   controllers: [RegistrationController],
@@ -22,34 +21,29 @@ import { PrismaUserForRegistrationRepository } from "./repository/user-repositor
       inject: [PrismaService],
     },
     {
-      provide: RegisterNewcomer,
-      useFactory: (newcomers: PrismaNewcomerRepository) =>
-        new RegisterNewcomer(newcomers),
-      inject: [PrismaNewcomerRepository],
-    },
-    {
-      provide: PrismaUserForRegistrationRepository,
-      useFactory: (prisma: PrismaService) =>
-        new PrismaUserForRegistrationRepository(prisma),
-      inject: [PrismaService],
-    },
-    {
-      provide: PrismaMembershipApplicationForRegistrationRepository,
-      useFactory: (prisma: PrismaService) =>
-        new PrismaMembershipApplicationForRegistrationRepository(prisma),
-      inject: [PrismaService],
-    },
-    {
       provide: PrismaCandidates,
       useFactory: (prisma: PrismaService) => new PrismaCandidates(prisma),
       inject: [PrismaService],
+    },
+    ZitadelService,
+    {
+      provide: ZitadelAccounts,
+      useFactory: (zitadel: ZitadelService) => new ZitadelAccounts(zitadel),
+      inject: [ZitadelService],
+    },
+    {
+      provide: RegisterNewcomer,
+      useFactory: (
+        newcomers: PrismaNewcomerRepository,
+        accounts: ZitadelAccounts,
+      ) => new RegisterNewcomer(newcomers, accounts),
+      inject: [PrismaNewcomerRepository, ZitadelAccounts],
     },
     {
       provide: ApplyFor,
       useFactory: (candidates: PrismaCandidates) => new ApplyFor(candidates),
       inject: [PrismaCandidates],
     },
-    ZitadelService,
     {
       provide: RegistrationService,
       useFactory: (
@@ -57,21 +51,19 @@ import { PrismaUserForRegistrationRepository } from "./repository/user-repositor
         applyFor: ApplyFor,
         event: DomainEventService,
         zitadel: ZitadelService,
-        user: PrismaUserForRegistrationRepository,
-        application: PrismaMembershipApplicationForRegistrationRepository,
+        newcomers: PrismaNewcomerRepository,
       ) =>
         new RegistrationService(
           { register, applyFor },
           { event, zitadel },
-          { user, application },
+          { newcomers },
         ),
       inject: [
         RegisterNewcomer,
         ApplyFor,
         DomainEventService,
         ZitadelService,
-        PrismaUserForRegistrationRepository,
-        PrismaMembershipApplicationForRegistrationRepository,
+        PrismaNewcomerRepository,
       ],
     },
   ],

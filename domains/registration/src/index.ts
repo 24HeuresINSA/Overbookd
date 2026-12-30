@@ -13,8 +13,12 @@ export type {
   StaffRegistered,
   VolunteerRegistered,
 } from "./newcomer";
-export { RegisterNewcomer } from "./register-newcomer";
-export type { NewcomerRepository } from "./register-newcomer";
+export { LOGIN_REQUIRED, RegisterNewcomer } from "./register-newcomer";
+export type {
+  Accounts,
+  MemberAccount,
+  NewcomerRepository,
+} from "./register-newcomer";
 export {
   defaultStaffCommitmentPresentation,
   defaultVolunteerCommitmentPresentation,
@@ -53,10 +57,10 @@ export {
 } from "./invite-staff/invite-staff";
 
 // Register Form
+export { normalizeEmail } from "./register-form/fields/email-field";
 export { SPECIAL_CHARS_REGEX_PATTERN } from "./register-form/fields/password-field";
 export {
   TEAM_CODES as REGISTRATION_TEAM_CODES,
-  isNewAccountRegistration,
   isTeamCode as isRegistrationTeamCode,
   accountStatuses as registrationAccountStatuses,
 } from "./register-form/fulfilled-registration";

@@ -4,17 +4,20 @@ import type {
   RegistrationFormStepWithoutData,
   RegistrationLoginStep,
 } from "@overbookd/http";
-import { RegisterForm } from "@overbookd/registration";
+import {
+  normalizeEmail,
+  RegisterForm,
+  registrationAccountStatuses,
+} from "@overbookd/registration";
 import { HttpClient } from "~/utils/http/http-client";
 
 export class RegistrationRepository {
   private static readonly basePath = "registration";
 
   static checkUnauthenticatedUser(email: string) {
-    const cleanedEmail = email.toLowerCase().trim();
-    return HttpClient.get<RegistrationLoginStep | RegistrationFormStepWithData>(
-      `${this.basePath}/unauthenticated/check/${cleanedEmail}`,
-    );
+    return HttpClient.get<
+      RegistrationLoginStep | RegistrationFormStepWithoutData
+    >(`${this.basePath}/unauthenticated/check/${normalizeEmail(email)}`);
   }
 
   static checkAuthenticatedUserWithFormData() {
@@ -36,6 +39,14 @@ export class RegistrationRepository {
       serverErrorMessage:
         "Oups, l'inscription a échoué... Rééssaie de créer ton compte.",
     };
-    return HttpClient.post<void>(this.basePath, body, options);
+    const path =
+      newcomer.status === registrationAccountStatuses.NEW
+        ? this.basePath
+        : `${this.basePath}/authenticated`;
+    return HttpClient.post<RegistrationLoginStep | RegistrationCompletedStep>(
+      path,
+      body,
+      options,
+    );
   }
 }

@@ -401,9 +401,7 @@ const canRegister = computed<boolean>(
     registerForm.value.isValid,
 );
 
-const prefillRegistrationForm = (
-  user: RegistrationFormStepUser | undefined,
-) => {
+const prefillRegistrationForm = (user?: RegistrationFormStepUser) => {
   email.value = user?.email ?? email.value;
   firstName.value = user?.firstName ?? "";
   lastName.value = user?.lastName ?? "";
@@ -430,22 +428,25 @@ onMounted(async () => {
   }
 });
 
+const redirectToLogin = (message: string) => {
+  snackNotification.pushNotification(INFO, message);
+  setTimeout(() => useOidcUtils().login(), 2 * ONE_SECOND_IN_MS);
+};
+
 const checkEmail = async () => {
   if (emailChecked.value || !isAccountFormValid.value) return;
   const emailStep = await registrationStore.checkEmail(email.value);
 
   switch (emailStep?.next) {
     case registrationSteps.LOGIN:
-      snackNotification.pushNotification(
-        INFO,
+      redirectToLogin(
         "Un compte avec cet email existe déjà. Redirection vers la page de connexion.",
       );
-      setTimeout(() => useOidcUtils().login(), 2 * ONE_SECOND_IN_MS);
       break;
     case registrationSteps.FORM:
       emailChecked.value = true;
-      accountStatus.value = emailStep.accountStatus;
-      prefillRegistrationForm(emailStep.user);
+      accountStatus.value = registrationAccountStatuses.NEW;
+      prefillRegistrationForm();
       break;
     default:
       break;
@@ -470,9 +471,18 @@ const returnToLoginPage = async () => {
 const loading = ref<boolean>(false);
 const register = async () => {
   loading.value = true;
-  const res = await registrationStore.register(registerForm.value, token);
-  if (!res) {
+  const registrationStep = await registrationStore.register(
+    registerForm.value,
+    token,
+  );
+  if (!registrationStep) {
     loading.value = false;
+    return;
+  }
+  if (registrationStep.next === registrationSteps.LOGIN) {
+    redirectToLogin(
+      "Ton compte est créé, connecte-toi pour finaliser ton inscription.",
+    );
     return;
   }
 

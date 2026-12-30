@@ -52,7 +52,7 @@ export type BaseFulfilledRegistration = {
 export const accountStatuses = {
   EXISTING: "EXISTING",
   NEW: "NEW",
-};
+} as const;
 
 export type AccountStatus =
   (typeof accountStatuses)[keyof typeof accountStatuses];
@@ -68,9 +68,3 @@ export type NewAccountFulfilledRegistration = BaseFulfilledRegistration & {
 
 export type FulfilledRegistration =
   ExistingAccountFulfilledRegistration | NewAccountFulfilledRegistration;
-
-export function isNewAccountRegistration(
-  registration: Partial<FulfilledRegistration>,
-): registration is Partial<NewAccountFulfilledRegistration> {
-  return registration.status === accountStatuses.NEW;
-}
