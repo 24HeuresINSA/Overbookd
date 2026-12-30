@@ -55,7 +55,6 @@ export type {
   GearWithDetails,
   Inquiry,
 } from "./logistic/dashboard";
-export type { AddInventoryRecordForm } from "./logistic/inventory";
 
 // PLANNING
 export type { CreateBreakPeriodForm } from "./planning/break-periods";

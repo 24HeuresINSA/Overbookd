@@ -24,7 +24,7 @@ export const useInventoryStore = defineStore("inventory", {
         inventoryRecordSearchOptions,
       );
       if (isHttpError(res)) return;
-      this.groupedRecords = res.map(castWithDate);
+      this.groupedRecords = res.map(castGroupedRecordWithDate);
     },
 
     async fetchStorages(): Promise<void> {
@@ -35,7 +35,7 @@ export const useInventoryStore = defineStore("inventory", {
   },
 });
 
-function castWithDate(
+function castGroupedRecordWithDate(
   groupedRecord: HttpStringified<InventoryGroupedRecord>,
 ): InventoryGroupedRecord {
   return {

@@ -1,5 +1,4 @@
 import { Injectable } from "@nestjs/common";
-import { AddInventoryRecordForm } from "@overbookd/http";
 import {
   InventoryGroupedRecord,
   InventoryManager,
@@ -13,7 +12,7 @@ import {
 export class InventoryService {
   constructor(private readonly inventory: InventoryManager) {}
 
-  add({ gearId, ...form }: AddInventoryRecordForm): Promise<InventoryRecord> {
+  add(gearId: number, form: InventoryRecordForm): Promise<InventoryRecord> {
     return this.inventory.add(gearId, form);
   }
 

@@ -24,10 +24,7 @@ import { Permissions } from "../../authentication-zitadel/decorators/permissions
 import { LogisticErrorFilter } from "../logistic.filter";
 import { InventoryGroupedRecordSearchRequestDto } from "./dto/inventory-grouped-record-search.request.dto";
 import { InventoryGroupedRecordResponseDto } from "./dto/inventory-grouped-record.response.dto";
-import {
-  AddInventoryRecordRequestDto,
-  InventoryRecordFormRequestDto,
-} from "./dto/inventory-record-form.request.dto";
+import { InventoryRecordFormRequestDto } from "./dto/inventory-record-form.request.dto";
 import { InventoryRecordStorageRequestDto } from "./dto/inventory-record-storage.request.dto";
 import { InventoryRecordResponseDto } from "./dto/inventory-record.response.dto";
 import { InventoryService } from "./inventory.service";
@@ -82,17 +79,24 @@ export class InventoryController {
     return this.inventoryService.search(searchOptions);
   }
 
-  @Post()
+  @Post(":gearId")
   @Permissions(WRITE_INVENTORY)
   @ApiResponse({
     status: 201,
     description: "Add a record to the inventory",
     type: InventoryRecordResponseDto,
   })
+  @ApiParam({
+    name: "gearId",
+    type: Number,
+    description: "Gear id",
+    required: true,
+  })
   add(
-    @Body() form: AddInventoryRecordRequestDto,
+    @Param("gearId", ParseIntPipe) gearId: number,
+    @Body() form: InventoryRecordFormRequestDto,
   ): Promise<InventoryRecordResponseDto> {
-    return this.inventoryService.add(form);
+    return this.inventoryService.add(gearId, form);
   }
 
   @Get("storages")

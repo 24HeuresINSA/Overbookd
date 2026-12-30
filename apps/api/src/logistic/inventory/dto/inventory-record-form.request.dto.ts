@@ -1,5 +1,4 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { AddInventoryRecordForm } from "@overbookd/http";
 import { InventoryRecordForm } from "@overbookd/logistic";
 import {
   IsDefined,
@@ -36,18 +35,4 @@ export class InventoryRecordFormRequestDto implements InventoryRecordForm {
   @IsOptional()
   @IsString()
   comment?: string;
-}
-
-export class AddInventoryRecordRequestDto
-  extends InventoryRecordFormRequestDto
-  implements AddInventoryRecordForm
-{
-  @ApiProperty({
-    required: true,
-    description: "Catalog gear id to link the record to",
-    type: Number,
-  })
-  @IsDefined()
-  @IsInt()
-  gearId: number;
 }
