@@ -9,7 +9,15 @@ export type InventoryRecord = {
   quantity: number;
   storage: string;
   comment?: string;
+  updatedAt: Date;
 };
+
+export type InventoryRecordIdentifier = {
+  gearId: CatalogGear["id"];
+  storage: InventoryRecord["storage"];
+};
+
+export type InventoryRecordForm = Omit<InventoryRecord, "gear" | "updatedAt">;
 
 export type LiteInventoryRecord = Omit<InventoryRecord, "gear">;
 

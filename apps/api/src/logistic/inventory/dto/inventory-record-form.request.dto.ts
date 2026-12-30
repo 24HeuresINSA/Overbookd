@@ -1,27 +1,30 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { CatalogGear, InventoryRecord } from "@overbookd/logistic";
-import { CatalogGearResponseDto } from "../../common/dto/catalog-gear.response.dto";
+import { InventoryRecordForm } from "@overbookd/logistic";
+import {
+  IsDefined,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from "class-validator";
 
-export class InventoryRecordDto implements InventoryRecord {
+export class InventoryRecordFormRequestDto implements InventoryRecordForm {
   @ApiProperty({
     required: true,
     description: "Gear quantity",
     type: Number,
   })
+  @IsDefined()
+  @IsInt()
   quantity: number;
-
-  @ApiProperty({
-    required: true,
-    description: "Gear",
-    type: CatalogGearResponseDto,
-  })
-  gear: CatalogGear;
 
   @ApiProperty({
     required: true,
     description: "Gear storage location",
     type: String,
   })
+  @IsString()
+  @IsNotEmpty()
   storage: string;
 
   @ApiProperty({
@@ -29,5 +32,7 @@ export class InventoryRecordDto implements InventoryRecord {
     description: "Gear comment",
     type: String,
   })
+  @IsOptional()
+  @IsString()
   comment?: string;
 }

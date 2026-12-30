@@ -1,7 +1,5 @@
 import type { CatalogGearForm } from "@overbookd/http";
 import type { CatalogGear, GearSearchOptions } from "@overbookd/logistic";
-import type { Gears } from "~/domain/inventory/gears";
-import { InMemoryGears } from "~/domain/inventory/gears.inmemory";
 import { GearsRepository } from "~/repositories/logistic/catalog.repository";
 import { isHttpError } from "~/utils/http/http-error.utils";
 
@@ -13,11 +11,6 @@ export const useCatalogGearStore = defineStore("catalog-gear", {
   state: (): State => ({
     gears: [],
   }),
-  getters: {
-    gearRepository(state): Gears {
-      return new InMemoryGears(state.gears);
-    },
-  },
   actions: {
     async fetchGears(gearSearchOptions: GearSearchOptions) {
       const res = await GearsRepository.searchGears(gearSearchOptions);

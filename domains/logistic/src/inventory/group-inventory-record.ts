@@ -17,7 +17,8 @@ export class GroupInventoryRecord implements InventoryGroupedRecord {
 
   static fromInventoryRecord(record: InventoryRecord): GroupInventoryRecord {
     const { quantity, gear } = record;
-    return new GroupInventoryRecord(quantity, gear, [toLiteRecord(record)]);
+    const records = [toLiteRecord(record)];
+    return new GroupInventoryRecord(quantity, gear, records);
   }
 
   static isSimilar(
