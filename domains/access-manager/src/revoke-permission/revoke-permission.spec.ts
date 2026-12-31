@@ -2,10 +2,9 @@ import {
   AFFECT_TEAM,
   Permission,
   READ_FA,
-  READ_GEAR_CATALOG,
+  READ_LOGISTIC_INVENTORY,
   WRITE_FA,
-  WRITE_GEAR_CATALOG,
-  WRITE_INVENTORY,
+  WRITE_LOGISTIC_INVENTORY,
 } from "@overbookd/permission";
 import { HARD, LOG_MATOS, SOFT } from "@overbookd/team-code";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -22,9 +21,12 @@ let events: InMemoryEvents;
 let revokePermission: RevokePermission;
 const initialTeamPermissions = (): Map<Team, Permission[]> =>
   new Map([
-    [HARD, [WRITE_FA, READ_FA, READ_GEAR_CATALOG, WRITE_GEAR_CATALOG]],
+    [
+      HARD,
+      [WRITE_FA, READ_FA, READ_LOGISTIC_INVENTORY, WRITE_LOGISTIC_INVENTORY],
+    ],
     [SOFT, [READ_FA]],
-    [LOG_MATOS, [WRITE_INVENTORY, WRITE_GEAR_CATALOG, AFFECT_TEAM]],
+    [LOG_MATOS, [WRITE_LOGISTIC_INVENTORY, AFFECT_TEAM]],
   ]);
 
 type TestHelper = { permission: Permission; team: Team };
@@ -37,7 +39,7 @@ describe("Revoke permission", () => {
   });
   describe.each<TestHelper>([
     { permission: WRITE_FA, team: HARD },
-    { permission: WRITE_GEAR_CATALOG, team: HARD },
+    { permission: WRITE_LOGISTIC_INVENTORY, team: HARD },
     { permission: READ_FA, team: SOFT },
     { permission: AFFECT_TEAM, team: LOG_MATOS },
   ])(

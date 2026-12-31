@@ -23,8 +23,7 @@ import {
   READ_ANIMATION_TO_PUBLISH,
   READ_FA,
   READ_FT,
-  READ_GEAR_CATALOG,
-  READ_INVENTORY,
+  READ_LOGISTIC_INVENTORY,
   READ_SIGNAGE_CATALOG,
   SET_FAVORITE_PAGES,
   SHOTGUN_SHARED_MEAL,
@@ -46,8 +45,7 @@ import {
   VIEW_VOTES,
   WRITE_FA,
   WRITE_FT,
-  WRITE_GEAR_CATALOG,
-  WRITE_INVENTORY,
+  WRITE_LOGISTIC_INVENTORY,
   WRITE_SIGNAGE_CATALOG,
 } from "@overbookd/permission";
 
@@ -80,36 +78,6 @@ export const permissions = [
           { teamCode: "camion" },
           { teamCode: "voiture" },
           { teamCode: "fen" },
-        ],
-      },
-    },
-  },
-  {
-    name: WRITE_GEAR_CATALOG,
-    description: "Peut éditer le catalogue du matos",
-    teams: {
-      createMany: {
-        data: [
-          { teamCode: "matos" },
-          { teamCode: "elec" },
-          { teamCode: "barrieres" },
-        ],
-      },
-    },
-  },
-  {
-    name: READ_GEAR_CATALOG,
-    description: "Peut voir le catalogue du matos",
-    teams: {
-      createMany: {
-        data: [
-          { teamCode: "matos" },
-          { teamCode: "elec" },
-          { teamCode: "barrieres" },
-          { teamCode: "signa" },
-          { teamCode: "bar" },
-          { teamCode: "catering" },
-          { teamCode: "hard" },
         ],
       },
     },
@@ -155,24 +123,32 @@ export const permissions = [
     },
   },
   {
-    name: READ_INVENTORY,
-    description: "Peut lire l'inventaire",
+    name: READ_LOGISTIC_INVENTORY,
+    description: "Peut voir le catalogue et l'inventaire du matos",
     teams: {
       createMany: {
         data: [
           { teamCode: "matos" },
           { teamCode: "elec" },
+          { teamCode: "barrieres" },
+          { teamCode: "signa" },
+          { teamCode: "bar" },
+          { teamCode: "catering" },
           { teamCode: "hard" },
         ],
       },
     },
   },
   {
-    name: WRITE_INVENTORY,
-    description: "Peut éditer l'inventaire",
+    name: WRITE_LOGISTIC_INVENTORY,
+    description: "Peut éditer le catalogue et l'inventaire du matos",
     teams: {
       createMany: {
-        data: [{ teamCode: "matos" }, { teamCode: "elec" }],
+        data: [
+          { teamCode: "matos" },
+          { teamCode: "elec" },
+          { teamCode: "barrieres" },
+        ],
       },
     },
   },

@@ -18,7 +18,10 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { CatalogGear } from "@overbookd/logistic";
-import { READ_GEAR_CATALOG, WRITE_GEAR_CATALOG } from "@overbookd/permission";
+import {
+  READ_LOGISTIC_INVENTORY,
+  WRITE_LOGISTIC_INVENTORY,
+} from "@overbookd/permission";
 import { ApiSwaggerResponse } from "../../../api-swagger-response.decorator";
 import { Permissions } from "../../../authentication-zitadel/decorators/permissions-auth.decorator";
 import { CatalogGearResponseDto } from "../../common/dto/catalog-gear.response.dto";
@@ -34,7 +37,7 @@ export class CatalogGearController {
   constructor(private readonly catalogService: CatalogGearService) {}
 
   @Get()
-  @Permissions(READ_GEAR_CATALOG)
+  @Permissions(READ_LOGISTIC_INVENTORY)
   @ApiResponse({
     status: 200,
     description: "Get gears that match search",
@@ -63,25 +66,8 @@ export class CatalogGearController {
     return this.catalogService.searchGear(searchOptions);
   }
 
-  @Get(":id")
-  @Permissions(READ_GEAR_CATALOG)
-  @ApiResponse({
-    status: 200,
-    description: "Get a specific gear",
-    type: CatalogGearResponseDto,
-  })
-  @ApiParam({
-    name: "id",
-    type: Number,
-    description: "Gear id",
-    required: true,
-  })
-  get(@Param("id", ParseIntPipe) id: number): Promise<CatalogGear> {
-    return this.catalogService.find(id);
-  }
-
   @Post()
-  @Permissions(WRITE_GEAR_CATALOG)
+  @Permissions(WRITE_LOGISTIC_INVENTORY)
   @HttpCode(201)
   @ApiResponse({
     status: 201,
@@ -93,7 +79,7 @@ export class CatalogGearController {
   }
 
   @Put(":id")
-  @Permissions(WRITE_GEAR_CATALOG)
+  @Permissions(WRITE_LOGISTIC_INVENTORY)
   @ApiResponse({
     status: 200,
     description: "Updating a gear",
@@ -113,7 +99,7 @@ export class CatalogGearController {
   }
 
   @Delete(":id")
-  @Permissions(WRITE_GEAR_CATALOG)
+  @Permissions(WRITE_LOGISTIC_INVENTORY)
   @HttpCode(204)
   @ApiResponse({
     status: 204,

@@ -20,8 +20,7 @@ export const SECURITY_DASHBOARD_URL = "/fa/dashboard/security";
 export const FA_GEAR_DASHBOARD_URL = "/fa/dashboard/logistic";
 export const STATS_URL = "/stats";
 
-export const GEAR_CATALOG_URL = "/logistic/catalog";
-export const INVENTORY_URL = "/logistic/inventory";
+export const LOGISTIC_INVENTORY_URL = "/logistic/inventory";
 export const GEAR_DASHBOARD_URL = "/logistic/dashboard";
 export const BORROW_GEARS_URL = "/logistic/borrow";
 export const LOCATION_URL = "/signa/location";
@@ -58,8 +57,7 @@ export const pagesURL = [
   FA_TO_PUBLISH_URL,
   SECURITY_DASHBOARD_URL,
   STATS_URL,
-  GEAR_CATALOG_URL,
-  INVENTORY_URL,
+  LOGISTIC_INVENTORY_URL,
   GEAR_DASHBOARD_URL,
   BORROW_GEARS_URL,
   LOCATION_URL,

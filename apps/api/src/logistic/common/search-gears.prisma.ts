@@ -1,10 +1,9 @@
 import {
   CatalogGear,
-  GearReferenceCodeGenerator,
+  filterGears,
   GearSearchOptions,
 } from "@overbookd/logistic";
 import { PrismaService } from "../../prisma.service";
-import { filterGears } from "./filter-gears";
 import { convertGearToApiContract, SELECT_GEAR } from "./gear.query";
 import { SearchGears } from "./search-gears";
 
@@ -15,12 +14,6 @@ export class PrismaSearchGears implements SearchGears {
     const gears = await this.prismaService.catalogGear.findMany({
       select: SELECT_GEAR,
     });
-    const filteredGears = filterGears(gears, searchOptions);
-    return filteredGears.map((gear) => ({
-      ...convertGearToApiContract(gear),
-      code: gear.category
-        ? GearReferenceCodeGenerator.generate(gear.category, gear.id)
-        : undefined,
-    }));
+    return filterGears(gears.map(convertGearToApiContract), searchOptions);
   }
 }

@@ -24,6 +24,7 @@ export type LiteInventoryRecord = Omit<InventoryRecord, "gear">;
 export type InventoryGroupedRecord = {
   gear: CatalogGear;
   quantity: number;
+  totalQuantity: number;
   records: LiteInventoryRecord[];
 };
 

@@ -1,6 +1,8 @@
 import type { HttpStringified } from "@overbookd/http";
 import type {
   InventoryGroupedRecord,
+  InventoryRecordForm,
+  InventoryRecordIdentifier,
   InventoryRecordSearchOptions,
 } from "@overbookd/logistic";
 import { InventoryRepository } from "~/repositories/logistic/inventory.repository";
@@ -31,6 +33,35 @@ export const useInventoryStore = defineStore("inventory", {
       const res = await InventoryRepository.getStorages();
       if (isHttpError(res)) return;
       this.storages = res;
+    },
+
+    async addRecord(
+      gearId: number,
+      form: InventoryRecordForm,
+    ): Promise<boolean> {
+      const res = await InventoryRepository.addRecord(gearId, form);
+      if (isHttpError(res)) return false;
+      sendSuccessNotification("Le stock a été ajouté");
+      return true;
+    },
+
+    async updateRecord(
+      identifier: InventoryRecordIdentifier,
+      form: InventoryRecordForm,
+    ): Promise<boolean> {
+      const res = await InventoryRepository.updateRecord(identifier, form);
+      if (isHttpError(res)) return false;
+      sendSuccessNotification("Le stock a été mis à jour");
+      return true;
+    },
+
+    async removeRecord(
+      identifier: InventoryRecordIdentifier,
+    ): Promise<boolean> {
+      const res = await InventoryRepository.removeRecord(identifier);
+      if (isHttpError(res)) return false;
+      sendSuccessNotification("Le stock a été supprimé");
+      return true;
     },
   },
 });

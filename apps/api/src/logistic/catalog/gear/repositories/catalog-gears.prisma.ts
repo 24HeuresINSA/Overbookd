@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import {
   CatalogGear,
   CatalogGears,
+  FindCatalogGears,
   GearLinkedItems,
   SavedCatalogGear,
 } from "@overbookd/logistic";
@@ -12,7 +13,7 @@ import {
 } from "../../../common/gear.query";
 
 @Injectable()
-export class PrismaCatalogGears implements CatalogGears {
+export class PrismaCatalogGears implements CatalogGears, FindCatalogGears {
   constructor(private readonly prismaService: PrismaService) {}
 
   async findById(id: number): Promise<CatalogGear | undefined> {
@@ -21,6 +22,13 @@ export class PrismaCatalogGears implements CatalogGears {
       select: SELECT_GEAR,
     });
     return gear ? convertGearToApiContract(gear) : undefined;
+  }
+
+  async findAll(): Promise<CatalogGear[]> {
+    const gears = await this.prismaService.catalogGear.findMany({
+      select: SELECT_GEAR,
+    });
+    return gears.map(convertGearToApiContract);
   }
 
   async findBySlug(slug: string): Promise<CatalogGear | undefined> {

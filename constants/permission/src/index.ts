@@ -1,15 +1,13 @@
 export const HAVE_PERSONAL_ACCOUNT = "have-personal-account";
 export const AFFECT_TEAM = "affect-team";
 export const BE_AFFECTED = "be-affected";
-export const WRITE_GEAR_CATALOG = "write-gear-catalog";
-export const READ_GEAR_CATALOG = "read-gear-catalog";
 export const READ_SIGNAGE_CATALOG = "read-signage-catalog";
 export const WRITE_SIGNAGE_CATALOG = "write-signage-catalog";
 export const VIEW_GEAR_DASHBOARD = "view-gear-dashboard";
 export const VIEW_LOCATION = "view-location";
 export const MANAGE_LOCATION = "manage-location";
-export const READ_INVENTORY = "read-inventory";
-export const WRITE_INVENTORY = "write-inventory";
+export const READ_LOGISTIC_INVENTORY = "read-logistic-inventory";
+export const WRITE_LOGISTIC_INVENTORY = "write-logistic-inventory";
 export const MANAGE_PERSONAL_ACCOUNTS = "manage-personal-accounts";
 export const MANAGE_USERS = "manage-users";
 export const AFFECT_VOLUNTEER = "affect-volunteer";
@@ -59,14 +57,12 @@ export const permissions = [
   HAVE_PERSONAL_ACCOUNT,
   AFFECT_TEAM,
   BE_AFFECTED,
-  WRITE_GEAR_CATALOG,
-  READ_GEAR_CATALOG,
   VIEW_GEAR_DASHBOARD,
   READ_SIGNAGE_CATALOG,
   WRITE_SIGNAGE_CATALOG,
   VIEW_LOCATION,
-  READ_INVENTORY,
-  WRITE_INVENTORY,
+  READ_LOGISTIC_INVENTORY,
+  WRITE_LOGISTIC_INVENTORY,
   MANAGE_PERSONAL_ACCOUNTS,
   MANAGE_USERS,
   AFFECT_VOLUNTEER,

@@ -1,4 +1,5 @@
 import { removeItemAtIndex, updateItemToList } from "@overbookd/list";
+import { FindCatalogGears } from "../../inventory/inventory-manager";
 import { CatalogGear, GearLinkedItems, SavedCatalogGear } from "./gear";
 import { CatalogGears } from "./gear-manager";
 import { GearReferenceCodeGenerator } from "./gear-reference-code";
@@ -9,7 +10,7 @@ export const EMPTY_GEAR_LINKED_ITEMS = {
   borrows: [],
 };
 
-export class InMemoryCatalogGears implements CatalogGears {
+export class InMemoryCatalogGears implements CatalogGears, FindCatalogGears {
   constructor(
     private gears: SavedCatalogGear[] = [],
     private linkedItems: Record<number, GearLinkedItems> = {},
@@ -19,6 +20,12 @@ export class InMemoryCatalogGears implements CatalogGears {
     const gear = this.gears.find((gear) => gear.id === id);
     if (!gear) return Promise.resolve(undefined);
     return Promise.resolve(this.computeGearCode(gear));
+  }
+
+  findAll(): Promise<CatalogGear[]> {
+    return Promise.resolve(
+      this.gears.map((gear) => this.computeGearCode(gear)),
+    );
   }
 
   findBySlug(slug: string): Promise<CatalogGear | undefined> {

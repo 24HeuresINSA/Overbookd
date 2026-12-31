@@ -190,7 +190,7 @@
       />
     </v-dialog>
 
-    <v-dialog v-model="isCancelConfirmationDialogOpen" width="600px">
+    <v-dialog v-model="isCancelConfirmationDialogOpen" width="600">
       <ConfirmationDialogCard
         confirm-color="error"
         @close="closeCancelConfirmationDialog"

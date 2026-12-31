@@ -18,7 +18,10 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { CatalogCategory, CatalogCategoryTree } from "@overbookd/logistic";
-import { READ_GEAR_CATALOG, WRITE_GEAR_CATALOG } from "@overbookd/permission";
+import {
+  READ_LOGISTIC_INVENTORY,
+  WRITE_LOGISTIC_INVENTORY,
+} from "@overbookd/permission";
 import { ApiSwaggerResponse } from "../../../api-swagger-response.decorator";
 import { Permissions } from "../../../authentication-zitadel/decorators/permissions-auth.decorator";
 import { CatalogCategoryService } from "./category.service";
@@ -35,7 +38,7 @@ export class CategoryController {
   constructor(private readonly categoryService: CatalogCategoryService) {}
 
   @Get()
-  @Permissions(READ_GEAR_CATALOG)
+  @Permissions(READ_LOGISTIC_INVENTORY)
   @ApiResponse({
     status: 200,
     description: "Get categories that match search",
@@ -61,7 +64,7 @@ export class CategoryController {
   }
 
   @Get("tree")
-  @Permissions(READ_GEAR_CATALOG)
+  @Permissions(READ_LOGISTIC_INVENTORY)
   @ApiResponse({
     status: 200,
     description: "Get categories tree",
@@ -73,7 +76,7 @@ export class CategoryController {
   }
 
   @Get(":id")
-  @Permissions(WRITE_GEAR_CATALOG)
+  @Permissions(WRITE_LOGISTIC_INVENTORY)
   @ApiResponse({
     status: 200,
     description: "Get a specific category",
@@ -90,7 +93,7 @@ export class CategoryController {
   }
 
   @Delete(":id")
-  @Permissions(WRITE_GEAR_CATALOG)
+  @Permissions(WRITE_LOGISTIC_INVENTORY)
   @HttpCode(204)
   @ApiResponse({
     status: 204,
@@ -107,7 +110,7 @@ export class CategoryController {
   }
 
   @Post()
-  @Permissions(WRITE_GEAR_CATALOG)
+  @Permissions(WRITE_LOGISTIC_INVENTORY)
   @ApiResponse({
     status: 201,
     description: "Creating a new category",
@@ -120,7 +123,7 @@ export class CategoryController {
   }
 
   @Put(":id")
-  @Permissions(WRITE_GEAR_CATALOG)
+  @Permissions(WRITE_LOGISTIC_INVENTORY)
   @HttpCode(200)
   @ApiResponse({
     status: 200,

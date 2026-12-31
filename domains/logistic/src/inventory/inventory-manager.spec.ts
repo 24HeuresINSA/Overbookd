@@ -74,6 +74,21 @@ const TABLE: CatalogGear = {
   isConsumable: false,
 };
 
+const SCIE: CatalogGear = {
+  id: 7,
+  name: "Scie",
+  slug: "scie",
+  category: {
+    id: OUTILS.id,
+    path: OUTILS.path,
+    name: OUTILS.name,
+  },
+  owner: teamMatos,
+  code: "BR_OU_007",
+  isPonctualUsage: true,
+  isConsumable: false,
+};
+
 const LAST_YEAR = new Date("2025-05-12");
 const THIS_YEAR = new Date("2026-04-20");
 
@@ -99,7 +114,7 @@ const MARTEAUX_IN_LOCAL: InventoryRecord = {
   updatedAt: LAST_YEAR,
 };
 
-const gears = new InMemoryCatalogGears([PONCEUSE, MARTEAU, TABLE]);
+const gears = new InMemoryCatalogGears([TABLE, MARTEAU, PONCEUSE]);
 
 describe("Inventory Manager", () => {
   describe("Add a record", () => {
@@ -295,34 +310,37 @@ describe("Inventory Manager", () => {
         expect(records).toHaveLength(3);
         expect(records).toContainEqual({
           quantity: 30,
+          totalQuantity: 30,
           gear: TABLE,
           records: tableRecords.map(toLiteRecord),
         });
         expect(records).toContainEqual({
           quantity: 3,
+          totalQuantity: 3,
           gear: PONCEUSE,
           records: ponceuseRecords.map(toLiteRecord),
         });
         expect(records).toContainEqual({
           quantity: 20,
+          totalQuantity: 20,
           gear: MARTEAU,
           records: marteauRecords.map(toLiteRecord),
         });
       });
     });
     describe.each`
-      search        | searchCategory | searchOwner  | searchPonctualUsage | searchStorage | expectedGroupedRecords
-      ${TABLE.name} | ${undefined}   | ${undefined} | ${undefined}        | ${undefined}  | ${[{ quantity: 30, gear: TABLE, records: tableRecords.map(toLiteRecord) }]}
-      ${"A"}        | ${undefined}   | ${undefined} | ${undefined}        | ${undefined}  | ${[{ quantity: 30, gear: TABLE, records: tableRecords.map(toLiteRecord) }, { quantity: 20, gear: MARTEAU, records: marteauRecords.map(toLiteRecord) }]}
-      ${"Unknown"}  | ${undefined}   | ${undefined} | ${undefined}        | ${undefined}  | ${[]}
-      ${"Br"}       | ${undefined}   | ${undefined} | ${undefined}        | ${undefined}  | ${[{ quantity: 20, gear: MARTEAU, records: marteauRecords.map(toLiteRecord) }, { quantity: 3, gear: PONCEUSE, records: ponceuseRecords.map(toLiteRecord) }]}
-      ${undefined}  | ${"MobIli"}    | ${undefined} | ${undefined}        | ${undefined}  | ${[{ quantity: 30, gear: TABLE, records: tableRecords.map(toLiteRecord) }]}
-      ${"A"}        | ${"BricO"}     | ${undefined} | ${undefined}        | ${undefined}  | ${[{ quantity: 20, gear: MARTEAU, records: marteauRecords.map(toLiteRecord) }]}
-      ${undefined}  | ${undefined}   | ${"mAt"}     | ${undefined}        | ${undefined}  | ${[{ quantity: 30, gear: TABLE, records: tableRecords.map(toLiteRecord) }, { quantity: 20, gear: MARTEAU, records: marteauRecords.map(toLiteRecord) }, { quantity: 3, gear: PONCEUSE, records: ponceuseRecords.map(toLiteRecord) }]}
-      ${undefined}  | ${undefined}   | ${undefined} | ${true}             | ${undefined}  | ${[{ quantity: 20, gear: MARTEAU, records: marteauRecords.map(toLiteRecord) }, { quantity: 3, gear: PONCEUSE, records: ponceuseRecords.map(toLiteRecord) }]}
-      ${undefined}  | ${undefined}   | ${undefined} | ${undefined}        | ${"LocAl"}    | ${[{ quantity: 3, gear: TABLE, records: [toLiteRecord(tableRecords[0])] }, { quantity: 5, gear: MARTEAU, records: [toLiteRecord(marteauRecords[0])] }, { quantity: 3, gear: PONCEUSE, records: [toLiteRecord(ponceuseRecords[0])] }]}
-      ${undefined}  | ${undefined}   | ${undefined} | ${true}             | ${"tenEur"}   | ${[{ quantity: 15, gear: MARTEAU, records: [toLiteRecord(marteauRecords[1])] }]}
-      ${undefined}  | ${undefined}   | ${undefined} | ${undefined}        | ${"h"}        | ${[{ quantity: 7, gear: TABLE, records: [toLiteRecord(tableRecords[2])] }, { quantity: 15, gear: MARTEAU, records: [toLiteRecord(marteauRecords[1])] }]}
+      search        | searchCategory | searchOwner  | searchPonctualUsage | searchStorage    | expectedGroupedRecords
+      ${TABLE.name} | ${undefined}   | ${undefined} | ${undefined}        | ${undefined}     | ${[{ quantity: 30, totalQuantity: 30, gear: TABLE, records: tableRecords.map(toLiteRecord) }]}
+      ${"A"}        | ${undefined}   | ${undefined} | ${undefined}        | ${undefined}     | ${[{ quantity: 30, totalQuantity: 30, gear: TABLE, records: tableRecords.map(toLiteRecord) }, { quantity: 20, totalQuantity: 20, gear: MARTEAU, records: marteauRecords.map(toLiteRecord) }]}
+      ${"Unknown"}  | ${undefined}   | ${undefined} | ${undefined}        | ${undefined}     | ${[]}
+      ${"Br"}       | ${undefined}   | ${undefined} | ${undefined}        | ${undefined}     | ${[{ quantity: 20, totalQuantity: 20, gear: MARTEAU, records: marteauRecords.map(toLiteRecord) }, { quantity: 3, totalQuantity: 3, gear: PONCEUSE, records: ponceuseRecords.map(toLiteRecord) }]}
+      ${undefined}  | ${"MobIli"}    | ${undefined} | ${undefined}        | ${undefined}     | ${[{ quantity: 30, totalQuantity: 30, gear: TABLE, records: tableRecords.map(toLiteRecord) }]}
+      ${"A"}        | ${"BricO"}     | ${undefined} | ${undefined}        | ${undefined}     | ${[{ quantity: 20, totalQuantity: 20, gear: MARTEAU, records: marteauRecords.map(toLiteRecord) }]}
+      ${undefined}  | ${undefined}   | ${"mAt"}     | ${undefined}        | ${undefined}     | ${[{ quantity: 30, totalQuantity: 30, gear: TABLE, records: tableRecords.map(toLiteRecord) }, { quantity: 20, totalQuantity: 20, gear: MARTEAU, records: marteauRecords.map(toLiteRecord) }, { quantity: 3, totalQuantity: 3, gear: PONCEUSE, records: ponceuseRecords.map(toLiteRecord) }]}
+      ${undefined}  | ${undefined}   | ${undefined} | ${true}             | ${undefined}     | ${[{ quantity: 20, totalQuantity: 20, gear: MARTEAU, records: marteauRecords.map(toLiteRecord) }, { quantity: 3, totalQuantity: 3, gear: PONCEUSE, records: ponceuseRecords.map(toLiteRecord) }]}
+      ${undefined}  | ${undefined}   | ${undefined} | ${undefined}        | ${"LocAl"}       | ${[{ quantity: 3, totalQuantity: 30, gear: TABLE, records: [toLiteRecord(tableRecords[0])] }, { quantity: 5, totalQuantity: 20, gear: MARTEAU, records: [toLiteRecord(marteauRecords[0])] }, { quantity: 3, totalQuantity: 3, gear: PONCEUSE, records: [toLiteRecord(ponceuseRecords[0])] }]}
+      ${undefined}  | ${undefined}   | ${undefined} | ${true}             | ${"conteneur h"} | ${[{ quantity: 15, totalQuantity: 20, gear: MARTEAU, records: [toLiteRecord(marteauRecords[1])] }]}
+      ${undefined}  | ${undefined}   | ${undefined} | ${undefined}        | ${"Conteneur H"} | ${[{ quantity: 7, totalQuantity: 30, gear: TABLE, records: [toLiteRecord(tableRecords[2])] }, { quantity: 15, totalQuantity: 20, gear: MARTEAU, records: [toLiteRecord(marteauRecords[1])] }]}
     `(
       'When looking for "$search" in $searchCategory category with $searchOwner owner with ponctual usage: $searchPonctualUsage and storage location: $searchStorage',
       ({
@@ -347,51 +365,57 @@ describe("Inventory Manager", () => {
       },
     );
   });
-  describe("Retrieve inventory records for a dedicated gear", () => {
-    const records = [
-      { quantity: 3, gear: TABLE, storage: "Local", updatedAt: LAST_YEAR },
-      { quantity: 20, gear: TABLE, storage: "Cave du E", updatedAt: LAST_YEAR },
-      {
-        quantity: 7,
-        gear: TABLE,
-        storage: "Conteneur H",
-        updatedAt: LAST_YEAR,
-      },
-      {
-        quantity: 3,
-        gear: PONCEUSE,
-        storage: "Local",
-        updatedAt: LAST_YEAR,
-      },
-      {
-        quantity: 5,
-        gear: MARTEAU,
-        storage: "Local",
-        updatedAt: LAST_YEAR,
-      },
-      {
-        quantity: 15,
-        gear: MARTEAU,
-        storage: "Conteneur H",
-        updatedAt: LAST_YEAR,
-      },
-    ];
-    const inventoryRepository = new InMemoryInventoryRecords(records);
-    const inventoryManager = new InventoryManager(inventoryRepository, gears);
-    describe.each`
-      gear                          | expectedRecords
-      ${MARTEAU}                    | ${[{ quantity: 5, gear: MARTEAU, storage: "Local", updatedAt: LAST_YEAR }, { quantity: 15, gear: MARTEAU, storage: "Conteneur H", updatedAt: LAST_YEAR }]}
-      ${TABLE}                      | ${[{ quantity: 3, gear: TABLE, storage: "Local", updatedAt: LAST_YEAR }, { quantity: 20, gear: TABLE, storage: "Cave du E", updatedAt: LAST_YEAR }, { quantity: 7, gear: TABLE, storage: "Conteneur H", updatedAt: LAST_YEAR }]}
-      ${{ name: "Unkownn", id: 0 }} | ${[]}
-    `(
-      "When looking for $gear.name inventory records",
-      ({ gear, expectedRecords }) => {
-        it(`should return all ${expectedRecords.length} records matching it`, async () => {
-          const res = await inventoryManager.getDetails(gear.id);
-          expect(res).toHaveLength(expectedRecords.length);
-        });
-      },
+  describe("Search a catalog gear missing from the inventory", () => {
+    const inventoryManager = new InventoryManager(
+      new InMemoryInventoryRecords([TABLES_IN_LOCAL]),
+      new InMemoryCatalogGears([TABLE, SCIE]),
     );
+    const scieWithoutStock = {
+      gear: SCIE,
+      quantity: 0,
+      totalQuantity: 0,
+      records: [],
+    };
+
+    describe("when searching without any filter", () => {
+      it("should list it without stock", async () => {
+        const groupedRecords = await inventoryManager.search();
+        expect(groupedRecords).toHaveLength(2);
+        expect(groupedRecords).toContainEqual(scieWithoutStock);
+      });
+    });
+
+    describe("when searching with a filter matching the gear", () => {
+      it("should list it without stock", async () => {
+        const groupedRecords = await inventoryManager.search({
+          search: "Scie",
+        });
+        expect(groupedRecords).toEqual([scieWithoutStock]);
+      });
+    });
+
+    describe("when searching the gears of a storage location", () => {
+      it("should not list it", async () => {
+        const groupedRecords = await inventoryManager.search({
+          storage: "Local",
+        });
+        expect(groupedRecords.map(({ gear }) => gear)).toEqual([TABLE]);
+      });
+    });
+  });
+
+  describe("Retrieve quantities of a gear stored in several locations", () => {
+    const inventoryManager = new InventoryManager(
+      new InMemoryInventoryRecords([TABLES_IN_LOCAL, TABLES_IN_CAVE]),
+      gears,
+    );
+    describe("When searching by storage location", () => {
+      it("should distinguish the quantity stored there from the total one", async () => {
+        const [tables] = await inventoryManager.search({ storage: "Local" });
+        expect(tables.quantity).toBe(3);
+        expect(tables.totalQuantity).toBe(23);
+      });
+    });
   });
   describe("Retrieve inventory records storages", () => {
     const records = [

@@ -10,7 +10,6 @@ export type { BorrowsForPlan, PlanBorrowForm } from "./borrow/plan/plan";
 export {
   CategoryAlreadyExists,
   CategoryNotFound,
-  GearAlreadyExists,
 } from "./catalog/catalog.error";
 export type {
   CatalogCategory,
@@ -25,6 +24,7 @@ export type {
   CatalogCategories,
   CatalogTeams,
 } from "./catalog/category/category-manager";
+export { filterGears } from "./catalog/gear/filter-gears";
 export type {
   CatalogGear,
   GearLinkedItems,
@@ -34,10 +34,7 @@ export type {
 export { CatalogGearManager } from "./catalog/gear/gear-manager";
 export type { CatalogGears } from "./catalog/gear/gear-manager";
 export { GearReferenceCodeGenerator } from "./catalog/gear/gear-reference-code";
-export { GearSearchBuilder } from "./catalog/gear/gear-search.builder";
 
-export { GroupInventoryRecord } from "./inventory/group-inventory-record";
-export { toLiteRecord } from "./inventory/inventory";
 export type {
   InventoryGroupedRecord,
   InventoryRecord,
@@ -48,9 +45,9 @@ export type {
 } from "./inventory/inventory";
 export { InventoryManager } from "./inventory/inventory-manager";
 export type {
-  InventoryGears,
+  FindCatalogGears,
   InventoryRecords,
 } from "./inventory/inventory-manager";
-export { matchesInventorySearch } from "./inventory/inventory-search.builder";
 
-export { GearNotFound, LogisticError } from "./logistic.error";
+export { LogisticError } from "./logistic.error";
+export { sumQuantities } from "./quantity";

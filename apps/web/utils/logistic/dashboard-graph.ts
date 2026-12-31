@@ -1,6 +1,6 @@
 import type { ConsumableGearDetails, GearDetails } from "@overbookd/http";
+import { sumQuantities } from "@overbookd/logistic";
 import type { Tooltip } from "../chartjs-graph";
-import { sumQuantities } from "./quantity";
 
 export function listStockAndInquiriesSources(allDetails: GearDetails[]) {
   return function (tooltipItem: Tooltip) {

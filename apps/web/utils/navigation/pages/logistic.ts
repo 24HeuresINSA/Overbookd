@@ -1,50 +1,37 @@
 import {
   BORROW_GEARS,
-  READ_GEAR_CATALOG,
-  READ_INVENTORY,
+  READ_LOGISTIC_INVENTORY,
   READ_SIGNAGE_CATALOG,
   VIEW_GEAR_DASHBOARD,
   VIEW_LOCATION,
 } from "@overbookd/permission";
 import {
   BORROW_GEARS_URL,
-  GEAR_CATALOG_URL,
   GEAR_DASHBOARD_URL,
-  INVENTORY_URL,
   LOCATION_URL,
+  LOGISTIC_INVENTORY_URL,
   SIGNAGE_CATALOG_URL,
 } from "@overbookd/web-page";
 import type { HiddenPage, Page, PageInSummary } from "./summary-pages";
 
-const GEAR_CATALOG_PAGE: PageInSummary = {
-  icon: "mdi-bookshelf",
-  title: "Catalogue Matos",
-  permission: READ_GEAR_CATALOG,
-  to: GEAR_CATALOG_URL,
+const LOGISTIC_INVENTORY_PAGE: PageInSummary = {
+  icon: "mdi-warehouse",
+  title: "Inventaire Matos",
+  permission: READ_LOGISTIC_INVENTORY,
+  to: LOGISTIC_INVENTORY_URL,
   description:
-    "Permet de définir l'ensemble du matériel disponible sur le festival",
+    "Permet de gérer le catalogue du matériel et de compter celui appartenant à l'association",
   mobileSupport: false,
   canBeFavorite: true,
   hasParam: false,
   keywords: [
+    "inventaire-matos",
     "catalogue-matos",
     "catalogue-materiel",
     "equipement",
     "logistique",
+    "stock",
   ],
-};
-
-const INVENTORY_PAGE: PageInSummary = {
-  icon: "mdi-warehouse",
-  title: "Inventaire Matos",
-  permission: READ_INVENTORY,
-  to: INVENTORY_URL,
-  description:
-    "Permet de compter l'ensemble du matériel appartenant à l'association",
-  mobileSupport: false,
-  canBeFavorite: true,
-  hasParam: false,
-  keywords: ["inventaire-matos", "materiel", "logistique"],
 };
 
 const GEAR_DASHBOARD_PAGE: PageInSummary = {
@@ -120,8 +107,7 @@ const SIGNAGE_CATALOG_PAGE: PageInSummary = {
 };
 
 export const LOGISTIC_SUMMARY_PAGES: PageInSummary[] = [
-  GEAR_CATALOG_PAGE,
-  INVENTORY_PAGE,
+  LOGISTIC_INVENTORY_PAGE,
   GEAR_DASHBOARD_PAGE,
   BORROW_GEARS_LIST_PAGE,
   LOCATION_PAGE,

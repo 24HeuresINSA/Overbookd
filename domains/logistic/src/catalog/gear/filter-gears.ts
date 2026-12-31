@@ -1,9 +1,6 @@
-import {
-  CatalogGear,
-  GearSearchBuilder,
-  GearSearchOptions,
-} from "@overbookd/logistic";
 import { SlugifyService } from "@overbookd/slugify";
+import { CatalogGear, GearSearchOptions } from "./gear";
+import { GearSearchBuilder } from "./gear-search.builder";
 
 export function filterGears<T extends CatalogGear>(
   gears: T[],

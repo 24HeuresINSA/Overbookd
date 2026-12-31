@@ -18,7 +18,10 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { READ_INVENTORY, WRITE_INVENTORY } from "@overbookd/permission";
+import {
+  READ_LOGISTIC_INVENTORY,
+  WRITE_LOGISTIC_INVENTORY,
+} from "@overbookd/permission";
 import { ApiSwaggerResponse } from "../../api-swagger-response.decorator";
 import { Permissions } from "../../authentication-zitadel/decorators/permissions-auth.decorator";
 import { LogisticErrorFilter } from "../logistic.filter";
@@ -38,10 +41,11 @@ export class InventoryController {
   constructor(private readonly inventoryService: InventoryService) {}
 
   @Get()
-  @Permissions(READ_INVENTORY)
+  @Permissions(READ_LOGISTIC_INVENTORY)
   @ApiResponse({
     status: 200,
-    description: "Get inventory grouped records that match search",
+    description:
+      "Get catalog gears that match search with their inventory records",
     isArray: true,
     type: InventoryGroupedRecordResponseDto,
   })
@@ -80,7 +84,7 @@ export class InventoryController {
   }
 
   @Post(":gearId")
-  @Permissions(WRITE_INVENTORY)
+  @Permissions(WRITE_LOGISTIC_INVENTORY)
   @ApiResponse({
     status: 201,
     description: "Add a record to the inventory",
@@ -100,7 +104,7 @@ export class InventoryController {
   }
 
   @Get("storages")
-  @Permissions(READ_INVENTORY)
+  @Permissions(READ_LOGISTIC_INVENTORY)
   @ApiResponse({
     status: 200,
     description: "Get inventory records storages",
@@ -111,28 +115,8 @@ export class InventoryController {
     return this.inventoryService.getStoragesHavingGear();
   }
 
-  @Get(":gearId")
-  @Permissions(READ_INVENTORY)
-  @ApiResponse({
-    status: 200,
-    description: "Get inventory records for a specific gear",
-    isArray: true,
-    type: InventoryRecordResponseDto,
-  })
-  @ApiParam({
-    name: "gearId",
-    type: Number,
-    description: "Gear id",
-    required: true,
-  })
-  details(
-    @Param("gearId", ParseIntPipe) gearId: number,
-  ): Promise<InventoryRecordResponseDto[]> {
-    return this.inventoryService.getDetails(gearId);
-  }
-
   @Put(":gearId")
-  @Permissions(WRITE_INVENTORY)
+  @Permissions(WRITE_LOGISTIC_INVENTORY)
   @ApiResponse({
     status: 200,
     description: "Update the inventory record of a gear in a storage location",
@@ -153,7 +137,7 @@ export class InventoryController {
   }
 
   @Delete(":gearId")
-  @Permissions(WRITE_INVENTORY)
+  @Permissions(WRITE_LOGISTIC_INVENTORY)
   @HttpCode(204)
   @ApiResponse({
     status: 204,

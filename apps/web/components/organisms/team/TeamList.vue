@@ -51,7 +51,7 @@
       </template>
     </v-data-table>
 
-    <v-dialog v-model="isTeamDialogOpen" width="600px">
+    <v-dialog v-model="isTeamDialogOpen" width="600">
       <TeamFormDialogCard
         :team="selectedTeam"
         @close="closeTeamDialog"
@@ -60,7 +60,7 @@
       />
     </v-dialog>
 
-    <v-dialog v-model="isDeleteConfirmationDialogOpen" width="600px">
+    <v-dialog v-model="isDeleteConfirmationDialogOpen" width="600">
       <ConfirmationDialogCard
         confirm-color="error"
         @close="closeDeleteConfirmationDialog"

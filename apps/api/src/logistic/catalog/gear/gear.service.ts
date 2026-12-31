@@ -21,10 +21,6 @@ export class CatalogGearService {
     private readonly search: SearchGears,
   ) {}
 
-  async find(id: number): Promise<CatalogGear | undefined> {
-    return this.catalog.find(id);
-  }
-
   async searchGear(searchOptions: GearSearchOptions): Promise<CatalogGear[]> {
     return this.search.search(searchOptions);
   }
