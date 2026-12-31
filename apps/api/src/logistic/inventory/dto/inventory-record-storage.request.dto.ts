@@ -8,7 +8,7 @@ export class InventoryRecordStorageRequestDto implements Pick<
 > {
   @ApiProperty({
     required: true,
-    description: "Current storage location of the record",
+    description: "Current storage location slug of the record",
     type: String,
   })
   @IsString()

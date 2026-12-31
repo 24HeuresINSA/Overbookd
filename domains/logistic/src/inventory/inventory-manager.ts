@@ -1,4 +1,3 @@
-import { SlugifyService } from "@overbookd/slugify";
 import { CatalogGear } from "../catalog/gear/gear";
 import { GearNotFound, NotEnoughQuantity } from "../logistic.error";
 import {
@@ -8,12 +7,10 @@ import {
   InventoryRecordIdentifier,
   InventoryRecordSearchOptions,
 } from "./inventory";
-import {
-  GearAlreadyStored,
-  InventoryRecordNotFound,
-  StorageRequired,
-} from "./inventory.error";
+import { GearAlreadyStored, InventoryRecordNotFound } from "./inventory.error";
 import { searchInventory } from "./search-inventory";
+import { InventoryStorage } from "./storage/storage";
+import { StorageNotFound } from "./storage/storage.error";
 
 export type InventoryRecords = {
   findAll(): Promise<InventoryRecord[]>;
@@ -24,7 +21,6 @@ export type InventoryRecords = {
     record: InventoryRecord,
   ): Promise<InventoryRecord>;
   remove(identifier: InventoryRecordIdentifier): Promise<void>;
-  getStorages(): Promise<string[]>;
 };
 
 export type FindCatalogGears = {
@@ -32,51 +28,66 @@ export type FindCatalogGears = {
   findAll(): Promise<CatalogGear[]>;
 };
 
+export type FindInventoryStorages = {
+  find(slug: InventoryStorage["slug"]): Promise<InventoryStorage | undefined>;
+};
+
 export class InventoryManager {
   constructor(
     private readonly records: InventoryRecords,
     private readonly gears: FindCatalogGears,
+    private readonly storages: FindInventoryStorages,
   ) {}
 
   async add(
     gearId: CatalogGear["id"],
-    form: InventoryRecordForm,
+    { quantity, comment, storage: storageSlug }: InventoryRecordForm,
   ): Promise<InventoryRecord> {
-    const validForm = this.validate(form);
+    this.checkQuantity(quantity);
 
     const gear = await this.gears.findById(gearId);
     if (!gear) throw new GearNotFound(gearId);
 
+    const storage = await this.findStorage(storageSlug);
     const gearRecords = await this.records.findByGearId(gearId);
-    this.checkStorageIsAvailable(validForm.storage, gearRecords);
+    this.checkStorageIsAvailable(storage, gearRecords);
 
-    return this.records.add({ ...validForm, gear, updatedAt: new Date() });
+    return this.records.add({
+      gear,
+      storage,
+      quantity,
+      comment,
+      updatedAt: new Date(),
+    });
   }
 
   async update(
     identifier: InventoryRecordIdentifier,
-    form: InventoryRecordForm,
+    { quantity, comment, storage: storageSlug }: InventoryRecordForm,
   ): Promise<InventoryRecord> {
-    const validForm = this.validate(form);
-    const { gearId, storage } = identifier;
+    this.checkQuantity(quantity);
+    const { gearId, storage: currentStorageSlug } = identifier;
 
     const gearRecords = await this.records.findByGearId(gearId);
     const currentRecord = gearRecords.find(
-      (record) => record.storage === storage,
+      ({ storage }) => storage.slug === currentStorageSlug,
     );
-    if (!currentRecord) throw new InventoryRecordNotFound(gearId, storage);
-
-    if (validForm.storage !== storage) {
-      const otherRecords = gearRecords.filter(
-        (record) => record !== currentRecord,
-      );
-      this.checkStorageIsAvailable(validForm.storage, otherRecords);
+    if (!currentRecord) {
+      throw new InventoryRecordNotFound(gearId, currentStorageSlug);
     }
+
+    const storage = await this.findStorage(storageSlug);
+    const otherRecords = gearRecords.filter(
+      (record) => record !== currentRecord,
+    );
+    this.checkStorageIsAvailable(storage, otherRecords);
 
     const { gear } = currentRecord;
     return this.records.update(identifier, {
-      ...validForm,
       gear,
+      storage,
+      quantity,
+      comment,
       updatedAt: new Date(),
     });
   }
@@ -95,32 +106,26 @@ export class InventoryManager {
     return searchInventory(gears, records, options);
   }
 
-  getStoragesHavingGear(): Promise<string[]> {
-    return this.records.getStorages();
+  private checkQuantity(quantity: number): void {
+    if (quantity < 1) throw new NotEnoughQuantity();
   }
 
-  private validate({
-    quantity,
-    storage,
-    comment,
-  }: InventoryRecordForm): InventoryRecordForm {
-    if (quantity < 1) throw new NotEnoughQuantity();
-
-    const trimmedStorage = storage.trim();
-    if (!trimmedStorage) throw new StorageRequired();
-
-    return { quantity, storage: trimmedStorage, comment };
+  private async findStorage(
+    slug: InventoryStorage["slug"],
+  ): Promise<InventoryStorage> {
+    const storage = await this.storages.find(slug);
+    if (!storage) throw new StorageNotFound(slug);
+    return storage;
   }
 
   private checkStorageIsAvailable(
-    storage: string,
+    { slug, name }: InventoryStorage,
     gearRecords: InventoryRecord[],
   ): void {
-    const storageSlug = SlugifyService.apply(storage);
     const similarRecord = gearRecords.find(
-      (record) => SlugifyService.apply(record.storage) === storageSlug,
+      ({ storage }) => storage.slug === slug,
     );
     if (!similarRecord) return;
-    throw new GearAlreadyStored(similarRecord.gear.name, similarRecord.storage);
+    throw new GearAlreadyStored(similarRecord.gear.name, name);
   }
 }

@@ -4,6 +4,8 @@ import type {
   InventoryRecordForm,
   InventoryRecordIdentifier,
   InventoryRecordSearchOptions,
+  InventoryStorage,
+  InventoryStorageForm,
 } from "@overbookd/logistic";
 import { HttpClient } from "~/utils/http/http-client";
 
@@ -15,10 +17,6 @@ export class InventoryRepository {
       path: this.basePath,
       params: searchOptions,
     });
-  }
-
-  static getStorages() {
-    return HttpClient.get<string[]>(`${this.basePath}/storages`);
   }
 
   static addRecord(gearId: number, form: InventoryRecordForm) {
@@ -40,5 +38,31 @@ export class InventoryRepository {
       path: `${this.basePath}/${gearId}`,
       params: { storage },
     });
+  }
+}
+
+export class InventoryStorageRepository {
+  private static readonly basePath = "logistic/storages";
+
+  static getStorages() {
+    return HttpClient.get<InventoryStorage[]>(this.basePath);
+  }
+
+  static addStorage(form: InventoryStorageForm) {
+    return HttpClient.post<InventoryStorage>(this.basePath, form);
+  }
+
+  static updateStorage(
+    slug: InventoryStorage["slug"],
+    form: InventoryStorageForm,
+  ) {
+    return HttpClient.put<InventoryStorage>(
+      `${this.basePath}/${encodeURIComponent(slug)}`,
+      form,
+    );
+  }
+
+  static removeStorage(slug: InventoryStorage["slug"]) {
+    return HttpClient.delete(`${this.basePath}/${encodeURIComponent(slug)}`);
   }
 }

@@ -254,15 +254,24 @@ model Configuration {
   @@map("configuration")
 }
 
-model InventoryRecord {
-  gear      CatalogGear @relation(fields: [gearId], references: [id], onDelete: Cascade)
-  gearId    Int         @map("gear_id")
-  storage   String
-  quantity  Int
-  comment   String?
-  updatedAt DateTime    @default(now()) @map("updated_at")
+model InventoryStorage {
+  slug    String            @id
+  name    String
+  records InventoryRecord[]
 
-  @@unique([gearId, storage])
+  @@map("inventory_storage")
+}
+
+model InventoryRecord {
+  gear        CatalogGear      @relation(fields: [gearId], references: [id], onDelete: Cascade)
+  gearId      Int              @map("gear_id")
+  storage     InventoryStorage @relation(fields: [storageSlug], references: [slug], onDelete: Restrict, onUpdate: Cascade)
+  storageSlug String           @map("storage_slug")
+  quantity    Int
+  comment     String?
+  updatedAt   DateTime         @default(now()) @map("updated_at")
+
+  @@unique([gearId, storageSlug])
   @@map("inventory_record")
 }
 

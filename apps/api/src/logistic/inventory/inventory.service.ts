@@ -32,8 +32,4 @@ export class InventoryService {
   ): Promise<InventoryGroupedRecord[]> {
     return this.inventory.search(searchOptions);
   }
-
-  getStoragesHavingGear(): Promise<string[]> {
-    return this.inventory.getStoragesHavingGear();
-  }
 }

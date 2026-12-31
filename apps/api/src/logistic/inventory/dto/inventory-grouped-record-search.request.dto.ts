@@ -41,7 +41,7 @@ export class InventoryGroupedRecordSearchRequestDto implements InventoryRecordSe
 
   @ApiProperty({
     required: false,
-    description: "Record storage location",
+    description: "Record storage location slug",
   })
   @IsOptional()
   @IsString()

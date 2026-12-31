@@ -36,17 +36,11 @@ export class InMemoryInventoryRecords implements InventoryRecords {
     return Promise.resolve();
   }
 
-  getStorages(): Promise<string[]> {
-    return Promise.resolve([
-      ...new Set(this.records.map((record) => record.storage)),
-    ]);
-  }
-
   private isIdentifiedBy(
     { gearId, storage }: InventoryRecordIdentifier,
     record: InventoryRecord,
   ): boolean {
-    return record.gear.id === gearId && record.storage === storage;
+    return record.gear.id === gearId && record.storage.slug === storage;
   }
 
   get savedRecords(): InventoryRecord[] {

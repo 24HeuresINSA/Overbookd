@@ -1,6 +1,11 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { CatalogGear, InventoryRecord } from "@overbookd/logistic";
+import {
+  CatalogGear,
+  InventoryRecord,
+  InventoryStorage,
+} from "@overbookd/logistic";
 import { CatalogGearResponseDto } from "../../common/dto/catalog-gear.response.dto";
+import { StorageResponseDto } from "../storage/dto/storage.response.dto";
 
 export class InventoryRecordResponseDto implements InventoryRecord {
   @ApiProperty({
@@ -20,9 +25,9 @@ export class InventoryRecordResponseDto implements InventoryRecord {
   @ApiProperty({
     required: true,
     description: "Gear storage location",
-    type: String,
+    type: StorageResponseDto,
   })
-  storage: string;
+  storage: InventoryStorage;
 
   @ApiProperty({
     required: false,

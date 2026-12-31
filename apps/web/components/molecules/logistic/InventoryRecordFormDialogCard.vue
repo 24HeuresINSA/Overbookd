@@ -13,12 +13,15 @@
             :rules="[isInteger, min(MIN_QUANTITY)]"
             hide-details="auto"
           />
-          <v-combobox
+          <v-autocomplete
             v-model="storage"
             :items="storages"
+            item-title="name"
+            item-value="slug"
             label="Lieu de stockage"
             :custom-filter="slugifiedFilter"
-            :rules="[isStorageFilled]"
+            :rules="[required]"
+            no-data-text="Aucun lieu correspondant"
             hide-details="auto"
           />
           <v-text-field
@@ -47,6 +50,7 @@
 import type {
   CatalogGear,
   InventoryRecordForm,
+  InventoryStorage,
   LiteInventoryRecord,
 } from "@overbookd/logistic";
 import { isInteger, min, required } from "~/utils/rules/input.rules";
@@ -55,7 +59,6 @@ import { slugifiedFilter } from "~/utils/search/search.utils";
 const inventoryStore = useInventoryStore();
 
 const MIN_QUANTITY = 1;
-const isStorageFilled = (value: string | null) => required(value?.trim());
 
 const { record } = defineProps({
   gear: {
@@ -73,11 +76,11 @@ const emit = defineEmits(["save", "close"]);
 const title = computed<string>(() =>
   record ? "Modifier le stock" : "Ajouter du stock",
 );
-const storages = computed<string[]>(() => inventoryStore.storages);
+const storages = computed<InventoryStorage[]>(() => inventoryStore.storages);
 
 const isFormValid = ref<boolean>(false);
 const quantity = ref<string>(`${record?.quantity ?? MIN_QUANTITY}`);
-const storage = ref<string | null>(record?.storage ?? null);
+const storage = ref<string | null>(record?.storage.slug ?? null);
 const comment = ref<string | null>(record?.comment ?? null);
 
 const close = () => emit("close");
@@ -85,7 +88,7 @@ const save = () => {
   if (!isFormValid.value || !storage.value) return;
   const form: InventoryRecordForm = {
     quantity: +quantity.value,
-    storage: storage.value.trim(),
+    storage: storage.value,
     comment: comment.value?.trim() || undefined,
   };
   emit("save", form);

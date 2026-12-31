@@ -1,23 +1,29 @@
 import { CatalogGear, GearSearchOptions } from "../catalog/gear/gear";
+import { InventoryStorage } from "./storage/storage";
 
 export type InventoryRecordSearchOptions = GearSearchOptions & {
-  storage?: string;
+  storage?: InventoryStorage["slug"];
 };
 
 export type InventoryRecord = {
   gear: CatalogGear;
   quantity: number;
-  storage: string;
+  storage: InventoryStorage;
   comment?: string;
   updatedAt: Date;
 };
 
 export type InventoryRecordIdentifier = {
   gearId: CatalogGear["id"];
-  storage: InventoryRecord["storage"];
+  storage: InventoryStorage["slug"];
 };
 
-export type InventoryRecordForm = Omit<InventoryRecord, "gear" | "updatedAt">;
+export type InventoryRecordForm = Pick<
+  InventoryRecord,
+  "quantity" | "comment"
+> & {
+  storage: InventoryStorage["slug"];
+};
 
 export type LiteInventoryRecord = Omit<InventoryRecord, "gear">;
 

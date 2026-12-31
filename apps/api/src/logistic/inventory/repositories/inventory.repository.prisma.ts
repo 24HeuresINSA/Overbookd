@@ -6,6 +6,7 @@ import {
 } from "@overbookd/logistic";
 import { PrismaService } from "../../../prisma.service";
 import { convertGearToApiContract, SELECT_GEAR } from "../../common/gear.query";
+import { SELECT_STORAGE } from "../storage/repositories/storage.query";
 
 type DatabaseInventoryRecord = Omit<InventoryRecord, "gear"> & {
   gear: Parameters<typeof convertGearToApiContract>[0];
@@ -14,7 +15,7 @@ type DatabaseInventoryRecord = Omit<InventoryRecord, "gear"> & {
 @Injectable()
 export class PrismaInventoryRepository implements InventoryRecords {
   private readonly SELECT_RECORD = {
-    storage: true,
+    storage: { select: SELECT_STORAGE },
     quantity: true,
     comment: true,
     updatedAt: true,
@@ -42,14 +43,6 @@ export class PrismaInventoryRepository implements InventoryRecords {
     return records.map((record) => this.toInventoryRecord(record));
   }
 
-  async getStorages(): Promise<string[]> {
-    const storages = await this.prismaService.inventoryRecord.findMany({
-      distinct: ["storage"],
-      select: { storage: true },
-    });
-    return storages.map(({ storage }) => storage);
-  }
-
   async add(record: InventoryRecord): Promise<InventoryRecord> {
     const addedRecord = await this.prismaService.inventoryRecord.create({
       data: this.toDatabaseRecord(record),
@@ -63,7 +56,7 @@ export class PrismaInventoryRepository implements InventoryRecords {
     record: InventoryRecord,
   ): Promise<InventoryRecord> {
     const updatedRecord = await this.prismaService.inventoryRecord.update({
-      where: { gearId_storage: { gearId, storage } },
+      where: { gearId_storageSlug: { gearId, storageSlug: storage } },
       data: this.toDatabaseRecord(record),
       select: this.SELECT_RECORD,
     });
@@ -72,7 +65,7 @@ export class PrismaInventoryRepository implements InventoryRecords {
 
   async remove({ gearId, storage }: InventoryRecordIdentifier): Promise<void> {
     await this.prismaService.inventoryRecord.deleteMany({
-      where: { gearId, storage },
+      where: { gearId, storageSlug: storage },
     });
   }
 
@@ -80,7 +73,7 @@ export class PrismaInventoryRepository implements InventoryRecords {
     const { gear, storage, quantity, comment, updatedAt } = record;
     return {
       gearId: gear.id,
-      storage,
+      storageSlug: storage.slug,
       quantity,
       comment: comment ?? null,
       updatedAt,

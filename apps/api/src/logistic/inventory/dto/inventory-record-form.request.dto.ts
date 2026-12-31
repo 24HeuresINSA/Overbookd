@@ -20,7 +20,7 @@ export class InventoryRecordFormRequestDto implements InventoryRecordForm {
 
   @ApiProperty({
     required: true,
-    description: "Gear storage location",
+    description: "Gear storage location slug",
     type: String,
   })
   @IsString()

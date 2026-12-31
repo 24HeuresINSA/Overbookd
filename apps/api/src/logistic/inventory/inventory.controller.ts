@@ -75,7 +75,7 @@ export class InventoryController {
     required: false,
     type: String,
     description:
-      "Get inventory grouped records that are stored in this storage location",
+      "Get inventory grouped records that are stored in the storage location with this slug",
   })
   search(
     @Query() searchOptions: InventoryGroupedRecordSearchRequestDto,
@@ -101,18 +101,6 @@ export class InventoryController {
     @Body() form: InventoryRecordFormRequestDto,
   ): Promise<InventoryRecordResponseDto> {
     return this.inventoryService.add(gearId, form);
-  }
-
-  @Get("storages")
-  @Permissions(READ_LOGISTIC_INVENTORY)
-  @ApiResponse({
-    status: 200,
-    description: "Get inventory records storages",
-    isArray: true,
-    type: String,
-  })
-  getStorages(): Promise<string[]> {
-    return this.inventoryService.getStoragesHavingGear();
   }
 
   @Put(":gearId")

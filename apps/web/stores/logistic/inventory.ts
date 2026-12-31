@@ -4,13 +4,18 @@ import type {
   InventoryRecordForm,
   InventoryRecordIdentifier,
   InventoryRecordSearchOptions,
+  InventoryStorage,
+  InventoryStorageForm,
 } from "@overbookd/logistic";
-import { InventoryRepository } from "~/repositories/logistic/inventory.repository";
+import {
+  InventoryRepository,
+  InventoryStorageRepository,
+} from "~/repositories/logistic/inventory.repository";
 import { isHttpError } from "~/utils/http/http-error.utils";
 
 type State = {
   groupedRecords: InventoryGroupedRecord[];
-  storages: string[];
+  storages: InventoryStorage[];
 };
 
 export const useInventoryStore = defineStore("inventory", {
@@ -30,9 +35,38 @@ export const useInventoryStore = defineStore("inventory", {
     },
 
     async fetchStorages(): Promise<void> {
-      const res = await InventoryRepository.getStorages();
+      const res = await InventoryStorageRepository.getStorages();
       if (isHttpError(res)) return;
       this.storages = res;
+    },
+
+    async addStorage(form: InventoryStorageForm): Promise<boolean> {
+      const res = await InventoryStorageRepository.addStorage(form);
+      if (isHttpError(res)) return false;
+      sendSuccessNotification(`Le lieu de stockage ${res.name} a été ajouté`);
+      await this.fetchStorages();
+      return true;
+    },
+
+    async updateStorage(
+      slug: InventoryStorage["slug"],
+      form: InventoryStorageForm,
+    ): Promise<boolean> {
+      const res = await InventoryStorageRepository.updateStorage(slug, form);
+      if (isHttpError(res)) return false;
+      sendSuccessNotification(
+        `Le lieu de stockage ${res.name} a été mis à jour`,
+      );
+      await this.fetchStorages();
+      return true;
+    },
+
+    async removeStorage({ slug, name }: InventoryStorage): Promise<boolean> {
+      const res = await InventoryStorageRepository.removeStorage(slug);
+      if (isHttpError(res)) return false;
+      sendSuccessNotification(`Le lieu de stockage ${name} a été supprimé`);
+      await this.fetchStorages();
+      return true;
     },
 
     async addRecord(

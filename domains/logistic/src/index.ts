@@ -46,8 +46,15 @@ export type {
 export { InventoryManager } from "./inventory/inventory-manager";
 export type {
   FindCatalogGears,
+  FindInventoryStorages,
   InventoryRecords,
 } from "./inventory/inventory-manager";
+export type {
+  InventoryStorage,
+  InventoryStorageForm,
+} from "./inventory/storage/storage";
+export { InventoryStorageManager } from "./inventory/storage/storage-manager";
+export type { InventoryStorages } from "./inventory/storage/storage-manager";
 
 export { LogisticError } from "./logistic.error";
 export { sumQuantities } from "./quantity";

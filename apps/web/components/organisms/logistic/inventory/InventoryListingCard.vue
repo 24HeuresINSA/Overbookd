@@ -12,6 +12,8 @@
             <v-autocomplete
               v-model="storage"
               :items="storages"
+              item-title="name"
+              item-value="slug"
               label="Lieu de stockage"
               hide-details
               clearable
@@ -34,6 +36,12 @@
             prepend-icon="mdi-file-tree"
             color="secondary"
             @click="openCategoriesDialog"
+          />
+          <v-btn
+            text="Lieux de stockage"
+            prepend-icon="mdi-warehouse"
+            color="secondary"
+            @click="openStoragesDialog"
           />
           <v-btn
             v-if="isInventoryWriter"
@@ -116,7 +124,7 @@
               <GearInventoryRecords
                 :gear="item.gear"
                 :records="item.records"
-                @change="refreshInventory"
+                @change="fetchInventory"
               />
             </td>
           </tr>
@@ -172,6 +180,13 @@
         @close="closeCategoriesDialog"
       />
     </v-dialog>
+
+    <v-dialog v-model="isStoragesDialogOpen" width="600">
+      <StoragesDialogCard
+        @updated="refreshAfterStoragesUpdate"
+        @close="closeStoragesDialog"
+      />
+    </v-dialog>
   </v-card>
 </template>
 
@@ -181,6 +196,7 @@ import type {
   GearSearchOptions,
   InventoryGroupedRecord,
   InventoryRecordSearchOptions,
+  InventoryStorage,
 } from "@overbookd/logistic";
 import { WRITE_LOGISTIC_INVENTORY } from "@overbookd/permission";
 import { booleanToReadableString } from "~/utils/file/csv.utils";
@@ -227,7 +243,7 @@ const headers = computed<TableHeaders>(() => {
 const groupedRecords = computed<InventoryGroupedRecord[]>(
   () => inventoryStore.groupedRecords,
 );
-const storages = computed<string[]>(() => inventoryStore.storages);
+const storages = computed<InventoryStorage[]>(() => inventoryStore.storages);
 
 const filters = reactive<FilterGear>({
   search: "",
@@ -254,8 +270,12 @@ const fetchInventory = async () => {
 watch(searchOptions, fetchInventory, { immediate: true });
 inventoryStore.fetchStorages();
 
-const refreshInventory = () =>
-  Promise.all([fetchInventory(), inventoryStore.fetchStorages()]);
+const refreshAfterStoragesUpdate = () => {
+  const isSearchedStorageMissing =
+    storage.value && !storages.value.some(({ slug }) => slug === storage.value);
+  if (!isSearchedStorageMissing) return fetchInventory();
+  storage.value = undefined;
+};
 
 const selectedGroupedRecord = ref<InventoryGroupedRecord | undefined>();
 const clearSelection = () => (selectedGroupedRecord.value = undefined);
@@ -278,12 +298,16 @@ const deleteGear = async () => {
   if (!selectedGroupedRecord.value) return;
   await catalogGearStore.deleteGear(selectedGroupedRecord.value.gear);
   closeDeleteGearDialog();
-  await refreshInventory();
+  await fetchInventory();
 };
 
 const isCategoriesDialogOpen = ref<boolean>(false);
 const openCategoriesDialog = () => (isCategoriesDialogOpen.value = true);
 const closeCategoriesDialog = () => (isCategoriesDialogOpen.value = false);
+
+const isStoragesDialogOpen = ref<boolean>(false);
+const openStoragesDialog = () => (isStoragesDialogOpen.value = true);
+const closeStoragesDialog = () => (isStoragesDialogOpen.value = false);
 
 const exportInventoryCSV = () => {
   const csv = CSVBuilder.from(

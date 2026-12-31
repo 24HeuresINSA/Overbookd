@@ -19,7 +19,7 @@
       <v-data-table
         :headers="headers"
         :items="records"
-        item-value="storage"
+        item-value="storage.slug"
         density="compact"
         :mobile="isMobile"
         items-per-page="-1"
@@ -77,7 +77,7 @@
         <template #content>
           Tu es sur le point de supprimer le stock de
           <strong>{{ gear.name }}</strong> dans
-          <strong>{{ selectedRecord?.storage }}</strong>.
+          <strong>{{ selectedRecord?.storage.name }}</strong>.
         </template>
         <template #confirm-btn-content>
           <v-icon left> mdi-trash-can </v-icon>Supprimer
@@ -123,7 +123,7 @@ const headers = computed<TableHeaders>(() => {
   const commonHeaders: NonNullable<TableHeaders> = [
     {
       title: "Lieu de stockage",
-      value: "storage",
+      value: "storage.name",
       sortable: true,
     },
     {
@@ -159,7 +159,7 @@ const saveRecord = async (form: InventoryRecordForm) => {
   const gearId = props.gear.id;
   const isSaved = selectedRecord.value
     ? await inventoryStore.updateRecord(
-        { gearId, storage: selectedRecord.value.storage },
+        { gearId, storage: selectedRecord.value.storage.slug },
         form,
       )
     : await inventoryStore.addRecord(gearId, form);
@@ -180,7 +180,7 @@ const removeRecord = async () => {
   const { storage } = selectedRecord.value;
   const isRemoved = await inventoryStore.removeRecord({
     gearId: props.gear.id,
-    storage,
+    storage: storage.slug,
   });
   closeRemoveDialog();
   if (isRemoved) emit("change");
