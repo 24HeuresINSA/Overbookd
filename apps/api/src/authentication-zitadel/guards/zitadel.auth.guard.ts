@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { AuthGuard } from "@nestjs/passport";
+import { normalizeEmail } from "@overbookd/registration";
 import { lastValueFrom, Observable } from "rxjs";
 import { PrismaService } from "../../prisma.service";
 import { retrievePermissions } from "../../team/utils/permissions";
@@ -57,7 +58,7 @@ export class ZitadelAuthGuard extends AuthGuard("zitadel") {
       const rawOverbookdData = await this.prisma.user.findFirst({
         where: {
           OR: [
-            { email: zitadelUser.email.toLowerCase() },
+            { email: normalizeEmail(zitadelUser.email) },
             { zitadelId: zitadelUser.sub },
           ],
         },

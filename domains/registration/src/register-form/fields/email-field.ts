@@ -1,6 +1,10 @@
 import { Field } from "./field";
 import { Rule } from "./rule";
 
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
 export class EmailField implements Field<string> {
   private readonly emailPattern = new RegExp(
     "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,4}$",
@@ -24,7 +28,7 @@ export class EmailField implements Field<string> {
   }
 
   get value(): string {
-    return this.email.toLowerCase();
+    return normalizeEmail(this.email);
   }
 
   private get rules(): Rule<unknown>[] {

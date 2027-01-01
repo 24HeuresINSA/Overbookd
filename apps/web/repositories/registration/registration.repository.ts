@@ -8,6 +8,7 @@ import type {
   UnauthenticatedNewcomerForm,
   UnauthenticatedRegistrationForm,
 } from "@overbookd/http";
+import { normalizeEmail } from "@overbookd/registration";
 import { HttpClient } from "~/utils/http/http-client";
 
 const REGISTRATION_SERVER_ERROR_MESSAGE =
@@ -17,10 +18,9 @@ export class RegistrationRepository {
   private static readonly basePath = "registration";
 
   static checkUnauthenticatedUser(email: string) {
-    const cleanedEmail = email.toLowerCase().trim();
     return HttpClient.get<
       RegistrationLoginStep | RegistrationFormStepWithoutData
-    >(`${this.basePath}/unauthenticated/check/${cleanedEmail}`);
+    >(`${this.basePath}/unauthenticated/check/${normalizeEmail(email)}`);
   }
 
   static checkAuthenticatedUserWithFormData() {

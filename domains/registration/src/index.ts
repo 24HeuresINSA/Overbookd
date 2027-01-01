@@ -59,6 +59,7 @@ export {
 } from "./invite-staff/invite-staff";
 
 // Register Form
+export { normalizeEmail } from "./register-form/fields/email-field";
 export { SPECIAL_CHARS_REGEX_PATTERN } from "./register-form/fields/password-field";
 export {
   TEAM_CODES as REGISTRATION_TEAM_CODES,
