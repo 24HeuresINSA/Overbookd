@@ -44,15 +44,13 @@ type Service = {
   zitadel: Readonly<ZitadelService>;
 };
 
-type NewcomersForRegistration = Pick<
-  NewcomerRepository,
-  "isRegistrationCompleted"
-> & {
+export type UserForRegistrationRepository = {
   getById: (id: number) => Promise<RegistrationFormStepUser>;
 };
 
 type Repository = {
-  newcomers: Readonly<NewcomersForRegistration>;
+  newcomers: Readonly<Pick<NewcomerRepository, "isRegistrationCompleted">>;
+  user: Readonly<UserForRegistrationRepository>;
 };
 
 export class RegistrationService {
@@ -121,7 +119,7 @@ export class RegistrationService {
     if (isCompleted) return { next: registrationSteps.COMPLETED };
 
     const existingUser = withFormData
-      ? await this.repository.newcomers.getById(user.id)
+      ? await this.repository.user.getById(user.id)
       : undefined;
     return {
       next: registrationSteps.FORM,

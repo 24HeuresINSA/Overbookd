@@ -1,39 +1,14 @@
-import { RegistrationFormStepUser } from "@overbookd/http";
 import { BE_AFFECTED } from "@overbookd/permission";
 import {
   BaseFulfilledRegistration,
   MemberAccount,
   NewcomerRepository,
   RegistrationTeamCode,
-  RegistrationTeams,
   Registree,
-  isRegistrationTeamCode,
 } from "@overbookd/registration";
 import { Edition } from "@overbookd/time";
-import { UserName } from "@overbookd/user";
-import { SELECT_USER_NAME } from "../../../common/query/user.query";
 import { PrismaService } from "../../../prisma.service";
-import { extractTeamCodes } from "../../../team/team.utils";
 import { retrievePermissions } from "../../../team/utils/permissions";
-import { DatabaseTeamCode } from "../../../user/user.model";
-import { SELECT_USER_TEAMS } from "../../../user/user.query";
-
-const SELECT_USER = {
-  ...SELECT_USER_NAME,
-  ...SELECT_USER_TEAMS,
-  email: true,
-  phoneNumber: true,
-  birthDate: true,
-  comment: true,
-};
-
-type DatabaseUser = UserName & {
-  email: string;
-  phoneNumber: string;
-  birthDate: Date;
-  comment?: string;
-  teams: DatabaseTeamCode[];
-};
 
 const SELECT_TEAMS_WITH_PERMISSIONS = {
   teams: {
@@ -50,15 +25,6 @@ const SELECT_TEAMS_WITH_PERMISSIONS = {
 
 export class PrismaNewcomerRepository implements NewcomerRepository {
   constructor(private readonly prisma: PrismaService) {}
-
-  async getById(id: number): Promise<RegistrationFormStepUser> {
-    const user = await this.prisma.user.findUnique({
-      where: { id },
-      select: SELECT_USER,
-    });
-    if (!user) return undefined;
-    return this.formatUser(user);
-  }
 
   async findMemberAccount(email: string): Promise<MemberAccount | undefined> {
     const member = await this.prisma.user.findFirst({
@@ -115,20 +81,6 @@ export class PrismaNewcomerRepository implements NewcomerRepository {
       data: { zitadelId: accountId },
     });
     return count === 1;
-  }
-
-  private formatUser(user: DatabaseUser): RegistrationFormStepUser {
-    const teamCodes = extractTeamCodes(user.teams);
-    return {
-      firstName: user.firstName,
-      lastName: user.lastName,
-      nickname: user.nickname,
-      email: user.email,
-      birthDate: user.birthDate,
-      comment: user.comment,
-      mobilePhone: user.phoneNumber,
-      teams: teamCodes.filter(isRegistrationTeamCode) as RegistrationTeams,
-    };
   }
 }
 

@@ -10,6 +10,7 @@ import { RegistrationController } from "./registration.controller";
 import { RegistrationService } from "./registration.service";
 import { ZitadelAccounts } from "./repository/accounts.zitadel";
 import { PrismaNewcomerRepository } from "./repository/newcomer-repository.prisma";
+import { PrismaUserForRegistrationRepository } from "./repository/user-repository.prisma";
 
 @Module({
   controllers: [RegistrationController],
@@ -18,6 +19,12 @@ import { PrismaNewcomerRepository } from "./repository/newcomer-repository.prism
       provide: PrismaNewcomerRepository,
       useFactory: (prisma: PrismaService) =>
         new PrismaNewcomerRepository(prisma),
+      inject: [PrismaService],
+    },
+    {
+      provide: PrismaUserForRegistrationRepository,
+      useFactory: (prisma: PrismaService) =>
+        new PrismaUserForRegistrationRepository(prisma),
       inject: [PrismaService],
     },
     {
@@ -52,11 +59,12 @@ import { PrismaNewcomerRepository } from "./repository/newcomer-repository.prism
         event: DomainEventService,
         zitadel: ZitadelService,
         newcomers: PrismaNewcomerRepository,
+        user: PrismaUserForRegistrationRepository,
       ) =>
         new RegistrationService(
           { register, applyFor },
           { event, zitadel },
-          { newcomers },
+          { newcomers, user },
         ),
       inject: [
         RegisterNewcomer,
@@ -64,6 +72,7 @@ import { PrismaNewcomerRepository } from "./repository/newcomer-repository.prism
         DomainEventService,
         ZitadelService,
         PrismaNewcomerRepository,
+        PrismaUserForRegistrationRepository,
       ],
     },
   ],
