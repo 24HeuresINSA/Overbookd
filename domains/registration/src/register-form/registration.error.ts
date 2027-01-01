@@ -15,6 +15,8 @@ export class NotFulfilledRegistration extends RegistrationError {
 
 export class EmailAlreadyUsed extends RegistrationError {
   constructor() {
-    super(["Un compte avec cette adresse mail existe déjà"]);
+    super([
+      "Un compte avec cette adresse mail existe déjà. Si tu n'arrives pas à te connecter, contacte dsi@24heures.org",
+    ]);
   }
 }
