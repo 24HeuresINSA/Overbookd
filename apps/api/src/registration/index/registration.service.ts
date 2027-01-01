@@ -1,29 +1,34 @@
-import { BadRequestException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+} from "@nestjs/common";
 import {
   STAFF_REGISTERED,
   VOLUNTEER_REGISTERED,
 } from "@overbookd/domain-events";
 import {
+  AuthenticatedNewcomerForm,
   RegistrationCompletedStep,
   RegistrationFormStep,
   RegistrationFormStepUser,
-  RegistrationFormStepWithData,
+  RegistrationFormStepWithoutData,
   RegistrationLoginStep,
+  UnauthenticatedNewcomerForm,
   registrationSteps,
 } from "@overbookd/http";
 import { oidcRoles } from "@overbookd/oidc";
 import { BE_AFFECTED } from "@overbookd/permission";
 import {
   ApplyFor,
-  ExistingAccountFulfilledRegistration,
-  FulfilledRegistration,
+  BaseFulfilledRegistration,
+  EmailAlreadyUsed,
   Membership,
   NewAccountFulfilledRegistration,
   NewcomerRegistered,
   RegisterNewcomer,
   STAFF,
   VOLUNTEER,
-  isNewAccountRegistration,
   isStaffRegistered,
   isVolunteerRegistered,
   registrationAccountStatuses,
@@ -44,10 +49,7 @@ type Service = {
 };
 
 export type UserForRegistrationRepository = {
-  getZitadelIdByEmail: (email: string) => Promise<string | null>;
-  getByEmail: (email: string) => Promise<RegistrationFormStepUser>;
   getById: (id: number) => Promise<RegistrationFormStepUser>;
-  updateZitadelIdByEmail: (email: string, zitadelId: string) => Promise<void>;
 };
 
 export type MembershipApplicationForRegistrationRepository = {
@@ -68,17 +70,12 @@ export class RegistrationService {
 
   async checkUnauthenticatedUser(
     email: string,
-  ): Promise<RegistrationLoginStep | RegistrationFormStepWithData> {
+  ): Promise<RegistrationLoginStep | RegistrationFormStepWithoutData> {
     email = email.toLowerCase().trim();
     const zitadelUser = await this.service.zitadel.getZitadelUserByEmail(email);
 
     if (!zitadelUser) {
-      const existingUser = await this.repository.user.getByEmail(email);
-      return {
-        next: registrationSteps.FORM,
-        user: existingUser,
-        accountStatus: registrationAccountStatuses.NEW,
-      };
+      return { next: registrationSteps.FORM };
     }
 
     return { next: registrationSteps.LOGIN };
@@ -90,7 +87,7 @@ export class RegistrationService {
   ): Promise<RegistrationFormStep | RegistrationCompletedStep> {
     if (!user.id) {
       if (user.zitadelRoles.includes(oidcRoles.GUEST)) {
-        const form: ExistingAccountFulfilledRegistration = {
+        const form: BaseFulfilledRegistration = {
           email: user.email,
           firstName: user.givenName,
           lastName: user.familyName,
@@ -99,10 +96,11 @@ export class RegistrationService {
           birthDate: user.birthDate,
           teams: [],
           hasApprovedEULA: true,
-          status: registrationAccountStatuses.EXISTING,
         };
         try {
-          await this.member.register.fromRegisterForm(form, STAFF);
+          await this.member.register.upsertExistingAccount(form, STAFF, {
+            oidcId: user.zitadelId,
+          });
           return { next: registrationSteps.COMPLETED };
         } catch {
           // Invalid form (like phone or birthDate missing)
@@ -146,71 +144,116 @@ export class RegistrationService {
     };
   }
 
-  async register(
-    fulfilledRegistration: FulfilledRegistration,
+  async registerUnauthenticated(
+    form: UnauthenticatedNewcomerForm,
     token?: string,
   ): Promise<void> {
-    const isValidRegistration = token
-      ? checkStaffInvitationTokenValidity(token)
-      : true;
+    const membership = this.validateInvitationAndGetMembership(token);
 
-    if (!isValidRegistration) {
-      throw new BadRequestException("Le lien d'invitation a expiré");
-    }
+    const validatedForm = RegisterNewcomer.validateNewAccount(form, membership);
+    await this.member.register.ensureEmailIsAvailable(validatedForm.email);
 
-    const membership = this.getMembership(token);
+    const zitadelUserId = await this.createZitadelUser(validatedForm);
 
-    const zitadelUserPromise = isNewAccountRegistration(fulfilledRegistration)
-      ? this.createZitadelUser(fulfilledRegistration)
-      : this.updateZitadelUser(fulfilledRegistration);
+    const registree = await this.member.register.createNewAccount(
+      validatedForm,
+      membership,
+      zitadelUserId,
+    );
 
-    const [registree, _] = await Promise.all([
-      this.member.register.fromRegisterForm(fulfilledRegistration, membership),
-      zitadelUserPromise,
-    ]);
-
-    if (token) await this.member.applyFor.staff(registree.id);
-    else await this.member.applyFor.volunteer(registree.id);
-
+    await this.applyForMembership(registree.id, membership);
     this.publishNewcomerRegisteredEvent(registree);
   }
 
-  private getMembership(token?: string): Membership {
-    return token ? STAFF : VOLUNTEER;
-  }
+  async registerAuthenticated(
+    user: RequestHydratedUser,
+    form: AuthenticatedNewcomerForm,
+    token?: string,
+  ): Promise<void> {
+    const membership = this.validateInvitationAndGetMembership(token);
+    await this.ensureUserCanRegister(user);
 
-  private async createZitadelUser(form: NewAccountFulfilledRegistration) {
-    const newZitadelUser = await this.service.zitadel.createZitadelUser({
-      profile: {
-        givenName: form.firstName,
-        familyName: form.lastName,
-        nickName: form.nickname,
-      },
-      email: form.email,
-      phoneNumber: form.mobilePhone,
-      dateOfBirth: form.birthDate,
-      password: form.password,
-    });
-    return this.repository.user.updateZitadelIdByEmail(
-      form.email,
-      newZitadelUser.userId,
+    const validatedForm = RegisterNewcomer.validateExistingAccount(
+      { ...form, email: user.email },
+      membership,
     );
+
+    await this.service.zitadel.updateZitadelUser(user.zitadelId, {
+      profile: {
+        givenName: validatedForm.firstName,
+        familyName: validatedForm.lastName,
+        nickName: validatedForm.nickname,
+      },
+      phoneNumber: validatedForm.mobilePhone,
+      dateOfBirth: validatedForm.birthDate,
+    });
+
+    const registree = await this.member.register.upsertExistingAccount(
+      validatedForm,
+      membership,
+      { oidcId: user.zitadelId, id: user.id },
+    );
+
+    await this.applyForMembership(registree.id, membership);
+    this.publishNewcomerRegisteredEvent(registree);
   }
 
-  private async updateZitadelUser(form: ExistingAccountFulfilledRegistration) {
-    const zitadelId =
-      (await this.repository.user.getZitadelIdByEmail(form.email)) ??
-      (await this.service.zitadel.getZitadelUserByEmail(form.email)).userId;
+  private validateInvitationAndGetMembership(token?: string): Membership {
+    if (!token) return VOLUNTEER;
 
-    return this.service.zitadel.updateZitadelUser(zitadelId, {
-      profile: {
-        givenName: form.firstName,
-        familyName: form.lastName,
-        nickName: form.nickname,
-      },
-      phoneNumber: form.mobilePhone,
-      dateOfBirth: form.birthDate,
-    });
+    if (!checkStaffInvitationTokenValidity(token)) {
+      throw new BadRequestException("Le lien d'invitation a expiré");
+    }
+
+    return STAFF;
+  }
+
+  private async ensureUserCanRegister(
+    user: RequestHydratedUser,
+  ): Promise<void> {
+    if (user.can(BE_AFFECTED)) {
+      throw new ForbiddenException("Tu es déjà inscrit·e");
+    }
+
+    if (
+      user.id &&
+      (await this.repository.application.hasValidApplication(user.id))
+    ) {
+      throw new BadRequestException("Tu as déjà une candidature en cours");
+    }
+  }
+
+  private async createZitadelUser(
+    form: NewAccountFulfilledRegistration,
+  ): Promise<string> {
+    try {
+      const newZitadelUser = await this.service.zitadel.createZitadelUser({
+        profile: {
+          givenName: form.firstName,
+          familyName: form.lastName,
+          nickName: form.nickname,
+        },
+        email: form.email,
+        phoneNumber: form.mobilePhone,
+        dateOfBirth: form.birthDate,
+        password: form.password,
+      });
+      return newZitadelUser.userId;
+    } catch (error) {
+      if (error instanceof ConflictException) {
+        throw new EmailAlreadyUsed();
+      }
+      throw error;
+    }
+  }
+
+  private applyForMembership(
+    registreeId: number,
+    membership: Membership,
+  ): Promise<void> {
+    return membership === STAFF
+      ? this.member.applyFor.staff(registreeId)
+      : this.member.applyFor.volunteer(registreeId);
   }
 
   private publishNewcomerRegisteredEvent(

@@ -1,6 +1,7 @@
 import {
-  BaseFulfilledRegistration,
   NewcomerRepository,
+  NewcomerToCreate,
+  NewcomerToUpsert,
   RegistrationTeamCode,
   Registree,
 } from "@overbookd/registration";
@@ -17,24 +18,15 @@ export class PrismaNewcomerRepository implements NewcomerRepository {
     return existing !== null;
   }
 
-  async save(fulfilledForm: BaseFulfilledRegistration): Promise<Registree> {
-    const { mobilePhone, ...similarProperties } = fulfilledForm;
-    const data = {
-      ...similarProperties,
-      phoneNumber: mobilePhone,
-      teams: {
-        createMany: {
-          data: fulfilledForm.teams.map((team: RegistrationTeamCode) => ({
-            teamCode: team,
-          })),
-          skipDuplicates: true,
-        },
-      },
-    };
-    const { id } = await this.prisma.user.upsert({
-      where: { email: fulfilledForm.email },
-      update: data,
-      create: data,
+  async create(fulfilledForm: NewcomerToCreate): Promise<Registree> {
+    const { mobilePhone, oidcId, ...similarProperties } = fulfilledForm;
+    const data = this.buildUserData(
+      { ...similarProperties, mobilePhone },
+      oidcId,
+    );
+
+    const { id } = await this.prisma.user.create({
+      data,
       select: { id: true },
     });
 
@@ -42,6 +34,59 @@ export class PrismaNewcomerRepository implements NewcomerRepository {
       ...similarProperties,
       id,
       mobilePhone,
+    };
+  }
+
+  async upsert(fulfilledForm: NewcomerToUpsert): Promise<Registree> {
+    const {
+      mobilePhone,
+      oidcId,
+      id: existingId,
+      ...similarProperties
+    } = fulfilledForm;
+    const data = this.buildUserData(
+      { ...similarProperties, mobilePhone },
+      oidcId,
+    );
+
+    const { id } =
+      existingId !== undefined
+        ? await this.prisma.user.update({
+            where: { id: existingId },
+            data,
+            select: { id: true },
+          })
+        : await this.prisma.user.upsert({
+            where: { zitadelId: oidcId },
+            update: data,
+            create: data,
+            select: { id: true },
+          });
+
+    return {
+      ...similarProperties,
+      id,
+      mobilePhone,
+    };
+  }
+
+  private buildUserData(
+    form: Omit<NewcomerToCreate, "oidcId">,
+    oidcId: string,
+  ) {
+    const { mobilePhone, ...similarProperties } = form;
+    return {
+      ...similarProperties,
+      zitadelId: oidcId,
+      phoneNumber: mobilePhone,
+      teams: {
+        createMany: {
+          data: form.teams.map((team: RegistrationTeamCode) => ({
+            teamCode: team,
+          })),
+          skipDuplicates: true,
+        },
+      },
     };
   }
 }

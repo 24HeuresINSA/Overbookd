@@ -1,11 +1,11 @@
 import { ApiProperty } from "@nestjs/swagger";
 import {
-  BaseFulfilledRegistration,
-  FulfilledRegistration,
-  RegistrationAccountStatus,
-  registrationAccountStatuses,
-  RegistrationTeams,
-} from "@overbookd/registration";
+  AuthenticatedNewcomerForm,
+  AuthenticatedRegistrationForm,
+  UnauthenticatedNewcomerForm,
+  UnauthenticatedRegistrationForm,
+} from "@overbookd/http";
+import { RegistrationTeams } from "@overbookd/registration";
 import { Type } from "class-transformer";
 import {
   IsArray,
@@ -18,19 +18,7 @@ import {
   ValidateNested,
 } from "class-validator";
 
-class FulfilledRegistrationRepresentation implements BaseFulfilledRegistration {
-  @ApiProperty({ enum: registrationAccountStatuses })
-  @IsDefined()
-  status: RegistrationAccountStatus;
-
-  @IsOptional()
-  @IsString()
-  password?: string;
-
-  @ApiProperty({ example: "test@example.com" })
-  @IsEmail()
-  email: string;
-
+class AuthenticatedNewcomerDto implements AuthenticatedNewcomerForm {
   @IsDefined()
   @IsString()
   firstName: string;
@@ -74,14 +62,41 @@ class FulfilledRegistrationRepresentation implements BaseFulfilledRegistration {
   hasSignedVolunteerCharter?: boolean;
 }
 
-export class RegistrationRequestDto {
+class UnauthenticatedNewcomerDto
+  extends AuthenticatedNewcomerDto
+  implements UnauthenticatedNewcomerForm
+{
+  @ApiProperty({ example: "test@example.com" })
+  @IsEmail()
+  email: string;
+
+  @IsDefined()
+  @IsString()
+  password: string;
+}
+
+export class AuthenticatedRegistrationRequestDto implements AuthenticatedRegistrationForm {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  token: string;
+  token?: string;
 
-  @ApiProperty({ type: FulfilledRegistrationRepresentation })
-  @Type(() => FulfilledRegistrationRepresentation)
+  @ApiProperty({ type: AuthenticatedNewcomerDto })
+  @IsDefined()
+  @Type(() => AuthenticatedNewcomerDto)
   @ValidateNested()
-  newcomer: FulfilledRegistration;
+  newcomer: AuthenticatedNewcomerDto;
+}
+
+export class UnauthenticatedRegistrationRequestDto implements UnauthenticatedRegistrationForm {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  token?: string;
+
+  @ApiProperty({ type: UnauthenticatedNewcomerDto })
+  @IsDefined()
+  @Type(() => UnauthenticatedNewcomerDto)
+  @ValidateNested()
+  newcomer: UnauthenticatedNewcomerDto;
 }
