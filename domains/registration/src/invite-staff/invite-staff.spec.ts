@@ -4,14 +4,21 @@ import { describe, expect, it } from "vitest";
 import {
   InviteStaff,
   LINK_EXPIRED,
+  STAFF_INVITATION_JWT_SUBJECT,
+  StaffInvitationPayload,
   TOKEN,
-  WithExpiration,
 } from "./invite-staff";
 
-function createToken(expirationInMs: number) {
+function createToken(
+  expirationInMs: number,
+  extraClaims: Record<string, unknown> = { sub: STAFF_INVITATION_JWT_SUBJECT },
+) {
   const header = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }));
   const payload = btoa(
-    JSON.stringify({ exp: Math.floor(expirationInMs / 1000) }),
+    JSON.stringify({
+      exp: Math.floor(expirationInMs / 1000),
+      ...extraClaims,
+    }),
   );
   const signature = "signature";
   return `${header}.${payload}.${signature}`;
@@ -40,8 +47,8 @@ describe("Invite staff", () => {
 
       const link = InviteStaff.byLink({ domain, token });
       const tokenFromLink = link.searchParams.get(TOKEN);
-      const { exp } = jwtDecode<WithExpiration>(tokenFromLink ?? "");
-      const expirationInMs = exp * ONE_SECOND_IN_MS;
+      const { exp } = jwtDecode<StaffInvitationPayload>(tokenFromLink ?? "");
+      const expirationInMs = (exp ?? 0) * ONE_SECOND_IN_MS;
 
       expect(expirationInMs).toBeGreaterThan(in29Days);
       expect(expirationInMs).toBeLessThan(in31Days);
@@ -71,6 +78,16 @@ describe("Invite staff", () => {
         );
       });
     });
+    describe("when token is not a staff invitation token", () => {
+      it("should consider link as expired", () => {
+        const tokenWithoutSubject = createToken(
+          Date.now() + 30 * ONE_DAY_IN_MS,
+          {},
+        );
+        const link = InviteStaff.byLink({ domain, token: tokenWithoutSubject });
+        expect(InviteStaff.isLinkExpired(link)).toBe(LINK_EXPIRED);
+      });
+    });
     describe("when link is expired", () => {
       it("should indicate link as expired", () => {
         const expiredToken =
@@ -79,6 +96,13 @@ describe("Invite staff", () => {
           `https://${domain}?${TOKEN}=${expiredToken}`,
         );
         expect(InviteStaff.isLinkExpired(expiredLink)).toBe(LINK_EXPIRED);
+
+        const expiredStaffToken = createToken(Date.now() - ONE_DAY_IN_MS);
+        const expiredStaffLink = InviteStaff.byLink({
+          domain,
+          token: expiredStaffToken,
+        });
+        expect(InviteStaff.isLinkExpired(expiredStaffLink)).toBe(LINK_EXPIRED);
       });
     });
   });
