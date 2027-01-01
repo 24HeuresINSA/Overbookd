@@ -5,7 +5,10 @@ import {
   type RegistrationFormStepWithoutData,
   type RegistrationLoginStep,
 } from "@overbookd/http";
-import { RegisterForm } from "@overbookd/registration";
+import {
+  isNewAccountRegistration,
+  RegisterForm,
+} from "@overbookd/registration";
 import { RegistrationRepository } from "~/repositories/registration/registration.repository";
 import { isHttpError } from "~/utils/http/http-error.utils";
 
@@ -16,7 +19,12 @@ export const useRegistrationStore = defineStore("registration", {
       token?: string,
     ): Promise<boolean> {
       const completed = form.complete();
-      if (!("password" in completed)) return false;
+      if (!isNewAccountRegistration(completed)) {
+        sendFailureNotification(
+          "Impossible de finaliser l'inscription sans mot de passe.",
+        );
+        return false;
+      }
       const { status: _status, ...newcomer } = completed;
       const res = await RegistrationRepository.registerUnauthenticated(
         newcomer,
@@ -31,7 +39,12 @@ export const useRegistrationStore = defineStore("registration", {
       form: RegisterForm,
       token?: string,
     ): Promise<boolean> {
-      const { status: _status, email: _email, ...newcomer } = form.complete();
+      const completed = form.complete();
+      if (isNewAccountRegistration(completed)) {
+        sendFailureNotification("Impossible de finaliser l'inscription.");
+        return false;
+      }
+      const { status: _status, email: _email, ...newcomer } = completed;
       const res = await RegistrationRepository.registerAuthenticated(
         newcomer,
         token,
