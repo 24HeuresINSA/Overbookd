@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException } from "@nestjs/common";
+import { BadRequestException } from "@nestjs/common";
 import {
   STAFF_REGISTERED,
   VOLUNTEER_REGISTERED,
@@ -20,11 +20,13 @@ import {
   BaseFulfilledRegistration,
   Membership,
   NewcomerRegistered,
+  NewcomerRepository,
   RegisterNewcomer,
   STAFF,
   VOLUNTEER,
   isStaffRegistered,
   isVolunteerRegistered,
+  normalizeEmail,
   registrationAccountStatuses,
 } from "@overbookd/registration";
 import { RequestHydratedUser } from "../../authentication-zitadel/request-hydrated-user";
@@ -46,13 +48,9 @@ export type UserForRegistrationRepository = {
   getById: (id: number) => Promise<RegistrationFormStepUser>;
 };
 
-export type MembershipApplicationForRegistrationRepository = {
-  hasValidApplication: (id: number) => Promise<boolean>;
-};
-
 type Repository = {
   user: Readonly<UserForRegistrationRepository>;
-  application: Readonly<MembershipApplicationForRegistrationRepository>;
+  newcomers: Readonly<Pick<NewcomerRepository, "hasCurrentApplication">>;
 };
 
 export class RegistrationService {
@@ -65,8 +63,9 @@ export class RegistrationService {
   async checkUnauthenticatedUser(
     email: string,
   ): Promise<RegistrationLoginStep | RegistrationFormStepWithoutData> {
-    email = email.toLowerCase().trim();
-    const zitadelUser = await this.service.zitadel.getZitadelUserByEmail(email);
+    const zitadelUser = await this.service.zitadel.getZitadelUserByEmail(
+      normalizeEmail(email),
+    );
 
     if (!zitadelUser) {
       return { next: registrationSteps.FORM };
@@ -122,9 +121,9 @@ export class RegistrationService {
       return { next: registrationSteps.COMPLETED };
     }
 
-    const hasValidApplication =
-      await this.repository.application.hasValidApplication(user.id);
-    if (hasValidApplication) {
+    const hasCurrentApplication =
+      await this.repository.newcomers.hasCurrentApplication(user.id);
+    if (hasCurrentApplication) {
       return { next: registrationSteps.COMPLETED };
     }
 
@@ -159,12 +158,15 @@ export class RegistrationService {
     token?: string,
   ): Promise<void> {
     const membership = this.validateInvitationAndGetMembership(token);
-    await this.ensureUserCanRegister(user);
 
     const registree = await this.member.register.upsertExistingAccount(
       { ...form, email: user.email },
       membership,
-      { oidcId: user.zitadelId, id: user.id },
+      {
+        oidcId: user.zitadelId,
+        id: user.id,
+        isEnrolled: user.can(BE_AFFECTED),
+      },
     );
 
     await this.applyForMembership(registree.id, membership);
@@ -179,20 +181,6 @@ export class RegistrationService {
     }
 
     return STAFF;
-  }
-
-  private async ensureUserCanRegister(
-    user: RequestHydratedUser,
-  ): Promise<void> {
-    if (!user.id) return;
-
-    if (user.can(BE_AFFECTED)) {
-      throw new ForbiddenException("Tu es déjà inscrit·e");
-    }
-
-    if (await this.repository.application.hasValidApplication(user.id)) {
-      throw new BadRequestException("Tu as déjà une candidature en cours");
-    }
   }
 
   private applyForMembership(

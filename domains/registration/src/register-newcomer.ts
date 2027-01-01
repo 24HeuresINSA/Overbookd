@@ -7,6 +7,8 @@ import {
 } from "./register-form/fulfilled-registration";
 import { RegisterForm } from "./register-form/register-form";
 import {
+  AlreadyHasApplication,
+  AlreadyRegistered,
   EmailAlreadyUsed,
   NotFulfilledRegistration,
 } from "./register-form/registration.error";
@@ -26,10 +28,12 @@ export type NewAccountRegistration = BaseFulfilledRegistration & {
 type ExistingOidcAccount = {
   oidcId: string;
   id?: number;
+  isEnrolled?: boolean;
 };
 
 export type NewcomerRepository = {
   isEmailUsed: (email: string) => Promise<boolean>;
+  hasCurrentApplication: (id: number) => Promise<boolean>;
   create: (fulfilledForm: NewcomerToCreate) => Promise<Registree>;
   upsert: (fulfilledForm: NewcomerToUpsert) => Promise<Registree>;
 };
@@ -79,13 +83,16 @@ export class RegisterNewcomer {
     membership: Membership,
     account: ExistingOidcAccount,
   ): Promise<NewcomerRegistered<Membership>> {
+    await this.ensureCanRegister(account);
+
     const personalData = this.validateExistingAccount(form, membership);
 
     await this.oidcAccounts.update(account.oidcId, personalData);
 
     const registree = await this.newcomerRepository.upsert({
       ...personalData,
-      ...account,
+      oidcId: account.oidcId,
+      id: account.id,
     });
     return { ...registree, membership };
   }
@@ -93,7 +100,7 @@ export class RegisterNewcomer {
   async upsertFromOidc(
     form: BaseFulfilledRegistration,
     membership: Membership,
-    account: ExistingOidcAccount,
+    account: Pick<ExistingOidcAccount, "oidcId" | "id">,
   ): Promise<NewcomerRegistered<Membership>> {
     const personalData = this.validateExistingAccount(form, membership);
 
@@ -102,6 +109,16 @@ export class RegisterNewcomer {
       ...account,
     });
     return { ...registree, membership };
+  }
+
+  private async ensureCanRegister(account: ExistingOidcAccount): Promise<void> {
+    if (account.id === undefined) return;
+    if (account.isEnrolled) throw new AlreadyRegistered();
+
+    const hasApplication = await this.newcomerRepository.hasCurrentApplication(
+      account.id,
+    );
+    if (hasApplication) throw new AlreadyHasApplication();
   }
 
   private validateExistingAccount(

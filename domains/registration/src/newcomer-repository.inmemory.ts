@@ -11,7 +11,10 @@ type StoredRegistree = Registree & { oidcId: string };
 export class InMemoryNewcomerRepository implements NewcomerRepository {
   private idGenerator: Generator<number>;
 
-  constructor(private storedRegistrees: StoredRegistree[] = []) {
+  constructor(
+    private storedRegistrees: StoredRegistree[] = [],
+    private readonly currentApplicantIds: number[] = [],
+  ) {
     this.idGenerator = numberGenerator(storedRegistrees.length + 1);
   }
 
@@ -23,6 +26,10 @@ export class InMemoryNewcomerRepository implements NewcomerRepository {
     return Promise.resolve(
       this.storedRegistrees.some((registree) => registree.email === email),
     );
+  }
+
+  hasCurrentApplication(id: number): Promise<boolean> {
+    return Promise.resolve(this.currentApplicantIds.includes(id));
   }
 
   create(fulfilledForm: NewcomerToCreate): Promise<Registree> {

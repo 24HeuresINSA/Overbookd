@@ -5,6 +5,7 @@ import {
   RegistrationTeamCode,
   Registree,
 } from "@overbookd/registration";
+import { Edition } from "@overbookd/time";
 import { PrismaService } from "../../../prisma.service";
 
 export class PrismaNewcomerRepository implements NewcomerRepository {
@@ -16,6 +17,17 @@ export class PrismaNewcomerRepository implements NewcomerRepository {
       select: { id: true },
     });
     return existing !== null;
+  }
+
+  async hasCurrentApplication(id: number): Promise<boolean> {
+    const application = await this.prisma.membershipApplication.findFirst({
+      where: {
+        user: { id },
+        edition: Edition.current,
+      },
+      select: { userId: true },
+    });
+    return application !== null;
   }
 
   async create(fulfilledForm: NewcomerToCreate): Promise<Registree> {

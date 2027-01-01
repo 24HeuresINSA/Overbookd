@@ -8,7 +8,6 @@ import { ZitadelService } from "../../user/zitadel.service";
 import { PrismaCandidates } from "../membership-application/common/repository/candidates.prisma";
 import { RegistrationController } from "./registration.controller";
 import { RegistrationService } from "./registration.service";
-import { PrismaMembershipApplicationForRegistrationRepository } from "./repository/membership-application-repository.prisma";
 import { PrismaNewcomerRepository } from "./repository/newcomer-repository.prisma";
 import { ZitadelOidcAccounts } from "./repository/oidc-accounts.zitadel";
 import { PrismaUserForRegistrationRepository } from "./repository/user-repository.prisma";
@@ -43,12 +42,6 @@ import { PrismaUserForRegistrationRepository } from "./repository/user-repositor
       inject: [PrismaService],
     },
     {
-      provide: PrismaMembershipApplicationForRegistrationRepository,
-      useFactory: (prisma: PrismaService) =>
-        new PrismaMembershipApplicationForRegistrationRepository(prisma),
-      inject: [PrismaService],
-    },
-    {
       provide: PrismaCandidates,
       useFactory: (prisma: PrismaService) => new PrismaCandidates(prisma),
       inject: [PrismaService],
@@ -66,12 +59,12 @@ import { PrismaUserForRegistrationRepository } from "./repository/user-repositor
         event: DomainEventService,
         zitadel: ZitadelService,
         user: PrismaUserForRegistrationRepository,
-        application: PrismaMembershipApplicationForRegistrationRepository,
+        newcomers: PrismaNewcomerRepository,
       ) =>
         new RegistrationService(
           { register, applyFor },
           { event, zitadel },
-          { user, application },
+          { user, newcomers },
         ),
       inject: [
         RegisterNewcomer,
@@ -79,7 +72,7 @@ import { PrismaUserForRegistrationRepository } from "./repository/user-repositor
         DomainEventService,
         ZitadelService,
         PrismaUserForRegistrationRepository,
-        PrismaMembershipApplicationForRegistrationRepository,
+        PrismaNewcomerRepository,
       ],
     },
   ],

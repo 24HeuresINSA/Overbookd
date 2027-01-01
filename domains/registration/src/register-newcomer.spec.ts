@@ -8,6 +8,8 @@ import type {
   Teams,
 } from "./register-form/fulfilled-registration";
 import {
+  AlreadyHasApplication,
+  AlreadyRegistered,
   EmailAlreadyUsed,
   RegistrationError,
 } from "./register-form/registration.error";
@@ -337,6 +339,55 @@ describe("Register newcomer", () => {
       ).rejects.toThrow();
 
       expect(newcomerRepository.registrees).toHaveLength(0);
+    });
+
+    it("should reject an already enrolled user before calling OIDC update or Overbookd upsert", async () => {
+      newcomerRepository = new InMemoryNewcomerRepository([
+        { ...volunteerRegisterFormData, id: 1, oidcId: existingOidcId },
+      ]);
+      registerNewcomer = new RegisterNewcomer(newcomerRepository, oidcAccounts);
+
+      await expect(
+        registerNewcomer.upsertExistingAccount(
+          { ...volunteerRegisterFormData, firstName: "Modified" },
+          VOLUNTEER,
+          { oidcId: existingOidcId, id: 1, isEnrolled: true },
+        ),
+      ).rejects.toThrow(AlreadyRegistered);
+
+      expect(oidcAccounts.accounts[0].firstName).toBe("Old");
+      expect(newcomerRepository.registrees[0].firstName).toBe(firstName);
+    });
+
+    it("should reject a user with a current-edition application before calling OIDC update or Overbookd upsert", async () => {
+      newcomerRepository = new InMemoryNewcomerRepository(
+        [{ ...volunteerRegisterFormData, id: 1, oidcId: existingOidcId }],
+        [1],
+      );
+      registerNewcomer = new RegisterNewcomer(newcomerRepository, oidcAccounts);
+
+      await expect(
+        registerNewcomer.upsertExistingAccount(
+          { ...volunteerRegisterFormData, firstName: "Modified" },
+          VOLUNTEER,
+          { oidcId: existingOidcId, id: 1, isEnrolled: false },
+        ),
+      ).rejects.toThrow(AlreadyHasApplication);
+
+      expect(oidcAccounts.accounts[0].firstName).toBe("Old");
+      expect(newcomerRepository.registrees[0].firstName).toBe(firstName);
+    });
+
+    it("should allow an admin without an Overbookd account (no id) to register even when isEnrolled is true", async () => {
+      const newcomer = await registerNewcomer.upsertExistingAccount(
+        staffRegisterFormData,
+        STAFF,
+        { oidcId: existingOidcId, isEnrolled: true },
+      );
+
+      expect(newcomer.id).toBe(1);
+      expect(oidcAccounts.accounts[0].firstName).toBe(firstName);
+      expect(newcomerRepository.registrees).toHaveLength(1);
     });
   });
 

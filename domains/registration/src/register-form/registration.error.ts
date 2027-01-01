@@ -20,3 +20,15 @@ export class EmailAlreadyUsed extends RegistrationError {
     ]);
   }
 }
+
+export class AlreadyRegistered extends RegistrationError {
+  constructor() {
+    super(["Tu es déjà inscrit·e"]);
+  }
+}
+
+export class AlreadyHasApplication extends RegistrationError {
+  constructor() {
+    super(["Tu as déjà une candidature en cours"]);
+  }
+}
