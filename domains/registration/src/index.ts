@@ -14,7 +14,11 @@ export type {
   VolunteerRegistered,
 } from "./newcomer";
 export { RegisterNewcomer } from "./register-newcomer";
-export type { NewcomerRepository } from "./register-newcomer";
+export type {
+  NewcomerRepository,
+  NewcomerToCreate,
+  NewcomerToUpsert,
+} from "./register-newcomer";
 export {
   defaultStaffCommitmentPresentation,
   defaultVolunteerCommitmentPresentation,
@@ -56,7 +60,6 @@ export {
 export { SPECIAL_CHARS_REGEX_PATTERN } from "./register-form/fields/password-field";
 export {
   TEAM_CODES as REGISTRATION_TEAM_CODES,
-  isNewAccountRegistration,
   isTeamCode as isRegistrationTeamCode,
   accountStatuses as registrationAccountStatuses,
 } from "./register-form/fulfilled-registration";
@@ -73,7 +76,10 @@ export {
   RegisterForm,
   shouldSignVolunteerCharter,
 } from "./register-form/register-form";
-export { RegistrationError } from "./register-form/registration.error";
+export {
+  EmailAlreadyUsed,
+  RegistrationError,
+} from "./register-form/registration.error";
 
 // Phone Number
 export {

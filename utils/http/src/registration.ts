@@ -1,10 +1,30 @@
 import {
+  BaseFulfilledRegistration,
   FulfilledRegistration,
   RegistrationAccountStatus,
 } from "@overbookd/registration";
 import { IProvidePeriod } from "@overbookd/time";
 import { UserWithTeams } from "@overbookd/user";
 import { HttpStringified } from "./http-stringified";
+
+export type AuthenticatedNewcomerForm = Omit<
+  BaseFulfilledRegistration,
+  "email"
+>;
+
+export type UnauthenticatedNewcomerForm = BaseFulfilledRegistration & {
+  password: string;
+};
+
+export type AuthenticatedRegistrationForm = {
+  newcomer: AuthenticatedNewcomerForm;
+  token?: string;
+};
+
+export type UnauthenticatedRegistrationForm = {
+  newcomer: UnauthenticatedNewcomerForm;
+  token?: string;
+};
 
 export type StaffCandidate = UserWithTeams & {
   email: string;

@@ -12,3 +12,9 @@ export class NotFulfilledRegistration extends RegistrationError {
     super(reasons, "L'inscription n'est pas complète");
   }
 }
+
+export class EmailAlreadyUsed extends RegistrationError {
+  constructor() {
+    super(["Un compte avec cette adresse mail existe déjà"]);
+  }
+}

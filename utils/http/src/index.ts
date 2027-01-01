@@ -121,6 +121,8 @@ export {
   registrationSteps,
 } from "./registration";
 export type {
+  AuthenticatedNewcomerForm,
+  AuthenticatedRegistrationForm,
   RegistrationCompletedStep,
   RegistrationFormStep,
   RegistrationFormStepUser,
@@ -130,6 +132,8 @@ export type {
   RegistrationStep,
   RegistrationStepKey,
   StaffCandidate,
+  UnauthenticatedNewcomerForm,
+  UnauthenticatedRegistrationForm,
   VolunteerCandidate,
 } from "./registration";
 export type {
