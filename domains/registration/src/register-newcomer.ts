@@ -1,22 +1,26 @@
-import { Membership, NewcomerRegistered, Registree } from "./newcomer";
+import type { Membership, NewcomerRegistered, Registree } from "./newcomer";
 import {
   accountStatuses,
-  BaseFulfilledRegistration,
-  ExistingAccountFulfilledRegistration,
-  FulfilledRegistration,
   isNewAccountRegistration,
-  NewAccountFulfilledRegistration,
+  type BaseFulfilledRegistration,
+  type FulfilledRegistration,
 } from "./register-form/fulfilled-registration";
 import { RegisterForm } from "./register-form/register-form";
-import { EmailAlreadyUsed } from "./register-form/registration.error";
+import {
+  EmailAlreadyUsed,
+  NotFulfilledRegistration,
+} from "./register-form/registration.error";
 
 export type NewcomerToCreate = BaseFulfilledRegistration & {
   oidcId: string;
 };
 
-export type NewcomerToUpsert = BaseFulfilledRegistration & {
-  oidcId: string;
+export type NewcomerToUpsert = NewcomerToCreate & {
   id?: number;
+};
+
+export type NewAccountRegistration = BaseFulfilledRegistration & {
+  password: string;
 };
 
 type ExistingOidcAccount = {
@@ -30,42 +34,37 @@ export type NewcomerRepository = {
   upsert: (fulfilledForm: NewcomerToUpsert) => Promise<Registree>;
 };
 
+export type OidcAccounts = {
+  create: (form: NewAccountRegistration) => Promise<string>;
+  update: (oidcId: string, form: BaseFulfilledRegistration) => Promise<void>;
+};
+
 export class RegisterNewcomer {
-  constructor(private readonly newcomerRepository: NewcomerRepository) {}
-
-  static validateNewAccount(
-    form: Omit<NewAccountFulfilledRegistration, "status">,
-    membership: Membership,
-  ): NewAccountFulfilledRegistration {
-    return buildRegisterForm(
-      { ...form, status: accountStatuses.NEW },
-      membership,
-    ).complete() as NewAccountFulfilledRegistration;
-  }
-
-  static validateExistingAccount(
-    form: Omit<ExistingAccountFulfilledRegistration, "status">,
-    membership: Membership,
-  ): ExistingAccountFulfilledRegistration {
-    return buildRegisterForm(
-      { ...form, status: accountStatuses.EXISTING },
-      membership,
-    ).complete() as ExistingAccountFulfilledRegistration;
-  }
-
-  async ensureEmailIsAvailable(email: string): Promise<void> {
-    const normalizedEmail = email.trim().toLowerCase();
-    const isUsed = await this.newcomerRepository.isEmailUsed(normalizedEmail);
-    if (isUsed) throw new EmailAlreadyUsed();
-  }
+  constructor(
+    private readonly newcomerRepository: NewcomerRepository,
+    private readonly oidcAccounts: OidcAccounts,
+  ) {}
 
   async createNewAccount(
-    form: Omit<NewAccountFulfilledRegistration, "status">,
+    form: NewAccountRegistration,
     membership: Membership,
-    oidcId: string,
   ): Promise<NewcomerRegistered<Membership>> {
-    const fulfilledForm = RegisterNewcomer.validateNewAccount(form, membership);
-    await this.ensureEmailIsAvailable(fulfilledForm.email);
+    const fulfilledForm = buildRegisterForm(
+      { ...form, status: accountStatuses.NEW },
+      membership,
+    ).complete();
+
+    if (!isNewAccountRegistration(fulfilledForm)) {
+      throw new NotFulfilledRegistration(["Mot de passe manquant"]);
+    }
+
+    const isUsed = await this.newcomerRepository.isEmailUsed(
+      fulfilledForm.email,
+    );
+    if (isUsed) throw new EmailAlreadyUsed();
+
+    const { status: _status, ...accountForm } = fulfilledForm;
+    const oidcId = await this.oidcAccounts.create(accountForm);
 
     const personalData = stripRegistrationData(fulfilledForm);
     const registree = await this.newcomerRepository.create({
@@ -76,20 +75,44 @@ export class RegisterNewcomer {
   }
 
   async upsertExistingAccount(
-    form: Omit<ExistingAccountFulfilledRegistration, "status">,
+    form: BaseFulfilledRegistration,
     membership: Membership,
     account: ExistingOidcAccount,
   ): Promise<NewcomerRegistered<Membership>> {
-    const fulfilledForm = RegisterNewcomer.validateExistingAccount(
-      form,
-      membership,
-    );
-    const personalData = stripRegistrationData(fulfilledForm);
+    const personalData = this.validateExistingAccount(form, membership);
+
+    await this.oidcAccounts.update(account.oidcId, personalData);
+
     const registree = await this.newcomerRepository.upsert({
       ...personalData,
       ...account,
     });
     return { ...registree, membership };
+  }
+
+  async upsertFromOidc(
+    form: BaseFulfilledRegistration,
+    membership: Membership,
+    account: ExistingOidcAccount,
+  ): Promise<NewcomerRegistered<Membership>> {
+    const personalData = this.validateExistingAccount(form, membership);
+
+    const registree = await this.newcomerRepository.upsert({
+      ...personalData,
+      ...account,
+    });
+    return { ...registree, membership };
+  }
+
+  private validateExistingAccount(
+    form: BaseFulfilledRegistration,
+    membership: Membership,
+  ): BaseFulfilledRegistration {
+    const fulfilledForm = buildRegisterForm(
+      { ...form, status: accountStatuses.EXISTING },
+      membership,
+    ).complete();
+    return stripRegistrationData(fulfilledForm);
   }
 }
 

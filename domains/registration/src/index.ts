@@ -15,9 +15,11 @@ export type {
 } from "./newcomer";
 export { RegisterNewcomer } from "./register-newcomer";
 export type {
+  NewAccountRegistration,
   NewcomerRepository,
   NewcomerToCreate,
   NewcomerToUpsert,
+  OidcAccounts,
 } from "./register-newcomer";
 export {
   defaultStaffCommitmentPresentation,
@@ -60,14 +62,13 @@ export {
 export { SPECIAL_CHARS_REGEX_PATTERN } from "./register-form/fields/password-field";
 export {
   TEAM_CODES as REGISTRATION_TEAM_CODES,
+  isNewAccountRegistration,
   isTeamCode as isRegistrationTeamCode,
   accountStatuses as registrationAccountStatuses,
 } from "./register-form/fulfilled-registration";
 export type {
   BaseFulfilledRegistration,
-  ExistingAccountFulfilledRegistration,
   FulfilledRegistration,
-  NewAccountFulfilledRegistration,
   AccountStatus as RegistrationAccountStatus,
   TeamCode as RegistrationTeamCode,
   Teams as RegistrationTeams,

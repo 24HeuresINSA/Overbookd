@@ -2,7 +2,8 @@ import { KARNA, TECKOS } from "@overbookd/team-code";
 import { beforeEach, describe, expect, it } from "vitest";
 import { STAFF, VOLUNTEER } from "./newcomer";
 import { InMemoryNewcomerRepository } from "./newcomer-repository.inmemory";
-import {
+import { InMemoryOidcAccounts } from "./oidc-accounts.inmemory";
+import type {
   BaseFulfilledRegistration,
   Teams,
 } from "./register-form/fulfilled-registration";
@@ -21,7 +22,6 @@ const birthDate = new Date("2000-01-01");
 const comment = "Vous etes les meilleurs ! <3";
 const teams: Teams = [KARNA, TECKOS];
 const nickname = "Shagou";
-const oidcId = "zitadel-user-1";
 
 const staffRegisterFormData: BaseFulfilledRegistration = {
   lastName,
@@ -52,11 +52,13 @@ const volunteerRegisterFormForNewAccount = {
 
 let registerNewcomer: RegisterNewcomer;
 let newcomerRepository: InMemoryNewcomerRepository;
+let oidcAccounts: InMemoryOidcAccounts;
 
 describe("Register newcomer", () => {
   beforeEach(() => {
     newcomerRepository = new InMemoryNewcomerRepository();
-    registerNewcomer = new RegisterNewcomer(newcomerRepository);
+    oidcAccounts = new InMemoryOidcAccounts();
+    registerNewcomer = new RegisterNewcomer(newcomerRepository, oidcAccounts);
   });
 
   describe("Creating a new account", () => {
@@ -67,19 +69,19 @@ describe("Register newcomer", () => {
     `(
       "when receiving a valid $membership registration with password required",
       ({ membership, registerForm }) => {
-        it("should register the associated newcomer with oidcId", async () => {
+        it("should create the OIDC account then register the newcomer with its oidcId", async () => {
           const newcomer = await registerNewcomer.createNewAccount(
             registerForm,
             membership,
-            oidcId,
           );
           const { password: _password, ...personalData } = registerForm;
           const expectedRegistree = { ...personalData, id: 1 };
           const expectedNewcomer = { ...expectedRegistree, membership };
           expect(newcomer).toStrictEqual(expectedNewcomer);
+          expect(oidcAccounts.accounts).toHaveLength(1);
           expect(newcomerRepository.registrees).toContainEqual({
             ...expectedRegistree,
-            oidcId,
+            oidcId: oidcAccounts.accounts[0].oidcId,
           });
         });
 
@@ -99,9 +101,9 @@ describe("Register newcomer", () => {
               const { email } = await registerNewcomer.createNewAccount(
                 form,
                 membership,
-                oidcId,
               );
               expect(email).toBe(expectedEmail);
+              expect(oidcAccounts.accounts[0].email).toBe(expectedEmail);
             },
           );
         });
@@ -117,16 +119,8 @@ describe("Register newcomer", () => {
               email: "brole@protonmail.com",
             };
             const [firstNewcomer, secondNewcomer] = await Promise.all([
-              registerNewcomer.createNewAccount(
-                firstForm,
-                membership,
-                "zitadel-1",
-              ),
-              registerNewcomer.createNewAccount(
-                secondForm,
-                membership,
-                "zitadel-2",
-              ),
+              registerNewcomer.createNewAccount(firstForm, membership),
+              registerNewcomer.createNewAccount(secondForm, membership),
             ]);
             expect(firstNewcomer.id).not.toBe(secondNewcomer.id);
           });
@@ -139,25 +133,29 @@ describe("Register newcomer", () => {
             ${"Tadk @gmail.com"}
             ${"t adk@gmail.com"}
           `(
-            "should indicate that $registerEmail is not valid email",
+            "should reject $registerEmail without creating an OIDC account",
             async ({ registerEmail }) => {
               await expect(async () =>
                 registerNewcomer.createNewAccount(
                   { ...registerForm, email: registerEmail },
                   STAFF,
-                  oidcId,
                 ),
               ).rejects.toThrow(RegistrationError);
+
+              expect(oidcAccounts.accounts).toHaveLength(0);
+              expect(newcomerRepository.registrees).toHaveLength(0);
             },
           );
         });
 
-        describe("when email is already used by an existing account", () => {
-          it("should reject without overwriting the existing account", async () => {
-            await registerNewcomer.createNewAccount(
-              registerForm,
-              membership,
-              oidcId,
+        describe("when email is already used in Overbookd without an OIDC account", () => {
+          it("should reject with EmailAlreadyUsed before creating an OIDC account and without overwriting Overbookd", async () => {
+            newcomerRepository = new InMemoryNewcomerRepository([
+              { ...staffRegisterFormData, id: 1, oidcId: "" },
+            ]);
+            registerNewcomer = new RegisterNewcomer(
+              newcomerRepository,
+              oidcAccounts,
             );
 
             await expect(async () =>
@@ -168,13 +166,40 @@ describe("Register newcomer", () => {
                   firstName: "Attacker",
                 },
                 membership,
-                "zitadel-attacker",
               ),
             ).rejects.toThrow(EmailAlreadyUsed);
 
+            expect(oidcAccounts.accounts).toHaveLength(0);
             expect(newcomerRepository.registrees).toHaveLength(1);
             expect(newcomerRepository.registrees[0].firstName).toBe(firstName);
-            expect(newcomerRepository.registrees[0].oidcId).toBe(oidcId);
+          });
+        });
+
+        describe("when email is already used in OIDC", () => {
+          it("should reject with EmailAlreadyUsed without writing to Overbookd", async () => {
+            oidcAccounts = new InMemoryOidcAccounts([
+              {
+                oidcId: "existing-oidc-1",
+                email,
+                firstName: "Lea",
+                lastName: "Existing",
+                mobilePhone,
+                birthDate,
+              },
+            ]);
+            registerNewcomer = new RegisterNewcomer(
+              newcomerRepository,
+              oidcAccounts,
+            );
+
+            await expect(async () =>
+              registerNewcomer.createNewAccount(
+                { ...registerForm, firstName: "Attacker" },
+                membership,
+              ),
+            ).rejects.toThrow(EmailAlreadyUsed);
+
+            expect(newcomerRepository.registrees).toHaveLength(0);
           });
         });
       },
@@ -187,40 +212,38 @@ describe("Register newcomer", () => {
     `(
       "when receiving a $membership new account registration without password",
       ({ membership, registerForm }) => {
-        it("should reject the registration", async () => {
+        it("should reject without creating an OIDC account", async () => {
           await expect(async () =>
             registerNewcomer.createNewAccount(
               { ...registerForm, password: "" },
               membership,
-              oidcId,
             ),
           ).rejects.toThrow(RegistrationError);
+
+          expect(oidcAccounts.accounts).toHaveLength(0);
+          expect(newcomerRepository.registrees).toHaveLength(0);
         });
       },
     );
   });
 
-  describe("Checking email availability", () => {
-    it("should resolve when email is not used", async () => {
-      await expect(
-        registerNewcomer.ensureEmailIsAvailable(email),
-      ).resolves.toBeUndefined();
-    });
-
-    it("should reject with EmailAlreadyUsed when email is already taken", async () => {
-      await registerNewcomer.createNewAccount(
-        volunteerRegisterFormForNewAccount,
-        VOLUNTEER,
-        oidcId,
-      );
-
-      await expect(
-        registerNewcomer.ensureEmailIsAvailable(`  ${email.toUpperCase()}  `),
-      ).rejects.toThrow(EmailAlreadyUsed);
-    });
-  });
-
   describe("Upserting an existing OIDC account", () => {
+    const existingOidcId = "oidc-existing-1";
+
+    beforeEach(() => {
+      oidcAccounts = new InMemoryOidcAccounts([
+        {
+          oidcId: existingOidcId,
+          email,
+          firstName: "Old",
+          lastName: "Name",
+          mobilePhone,
+          birthDate,
+        },
+      ]);
+      registerNewcomer = new RegisterNewcomer(newcomerRepository, oidcAccounts);
+    });
+
     describe.each`
       membership   | registerForm
       ${STAFF}     | ${staffRegisterFormData}
@@ -228,20 +251,21 @@ describe("Register newcomer", () => {
     `(
       "when receiving a valid $membership registration without password required",
       ({ membership, registerForm }) => {
-        it("should create the associated newcomer without password", async () => {
+        it("should update the OIDC profile and create the Overbookd newcomer", async () => {
           const newcomer = await registerNewcomer.upsertExistingAccount(
             registerForm,
             membership,
-            { oidcId },
+            { oidcId: existingOidcId },
           );
 
           const expectedRegistree = { ...registerForm, id: 1 };
           const expectedNewcomer = { ...expectedRegistree, membership };
           expect(newcomer).toStrictEqual(expectedNewcomer);
           expect(newcomer).not.toHaveProperty("password");
+          expect(oidcAccounts.accounts[0].firstName).toBe(firstName);
           expect(newcomerRepository.registrees).toContainEqual({
             ...expectedRegistree,
-            oidcId,
+            oidcId: existingOidcId,
           });
         });
 
@@ -249,7 +273,7 @@ describe("Register newcomer", () => {
           const created = await registerNewcomer.upsertExistingAccount(
             registerForm,
             membership,
-            { oidcId },
+            { oidcId: existingOidcId },
           );
 
           const updated = await registerNewcomer.upsertExistingAccount(
@@ -259,12 +283,13 @@ describe("Register newcomer", () => {
               email: "new-email@example.com",
             },
             membership,
-            { oidcId, id: created.id },
+            { oidcId: existingOidcId, id: created.id },
           );
 
           expect(updated.id).toBe(created.id);
           expect(updated.firstName).toBe("Noel");
           expect(updated.email).toBe("new-email@example.com");
+          expect(oidcAccounts.accounts[0].firstName).toBe("Noel");
           expect(newcomerRepository.registrees).toHaveLength(1);
         });
 
@@ -272,20 +297,61 @@ describe("Register newcomer", () => {
           const created = await registerNewcomer.upsertExistingAccount(
             registerForm,
             membership,
-            { oidcId },
+            { oidcId: existingOidcId },
           );
 
           const updated = await registerNewcomer.upsertExistingAccount(
             { ...registerForm, firstName: "Lea" },
             membership,
-            { oidcId },
+            { oidcId: existingOidcId },
           );
 
           expect(updated.id).toBe(created.id);
           expect(updated.firstName).toBe("Lea");
+          expect(oidcAccounts.accounts[0].firstName).toBe("Lea");
           expect(newcomerRepository.registrees).toHaveLength(1);
         });
       },
     );
+
+    it("should reject an invalid form before calling OIDC update", async () => {
+      await expect(
+        registerNewcomer.upsertExistingAccount(
+          { ...volunteerRegisterFormData, hasApprovedEULA: false },
+          VOLUNTEER,
+          { oidcId: existingOidcId },
+        ),
+      ).rejects.toThrow(RegistrationError);
+
+      expect(oidcAccounts.accounts[0].firstName).toBe("Old");
+      expect(newcomerRepository.registrees).toHaveLength(0);
+    });
+
+    it("should not write to Overbookd when OIDC update fails", async () => {
+      await expect(
+        registerNewcomer.upsertExistingAccount(
+          volunteerRegisterFormData,
+          VOLUNTEER,
+          { oidcId: "unknown-oidc-id" },
+        ),
+      ).rejects.toThrow();
+
+      expect(newcomerRepository.registrees).toHaveLength(0);
+    });
+  });
+
+  describe("Upserting directly from OIDC (e.g. guest auto-registration)", () => {
+    it("should upsert Overbookd without calling OIDC update", async () => {
+      const newcomer = await registerNewcomer.upsertFromOidc(
+        staffRegisterFormData,
+        STAFF,
+        { oidcId: "guest-oidc-1" },
+      );
+
+      expect(newcomer.id).toBe(1);
+      expect(newcomer.membership).toBe(STAFF);
+      expect(newcomerRepository.registrees).toHaveLength(1);
+      expect(newcomerRepository.registrees[0].oidcId).toBe("guest-oidc-1");
+    });
   });
 });

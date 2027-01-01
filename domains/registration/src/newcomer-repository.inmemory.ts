@@ -1,6 +1,6 @@
 import { numberGenerator, updateItemToList } from "@overbookd/list";
-import { Registree } from "./newcomer";
-import {
+import type { Registree } from "./newcomer";
+import type {
   NewcomerRepository,
   NewcomerToCreate,
   NewcomerToUpsert,
