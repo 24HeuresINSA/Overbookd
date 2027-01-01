@@ -10,11 +10,13 @@ import { RegistrationController } from "./registration.controller";
 import { RegistrationService } from "./registration.service";
 import { PrismaMembershipApplicationForRegistrationRepository } from "./repository/membership-application-repository.prisma";
 import { PrismaNewcomerRepository } from "./repository/newcomer-repository.prisma";
+import { ZitadelOidcAccounts } from "./repository/oidc-accounts.zitadel";
 import { PrismaUserForRegistrationRepository } from "./repository/user-repository.prisma";
 
 @Module({
   controllers: [RegistrationController],
   providers: [
+    ZitadelService,
     {
       provide: PrismaNewcomerRepository,
       useFactory: (prisma: PrismaService) =>
@@ -22,10 +24,17 @@ import { PrismaUserForRegistrationRepository } from "./repository/user-repositor
       inject: [PrismaService],
     },
     {
+      provide: ZitadelOidcAccounts,
+      useFactory: (zitadel: ZitadelService) => new ZitadelOidcAccounts(zitadel),
+      inject: [ZitadelService],
+    },
+    {
       provide: RegisterNewcomer,
-      useFactory: (newcomers: PrismaNewcomerRepository) =>
-        new RegisterNewcomer(newcomers),
-      inject: [PrismaNewcomerRepository],
+      useFactory: (
+        newcomers: PrismaNewcomerRepository,
+        oidcAccounts: ZitadelOidcAccounts,
+      ) => new RegisterNewcomer(newcomers, oidcAccounts),
+      inject: [PrismaNewcomerRepository, ZitadelOidcAccounts],
     },
     {
       provide: PrismaUserForRegistrationRepository,
@@ -49,7 +58,6 @@ import { PrismaUserForRegistrationRepository } from "./repository/user-repositor
       useFactory: (candidates: PrismaCandidates) => new ApplyFor(candidates),
       inject: [PrismaCandidates],
     },
-    ZitadelService,
     {
       provide: RegistrationService,
       useFactory: (

@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  ConflictException,
-  ForbiddenException,
-} from "@nestjs/common";
+import { BadRequestException, ForbiddenException } from "@nestjs/common";
 import {
   STAFF_REGISTERED,
   VOLUNTEER_REGISTERED,
@@ -22,9 +18,7 @@ import { BE_AFFECTED } from "@overbookd/permission";
 import {
   ApplyFor,
   BaseFulfilledRegistration,
-  EmailAlreadyUsed,
   Membership,
-  NewAccountFulfilledRegistration,
   NewcomerRegistered,
   RegisterNewcomer,
   STAFF,
@@ -98,7 +92,7 @@ export class RegistrationService {
           hasApprovedEULA: true,
         };
         try {
-          await this.member.register.upsertExistingAccount(form, STAFF, {
+          await this.member.register.upsertFromOidc(form, STAFF, {
             oidcId: user.zitadelId,
           });
           return { next: registrationSteps.COMPLETED };
@@ -150,15 +144,9 @@ export class RegistrationService {
   ): Promise<void> {
     const membership = this.validateInvitationAndGetMembership(token);
 
-    const validatedForm = RegisterNewcomer.validateNewAccount(form, membership);
-    await this.member.register.ensureEmailIsAvailable(validatedForm.email);
-
-    const zitadelUserId = await this.createZitadelUser(validatedForm);
-
     const registree = await this.member.register.createNewAccount(
-      validatedForm,
+      form,
       membership,
-      zitadelUserId,
     );
 
     await this.applyForMembership(registree.id, membership);
@@ -173,23 +161,8 @@ export class RegistrationService {
     const membership = this.validateInvitationAndGetMembership(token);
     await this.ensureUserCanRegister(user);
 
-    const validatedForm = RegisterNewcomer.validateExistingAccount(
-      { ...form, email: user.email },
-      membership,
-    );
-
-    await this.service.zitadel.updateZitadelUser(user.zitadelId, {
-      profile: {
-        givenName: validatedForm.firstName,
-        familyName: validatedForm.lastName,
-        nickName: validatedForm.nickname,
-      },
-      phoneNumber: validatedForm.mobilePhone,
-      dateOfBirth: validatedForm.birthDate,
-    });
-
     const registree = await this.member.register.upsertExistingAccount(
-      validatedForm,
+      { ...form, email: user.email },
       membership,
       { oidcId: user.zitadelId, id: user.id },
     );
@@ -211,39 +184,14 @@ export class RegistrationService {
   private async ensureUserCanRegister(
     user: RequestHydratedUser,
   ): Promise<void> {
+    if (!user.id) return;
+
     if (user.can(BE_AFFECTED)) {
       throw new ForbiddenException("Tu es déjà inscrit·e");
     }
 
-    if (
-      user.id &&
-      (await this.repository.application.hasValidApplication(user.id))
-    ) {
+    if (await this.repository.application.hasValidApplication(user.id)) {
       throw new BadRequestException("Tu as déjà une candidature en cours");
-    }
-  }
-
-  private async createZitadelUser(
-    form: NewAccountFulfilledRegistration,
-  ): Promise<string> {
-    try {
-      const newZitadelUser = await this.service.zitadel.createZitadelUser({
-        profile: {
-          givenName: form.firstName,
-          familyName: form.lastName,
-          nickName: form.nickname,
-        },
-        email: form.email,
-        phoneNumber: form.mobilePhone,
-        dateOfBirth: form.birthDate,
-        password: form.password,
-      });
-      return newZitadelUser.userId;
-    } catch (error) {
-      if (error instanceof ConflictException) {
-        throw new EmailAlreadyUsed();
-      }
-      throw error;
     }
   }
 

@@ -19,35 +19,20 @@ export class PrismaNewcomerRepository implements NewcomerRepository {
   }
 
   async create(fulfilledForm: NewcomerToCreate): Promise<Registree> {
-    const { mobilePhone, oidcId, ...similarProperties } = fulfilledForm;
-    const data = this.buildUserData(
-      { ...similarProperties, mobilePhone },
-      oidcId,
-    );
+    const data = this.buildUserData(fulfilledForm);
 
     const { id } = await this.prisma.user.create({
       data,
       select: { id: true },
     });
 
-    return {
-      ...similarProperties,
-      id,
-      mobilePhone,
-    };
+    const { oidcId: _oidcId, ...registree } = fulfilledForm;
+    return { ...registree, id };
   }
 
   async upsert(fulfilledForm: NewcomerToUpsert): Promise<Registree> {
-    const {
-      mobilePhone,
-      oidcId,
-      id: existingId,
-      ...similarProperties
-    } = fulfilledForm;
-    const data = this.buildUserData(
-      { ...similarProperties, mobilePhone },
-      oidcId,
-    );
+    const { id: existingId, ...newcomer } = fulfilledForm;
+    const data = this.buildUserData(newcomer);
 
     const { id } =
       existingId !== undefined
@@ -57,24 +42,18 @@ export class PrismaNewcomerRepository implements NewcomerRepository {
             select: { id: true },
           })
         : await this.prisma.user.upsert({
-            where: { zitadelId: oidcId },
+            where: { zitadelId: newcomer.oidcId },
             update: data,
             create: data,
             select: { id: true },
           });
 
-    return {
-      ...similarProperties,
-      id,
-      mobilePhone,
-    };
+    const { oidcId: _oidcId, ...registree } = newcomer;
+    return { ...registree, id };
   }
 
-  private buildUserData(
-    form: Omit<NewcomerToCreate, "oidcId">,
-    oidcId: string,
-  ) {
-    const { mobilePhone, ...similarProperties } = form;
+  private buildUserData(form: NewcomerToCreate) {
+    const { mobilePhone, oidcId, ...similarProperties } = form;
     return {
       ...similarProperties,
       zitadelId: oidcId,
