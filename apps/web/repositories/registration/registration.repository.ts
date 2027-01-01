@@ -1,20 +1,26 @@
 import type {
+  AuthenticatedNewcomerForm,
+  AuthenticatedRegistrationForm,
   RegistrationCompletedStep,
   RegistrationFormStepWithData,
   RegistrationFormStepWithoutData,
   RegistrationLoginStep,
+  UnauthenticatedNewcomerForm,
+  UnauthenticatedRegistrationForm,
 } from "@overbookd/http";
-import { RegisterForm } from "@overbookd/registration";
 import { HttpClient } from "~/utils/http/http-client";
+
+const REGISTRATION_SERVER_ERROR_MESSAGE =
+  "Oups, l'inscription a échoué... Rééssaie de créer ton compte.";
 
 export class RegistrationRepository {
   private static readonly basePath = "registration";
 
   static checkUnauthenticatedUser(email: string) {
     const cleanedEmail = email.toLowerCase().trim();
-    return HttpClient.get<RegistrationLoginStep | RegistrationFormStepWithData>(
-      `${this.basePath}/unauthenticated/check/${cleanedEmail}`,
-    );
+    return HttpClient.get<
+      RegistrationLoginStep | RegistrationFormStepWithoutData
+    >(`${this.basePath}/unauthenticated/check/${cleanedEmail}`);
   }
 
   static checkAuthenticatedUserWithFormData() {
@@ -29,13 +35,29 @@ export class RegistrationRepository {
     >(`${this.basePath}/authenticated/check`);
   }
 
-  static registerNewcomer(form: RegisterForm, token?: string) {
-    const newcomer = form.complete();
-    const body = { token, newcomer };
-    const options = {
-      serverErrorMessage:
-        "Oups, l'inscription a échoué... Rééssaie de créer ton compte.",
-    };
-    return HttpClient.post<void>(this.basePath, body, options);
+  static registerUnauthenticated(
+    newcomer: UnauthenticatedNewcomerForm,
+    token?: string,
+  ) {
+    const body: UnauthenticatedRegistrationForm = { token, newcomer };
+    const options = { serverErrorMessage: REGISTRATION_SERVER_ERROR_MESSAGE };
+    return HttpClient.post<void>(
+      `${this.basePath}/unauthenticated`,
+      body,
+      options,
+    );
+  }
+
+  static registerAuthenticated(
+    newcomer: AuthenticatedNewcomerForm,
+    token?: string,
+  ) {
+    const body: AuthenticatedRegistrationForm = { token, newcomer };
+    const options = { serverErrorMessage: REGISTRATION_SERVER_ERROR_MESSAGE };
+    return HttpClient.post<void>(
+      `${this.basePath}/authenticated`,
+      body,
+      options,
+    );
   }
 }

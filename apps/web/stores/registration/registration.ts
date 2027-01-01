@@ -2,6 +2,7 @@ import {
   hasHttpStringifiedRegistrationFormData,
   type RegistrationCompletedStep,
   type RegistrationFormStepWithData,
+  type RegistrationFormStepWithoutData,
   type RegistrationLoginStep,
 } from "@overbookd/http";
 import { RegisterForm } from "@overbookd/registration";
@@ -10,8 +11,31 @@ import { isHttpError } from "~/utils/http/http-error.utils";
 
 export const useRegistrationStore = defineStore("registration", {
   actions: {
-    async register(form: RegisterForm, token?: string): Promise<boolean> {
-      const res = await RegistrationRepository.registerNewcomer(form, token);
+    async registerUnauthenticated(
+      form: RegisterForm,
+      token?: string,
+    ): Promise<boolean> {
+      const completed = form.complete();
+      if (!("password" in completed)) return false;
+      const { status: _status, ...newcomer } = completed;
+      const res = await RegistrationRepository.registerUnauthenticated(
+        newcomer,
+        token,
+      );
+      if (isHttpError(res)) return false;
+      sendSuccessNotification("Merci pour ton inscription 🎉");
+      return true;
+    },
+
+    async registerAuthenticated(
+      form: RegisterForm,
+      token?: string,
+    ): Promise<boolean> {
+      const { status: _status, email: _email, ...newcomer } = form.complete();
+      const res = await RegistrationRepository.registerAuthenticated(
+        newcomer,
+        token,
+      );
       if (isHttpError(res)) return false;
       sendSuccessNotification("Merci pour ton inscription 🎉");
       return true;
@@ -42,23 +66,10 @@ export const useRegistrationStore = defineStore("registration", {
     async checkEmail(
       email: string,
     ): Promise<
-      RegistrationLoginStep | RegistrationFormStepWithData | undefined
+      RegistrationLoginStep | RegistrationFormStepWithoutData | undefined
     > {
       const res = await RegistrationRepository.checkUnauthenticatedUser(email);
       if (isHttpError(res)) return;
-      if (hasHttpStringifiedRegistrationFormData(res)) {
-        return {
-          ...res,
-          user: res.user
-            ? {
-                ...res.user,
-                birthDate: res.user.birthDate
-                  ? new Date(res.user.birthDate)
-                  : undefined,
-              }
-            : undefined,
-        };
-      }
       return res;
     },
   },

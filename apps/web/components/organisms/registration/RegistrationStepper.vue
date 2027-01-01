@@ -61,14 +61,14 @@
 
             <div class="stepper-actions mb-4">
               <v-btn
-                v-if="emailChecked"
+                v-if="emailChecked && !loggedIn"
                 text="Changer de compte"
                 color="primary"
                 variant="outlined"
                 @click="changeAccount"
               />
               <v-btn
-                v-else
+                v-else-if="!loggedIn"
                 text="Vérifier mon email"
                 color="primary"
                 variant="elevated"
@@ -444,8 +444,8 @@ const checkEmail = async () => {
       break;
     case registrationSteps.FORM:
       emailChecked.value = true;
-      accountStatus.value = emailStep.accountStatus;
-      prefillRegistrationForm(emailStep.user);
+      accountStatus.value = registrationAccountStatuses.NEW;
+      prefillRegistrationForm(undefined);
       break;
     default:
       break;
@@ -470,7 +470,12 @@ const returnToLoginPage = async () => {
 const loading = ref<boolean>(false);
 const register = async () => {
   loading.value = true;
-  const res = await registrationStore.register(registerForm.value, token);
+  const res = loggedIn.value
+    ? await registrationStore.registerAuthenticated(registerForm.value, token)
+    : await registrationStore.registerUnauthenticated(
+        registerForm.value,
+        token,
+      );
   if (!res) {
     loading.value = false;
     return;
