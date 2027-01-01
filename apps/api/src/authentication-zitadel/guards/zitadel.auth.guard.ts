@@ -58,7 +58,7 @@ export class ZitadelAuthGuard extends AuthGuard("zitadel") {
       const rawOverbookdData = await this.prisma.user.findFirst({
         where: {
           OR: [
-            { email: normalizeEmail(zitadelUser.email) },
+            { email: normalizeEmail(zitadelUser.email), zitadelId: null },
             { zitadelId: zitadelUser.sub },
           ],
         },
