@@ -286,6 +286,7 @@ export class ZitadelService {
       const response = await fetch(url, options);
       return await this.handleZitadelResponse(response);
     } catch (error) {
+      if (error instanceof HttpException) throw error;
       const errorMessage =
         "Erreur lors de la communication avec le service ZITADEL";
       this.logger.error(errorMessage, error);
