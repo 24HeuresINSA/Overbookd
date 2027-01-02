@@ -1,5 +1,5 @@
-import { InventoryStorage } from "./storage";
-import { InventoryStorages } from "./storage-manager";
+import type { InventoryStorage } from "./storage";
+import type { InventoryStorages } from "./storage-manager";
 
 export class InMemoryInventoryStorages implements InventoryStorages {
   constructor(

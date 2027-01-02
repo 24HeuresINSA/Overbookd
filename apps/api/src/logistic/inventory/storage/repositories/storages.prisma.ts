@@ -1,8 +1,14 @@
-import { InventoryStorage, InventoryStorages } from "@overbookd/logistic";
+import type {
+  FindInventoryStorages,
+  InventoryStorage,
+  InventoryStorages,
+} from "@overbookd/logistic";
 import { PrismaService } from "../../../../prisma.service";
 import { SELECT_STORAGE } from "./storage.query";
 
-export class PrismaInventoryStorages implements InventoryStorages {
+export class PrismaInventoryStorages
+  implements InventoryStorages, FindInventoryStorages
+{
   constructor(private readonly prisma: PrismaService) {}
 
   findAll(): Promise<InventoryStorage[]> {

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { InventoryStorage } from "./storage";
+import type { InventoryStorage } from "./storage";
 import { InventoryStorageManager } from "./storage-manager";
 import {
   StorageAlreadyExists,

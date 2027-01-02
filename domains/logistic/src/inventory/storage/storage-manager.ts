@@ -1,5 +1,5 @@
 import { SlugifyService } from "@overbookd/slugify";
-import { InventoryStorage, InventoryStorageForm } from "./storage";
+import type { InventoryStorage, InventoryStorageForm } from "./storage";
 import {
   StorageAlreadyExists,
   StorageNameRequired,

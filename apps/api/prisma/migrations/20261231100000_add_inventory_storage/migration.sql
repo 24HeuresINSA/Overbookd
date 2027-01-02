@@ -37,9 +37,14 @@ SET "storage_slug" = COALESCE(
   'inconnu'
 );
 
--- Keep the most used name of each storage
+-- Keep the most used name of each storage, names without any valid character become 'Inconnu'
 INSERT INTO "inventory_storage" ("slug", "name")
-SELECT "storage_slug", mode() WITHIN GROUP (ORDER BY btrim("storage"))
+SELECT
+  "storage_slug",
+  CASE
+    WHEN "storage_slug" = 'inconnu' THEN 'Inconnu'
+    ELSE mode() WITHIN GROUP (ORDER BY btrim("storage"))
+  END
 FROM "inventory_record"
 GROUP BY "storage_slug";
 

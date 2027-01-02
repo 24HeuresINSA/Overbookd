@@ -13,17 +13,29 @@
             :rules="[isInteger, min(MIN_QUANTITY)]"
             hide-details="auto"
           />
-          <v-autocomplete
+          <v-combobox
             v-model="storage"
             :items="storages"
             item-title="name"
             item-value="slug"
             label="Lieu de stockage"
             :custom-filter="slugifiedFilter"
-            :rules="[required]"
-            no-data-text="Aucun lieu correspondant"
+            :rules="[isStorageFilled]"
             hide-details="auto"
-          />
+          >
+            <template v-if="isNewStorage" #append-inner>
+              <v-tooltip location="top" :text="newStorageText" open-on-click>
+                <template #activator="{ props }">
+                  <v-icon
+                    v-bind="props"
+                    icon="mdi-map-marker-plus"
+                    color="primary"
+                    :aria-label="newStorageText"
+                  />
+                </template>
+              </v-tooltip>
+            </template>
+          </v-combobox>
           <v-text-field
             v-model="comment"
             label="Commentaire"
@@ -53,12 +65,24 @@ import type {
   InventoryStorage,
   LiteInventoryRecord,
 } from "@overbookd/logistic";
+import { SlugifyService } from "@overbookd/slugify";
 import { isInteger, min, required } from "~/utils/rules/input.rules";
 import { slugifiedFilter } from "~/utils/search/search.utils";
+
+type StorageChoice = InventoryStorage | string | null;
 
 const inventoryStore = useInventoryStore();
 
 const MIN_QUANTITY = 1;
+
+const toStorageSlug = (choice: StorageChoice): InventoryStorage["slug"] => {
+  if (!choice) return "";
+  return typeof choice === "string"
+    ? SlugifyService.apply(choice)
+    : choice.slug;
+};
+const isStorageFilled = (choice: StorageChoice) =>
+  required(toStorageSlug(choice));
 
 const { record } = defineProps({
   gear: {
@@ -80,15 +104,41 @@ const storages = computed<InventoryStorage[]>(() => inventoryStore.storages);
 
 const isFormValid = ref<boolean>(false);
 const quantity = ref<string>(`${record?.quantity ?? MIN_QUANTITY}`);
-const storage = ref<string | null>(record?.storage.slug ?? null);
+const storage = ref<StorageChoice>(record?.storage ?? null);
 const comment = ref<string | null>(record?.comment ?? null);
 
+const storageSlug = computed<InventoryStorage["slug"]>(() =>
+  toStorageSlug(storage.value),
+);
+const newStorageName = computed<string | undefined>(() => {
+  if (typeof storage.value !== "string" || !storageSlug.value) return;
+  const isExisting = storages.value.some(
+    ({ slug }) => slug === storageSlug.value,
+  );
+  return isExisting ? undefined : storage.value.trim();
+});
+const isNewStorage = computed<boolean>(
+  () => newStorageName.value !== undefined,
+);
+const newStorageText = computed<string>(
+  () =>
+    `Le lieu "${newStorageName.value}" n'existe pas, il va être créé lors de la sauvegarde`,
+);
+
 const close = () => emit("close");
-const save = () => {
-  if (!isFormValid.value || !storage.value) return;
+const save = async () => {
+  if (!isFormValid.value) return;
+  const slug = storageSlug.value;
+  if (newStorageName.value) {
+    const isAdded = await inventoryStore.addStorage({
+      name: newStorageName.value,
+    });
+    if (!isAdded) return;
+  }
+
   const form: InventoryRecordForm = {
     quantity: +quantity.value,
-    storage: storage.value,
+    storage: slug,
     comment: comment.value?.trim() || undefined,
   };
   emit("save", form);
